@@ -3,25 +3,53 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff9fb;
+  --foreground: #1f1218;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Accessible & Modern Form Controls (prevents iOS zoom on focus) */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+textarea,
+select {
+  font-size: max(1rem, 1em);
+}
+
+/* Native Modal Dialog Scroll Containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(18, 8, 16, 0.72);
+  backdrop-filter: blur(6px);
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .text-gradient-romantic {
+    @apply bg-gradient-to-r from-rose-600 via-pink-500 to-purple-600 bg-clip-text text-transparent;
+  }
+
+  .bg-gradient-romantic {
+    @apply bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600;
+  }
+
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-rose-100/80 shadow-xl shadow-rose-500/5;
   }
 }

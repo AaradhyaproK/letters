@@ -1,0 +1,190 @@
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { PRICING_PLANS, TEMPLATES, MUSIC_TRACKS } from "@/lib/constants";
+import { createEditToken } from "@/lib/edit-token";
+import { sendOrderLinksEmail } from "@/lib/email";
+import { getAdminFirestore } from "@/lib/firebase-admin";
+import { calculateOrderPricing } from "@/lib/pricing";
+import { generateWebsiteSlug, sanitizeCustomSlug } from "@/lib/slug";
+import { PlanId, TemplateId, WebsiteData } from "@/types/website";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      mockMode,
+      websiteInput,
+    } = body;
+
+    const planId = (websiteInput?.plan as PlanId) || "premium";
+    const plan = PRICING_PLANS.find((p) => p.id === planId);
+    if (!plan) {
+      return NextResponse.json({ error: "Invalid plan." }, { status: 400 });
+    }
+
+    const templateId = websiteInput?.template as TemplateId;
+    if (!TEMPLATES.some((t) => t.id === templateId)) {
+      return NextResponse.json({ error: "Invalid template." }, { status: 400 });
+    }
+
+    const sender = String(websiteInput?.names?.sender || "").trim();
+    const partner = String(websiteInput?.names?.partner || "").trim();
+    const message = String(websiteInput?.message || "").trim();
+    const specialDate = String(websiteInput?.specialDate || "").trim();
+
+    if (!sender || !partner || !message) {
+      return NextResponse.json(
+        { error: "Sender name, partner name, and message are required." },
+        { status: 400 }
+      );
+    }
+
+    const rawPhotos = Array.isArray(websiteInput?.photos)
+      ? websiteInput.photos
+      : [];
+    const photos = rawPhotos
+      .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("http"))
+      .slice(0, plan.maxPhotos);
+
+    const musicId = String(websiteInput?.music || MUSIC_TRACKS[0].id);
+    const password = websiteInput?.password
+      ? String(websiteInput.password).trim().slice(0, 50)
+      : null;
+
+    // Verify Razorpay signature when not in local mock mode
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!mockMode) {
+      if (!keySecret || keySecret.startsWith("your_")) {
+        return NextResponse.json(
+          { error: "Razorpay secret key is not configured on the server." },
+          { status: 500 }
+        );
+      }
+
+      const expectedSignature = crypto
+        .createHmac("sha256", keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest("hex");
+
+      if (expectedSignature !== razorpay_signature) {
+        return NextResponse.json(
+          { error: "Payment signature verification failed." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const customSlugInput = sanitizeCustomSlug(
+      String(websiteInput?.customSlug || "")
+    );
+    const hasCustomSlug = customSlugInput.length >= 3;
+    const hasPassword = Boolean(password);
+
+    const pricing = calculateOrderPricing({
+      hasCustomSlug,
+      hasPassword,
+      photoCount: photos.length,
+    });
+
+    const adminDb = getAdminFirestore();
+    let slug = hasCustomSlug
+      ? customSlugInput
+      : generateWebsiteSlug(partner);
+
+    if (adminDb) {
+      if (hasCustomSlug) {
+        const existing = await adminDb.collection("websites").doc(slug).get();
+        if (existing.exists) {
+          return NextResponse.json(
+            {
+              error: `The custom link "/s/${slug}" is already taken. Please choose another one.`,
+            },
+            { status: 409 }
+          );
+        }
+      } else {
+        // Ensure auto-generated slug uniqueness
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const existing = await adminDb.collection("websites").doc(slug).get();
+          if (!existing.exists) break;
+          slug = generateWebsiteSlug(partner);
+        }
+      }
+    }
+
+    const customerEmail = String(websiteInput?.email || "")
+      .trim()
+      .toLowerCase()
+      .slice(0, 150);
+
+    const websiteData: WebsiteData = {
+      slug,
+      template: templateId,
+      names: {
+        sender: sender.slice(0, 60),
+        partner: partner.slice(0, 60),
+      },
+      message: message.slice(0, 4000),
+      specialDate: specialDate.slice(0, 80),
+      photos,
+      music: musicId.slice(0, 200),
+      password: password || null,
+      createdAt: new Date().toISOString(),
+      views: 0,
+      isPremium: hasCustomSlug || hasPassword,
+      plan: hasCustomSlug && hasPassword ? "royal" : hasCustomSlug || hasPassword ? "premium" : "basic",
+      amount: pricing.total,
+      paymentId: String(razorpay_payment_id || `pay_test_${Date.now()}`),
+      orderId: String(razorpay_order_id || `order_test_${Date.now()}`),
+      paymentStatus: "paid",
+      ...(customerEmail ? { ownerEmail: customerEmail } : {}),
+      ...(websiteInput?.extraData && typeof websiteInput.extraData === "object"
+        ? { extraData: websiteInput.extraData }
+        : {}),
+    };
+
+    if (adminDb) {
+      await adminDb.collection("websites").doc(slug).set(websiteData);
+    }
+
+    const editToken = createEditToken(slug);
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL ||
+      req.nextUrl.origin ||
+      "http://localhost:3000";
+    const liveUrl = `${appUrl}/s/${slug}`;
+    const editUrl = `${appUrl}/create?edit=${encodeURIComponent(
+      slug
+    )}&token=${encodeURIComponent(editToken)}`;
+
+    const emailSent = customerEmail
+      ? await sendOrderLinksEmail({
+          to: customerEmail,
+          senderName: websiteData.names.sender,
+          partnerName: websiteData.names.partner,
+          liveUrl,
+          editUrl,
+          password: websiteData.password,
+        })
+      : false;
+
+    return NextResponse.json({
+      success: true,
+      slug,
+      url: `/s/${slug}`,
+      editToken,
+      emailSent,
+      persistedToFirestore: Boolean(adminDb),
+      website: websiteData,
+    });
+  } catch (error) {
+    console.error("Payment verification error:", error);
+    return NextResponse.json(
+      { error: "Failed to verify payment and create website." },
+      { status: 500 }
+    );
+  }
+}

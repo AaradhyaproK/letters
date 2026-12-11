@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from "next/server";
+import Razorpay from "razorpay";
+import { DEMO_WEBSITES } from "@/lib/constants";
+import { getAdminFirestore } from "@/lib/firebase-admin";
+import { calculateOrderPricing } from "@/lib/pricing";
+import { sanitizeCustomSlug } from "@/lib/slug";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const customSlug = sanitizeCustomSlug(String(body?.customSlug || ""));
+    const hasCustomSlug = customSlug.length >= 3;
+    const hasPassword = Boolean(body?.hasPassword);
+    const photoCount = Math.max(0, Math.min(20, Number(body?.photoCount || 0)));
+
+    if (hasCustomSlug) {
+      if (DEMO_WEBSITES[customSlug] || customSlug.startsWith("demo-")) {
+        return NextResponse.json(
+          { error: `The custom link "/s/${customSlug}" is reserved.` },
+          { status: 409 }
+        );
+      }
+      const adminDb = getAdminFirestore();
+      if (adminDb) {
+        const existing = await adminDb
+          .collection("websites")
+          .doc(customSlug)
+          .get();
+        if (existing.exists) {
+          return NextResponse.json(
+            {
+              error: `The custom link "/s/${customSlug}" is already taken. Please choose another one.`,
+            },
+            { status: 409 }
+          );
+        }
+      }
+    }
+
+    const pricing = calculateOrderPricing({
+      hasCustomSlug,
+      hasPassword,
+      photoCount,
+    });
+
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const isConfigured =
+      keyId &&
+      keySecret &&
+      !keyId.includes("xxxxxxxx") &&
+      !keySecret.startsWith("your_");
+
+    const amountPaise = pricing.total * 100;
+
+    if (!isConfigured) {
+      return NextResponse.json({
+        mockMode: true,
+        orderId: `order_test_${Date.now()}`,
+        amount: amountPaise,
+        currency: "INR",
+        keyId: "rzp_test_placeholder",
+      });
+    }
+
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+
+    const order = await razorpay.orders.create({
+      amount: amountPaise,
+      currency: "INR",
+      receipt: `lovelink_${Date.now()}`,
+      notes: {
+        customSlug: hasCustomSlug ? customSlug : "auto",
+        passwordLock: hasPassword ? "yes" : "no",
+        photoCount: String(photoCount),
+        platform: "LoveLink",
+      },
+    });
+
+    return NextResponse.json({
+      mockMode: false,
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId,
+    });
+  } catch (error) {
+    console.error("Razorpay order creation failed:", error);
+    return NextResponse.json(
+      { error: "Failed to initiate payment order." },
+      { status: 500 }
+    );
+  }
+}
