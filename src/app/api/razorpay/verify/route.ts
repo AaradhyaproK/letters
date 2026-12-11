@@ -58,6 +58,13 @@ export async function POST(req: NextRequest) {
     // Verify Razorpay signature when not in local mock mode
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!mockMode) {
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return NextResponse.json(
+          { error: "Missing required Razorpay verification fields." },
+          { status: 400 }
+        );
+      }
+
       if (!keySecret || keySecret.startsWith("your_")) {
         return NextResponse.json(
           { error: "Razorpay secret key is not configured on the server." },
@@ -70,7 +77,9 @@ export async function POST(req: NextRequest) {
         .update(`${razorpay_order_id}|${razorpay_payment_id}`)
         .digest("hex");
 
-      if (expectedSignature !== razorpay_signature) {
+      const a = Buffer.from(expectedSignature, "utf8");
+      const b = Buffer.from(String(razorpay_signature), "utf8");
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
         return NextResponse.json(
           { error: "Payment signature verification failed." },
           { status: 400 }

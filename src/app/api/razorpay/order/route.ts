@@ -52,6 +52,12 @@ export async function POST(req: NextRequest) {
       !keySecret.startsWith("your_");
 
     const amountPaise = pricing.total * 100;
+    if (amountPaise < 100) {
+      return NextResponse.json(
+        { error: "Minimum order amount is 100 paise (₹1)." },
+        { status: 400 }
+      );
+    }
 
     if (!isConfigured) {
       return NextResponse.json({
@@ -87,11 +93,23 @@ export async function POST(req: NextRequest) {
       currency: order.currency,
       keyId,
     });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Razorpay order creation failed:", error);
+    const statusCode =
+      typeof error === "object" &&
+      error !== null &&
+      "statusCode" in error &&
+      Number((error as { statusCode?: number }).statusCode) === 401
+        ? 401
+        : 500;
     return NextResponse.json(
-      { error: "Failed to initiate payment order." },
-      { status: 500 }
+      {
+        error:
+          statusCode === 401
+            ? "Razorpay authentication failed. Check API keys."
+            : "Failed to initiate payment order.",
+      },
+      { status: statusCode }
     );
   }
 }

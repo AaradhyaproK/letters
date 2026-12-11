@@ -46,6 +46,7 @@ declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => {
       open: () => void;
+      on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void;
     };
   }
 }
@@ -605,6 +606,14 @@ export function CreateWizard({
             setIsPaying(false);
           },
         },
+      });
+
+      rzp.on("payment.failed", (resp) => {
+        setError(
+          resp?.error?.description ||
+            "Payment failed. Please try again or use another UPI/card."
+        );
+        setIsPaying(false);
       });
 
       rzp.open();
