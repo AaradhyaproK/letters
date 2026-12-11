@@ -5,6 +5,8 @@ import { getAdminFirestore } from "@/lib/firebase-admin";
 import { calculateOrderPricing } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

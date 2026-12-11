@@ -224,6 +224,115 @@ export function CreateWizard({
     };
   }, []);
 
+  // Restore saved draft from localStorage on refresh (unless in edit mode)
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  useEffect(() => {
+    if (editSlugParam && editTokenParam) {
+      setDraftLoaded(true);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem("lovelink_create_draft_v1");
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (!defaultTemplate && d.template) setTemplate(d.template);
+        if (typeof d.step === "number" && d.step >= 1 && d.step <= 5)
+          setStep(d.step);
+        if (typeof d.senderName === "string") setSenderName(d.senderName);
+        if (typeof d.partnerName === "string") setPartnerName(d.partnerName);
+        if (typeof d.message === "string") setMessage(d.message);
+        if (typeof d.specialDate === "string") setSpecialDate(d.specialDate);
+        if (typeof d.specialDayType === "string")
+          setSpecialDayType(d.specialDayType);
+        if (Array.isArray(d.photos)) setPhotos(d.photos);
+        if (Array.isArray(d.photoNotes)) setPhotoNotes(d.photoNotes);
+        if (typeof d.music === "string") setMusic(d.music);
+        if (typeof d.spotifyInput === "string") setSpotifyInput(d.spotifyInput);
+        if (typeof d.password === "string") setPassword(d.password);
+        if (typeof d.usePasswordLock === "boolean")
+          setUsePasswordLock(d.usePasswordLock);
+        if (typeof d.useCustomSlug === "boolean")
+          setUseCustomSlug(d.useCustomSlug);
+        if (typeof d.customSlugInput === "string")
+          setCustomSlugInput(d.customSlugInput);
+        if (typeof d.customerEmail === "string")
+          setCustomerEmail(d.customerEmail);
+        if (typeof d.proposalQuestion === "string")
+          setProposalQuestion(d.proposalQuestion);
+        if (typeof d.birthdayAge === "string") setBirthdayAge(d.birthdayAge);
+        if (Array.isArray(d.birthdayWishes))
+          setBirthdayWishes(d.birthdayWishes);
+        if (Array.isArray(d.milestones)) setMilestones(d.milestones);
+        if (Array.isArray(d.reasons)) setReasons(d.reasons);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setDraftLoaded(true);
+    }
+  }, [editSlugParam, editTokenParam, defaultTemplate]);
+
+  // Auto-save draft to localStorage so refreshing never loses progress
+  useEffect(() => {
+    if (!draftLoaded || createdSlug || (editSlugParam && editTokenParam)) return;
+    try {
+      localStorage.setItem(
+        "lovelink_create_draft_v1",
+        JSON.stringify({
+          step,
+          template,
+          senderName,
+          partnerName,
+          message,
+          specialDate,
+          specialDayType,
+          photos,
+          photoNotes,
+          music,
+          spotifyInput,
+          password,
+          usePasswordLock,
+          useCustomSlug,
+          customSlugInput,
+          customerEmail,
+          proposalQuestion,
+          birthdayAge,
+          birthdayWishes,
+          milestones,
+          reasons,
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }, [
+    draftLoaded,
+    createdSlug,
+    editSlugParam,
+    editTokenParam,
+    step,
+    template,
+    senderName,
+    partnerName,
+    message,
+    specialDate,
+    specialDayType,
+    photos,
+    photoNotes,
+    music,
+    spotifyInput,
+    password,
+    usePasswordLock,
+    useCustomSlug,
+    customSlugInput,
+    customerEmail,
+    proposalQuestion,
+    birthdayAge,
+    birthdayWishes,
+    milestones,
+    reasons,
+  ]);
+
   // Load existing website when opened via ?edit=slug&token=...
   useEffect(() => {
     if (!editSlugParam || !editTokenParam) return;
@@ -442,6 +551,11 @@ export function CreateWizard({
     }
     setEmailSent(Boolean(data.emailSent));
     setIsEditingCreated(false);
+    try {
+      localStorage.removeItem("lovelink_create_draft_v1");
+    } catch {
+      // ignore
+    }
   };
 
   const handleSaveCreatedEdits = async () => {

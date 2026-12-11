@@ -3,6 +3,8 @@ import { DEMO_WEBSITES } from "@/lib/constants";
 import { getAdminFirestore } from "@/lib/firebase-admin";
 import { generateRandomCode, sanitizeCustomSlug } from "@/lib/slug";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("slug") || "";
   const slug = sanitizeCustomSlug(raw);

@@ -9,6 +9,8 @@ import { calculateOrderPricing } from "@/lib/pricing";
 import { generateWebsiteSlug, sanitizeCustomSlug } from "@/lib/slug";
 import { PlanId, TemplateId, WebsiteData } from "@/types/website";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
