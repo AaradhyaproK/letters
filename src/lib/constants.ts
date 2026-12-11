@@ -306,7 +306,7 @@ export const TESTIMONIALS = [
   {
     name: "Aditya Verma",
     city: "Delhi",
-    text: "Best ₹199 I have ever spent. The WhatsApp preview showed our photo and her name, and the password lock made it feel like a secret gift.",
+    text: "Best ₹59 I have ever spent. The WhatsApp preview showed our photo and her name, and the ₹10 password lock made it feel like a secret gift.",
     template: "Love Story Timeline",
   },
 ];
@@ -322,7 +322,7 @@ export const FAQS = [
   },
   {
     q: "Are my photos and message private?",
-    a: "Yes. Links are unlisted and impossible to guess, and with Romantic Pro (₹199) or Forever Royal (₹399) you can also add a secret Password Lock.",
+    a: "Yes. Links are unlisted and impossible to guess, and you can also add a secret Password Lock for just ₹10.",
   },
   {
     q: "What payment methods are accepted?",

@@ -85,7 +85,7 @@ export function Navbar() {
                 onClick={() => setOpen(false)}
                 className="rounded-xl px-3 py-2.5 hover:bg-rose-50"
               >
-                Pricing (₹99 – ₹399)
+                Pricing (₹49 – ₹69)
               </Link>
               <Link
                 href="/#faq"

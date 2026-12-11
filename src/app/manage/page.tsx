@@ -25,6 +25,17 @@ interface ManagedSite {
   editToken: string;
 }
 
+async function safeJson(res: Response) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Server returned an unexpected response (${res.status}). Please try again.`
+    );
+  }
+}
+
 export default function ManageWebsitePage() {
   const [email, setEmail] = useState("");
   const [slugFilter, setSlugFilter] = useState("");
@@ -52,7 +63,7 @@ export default function ManageWebsitePage() {
           slug: slugFilter.trim(),
         }),
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) {
         setSites([]);
         throw new Error(data.error || "Could not find websites.");
@@ -78,7 +89,7 @@ export default function ManageWebsitePage() {
           body: JSON.stringify({ editToken: deletingSite.editToken }),
         }
       );
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) {
         throw new Error(data.error || "Delete failed.");
       }
