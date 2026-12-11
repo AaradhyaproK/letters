@@ -24,7 +24,7 @@ export async function sendOrderLinksEmail({
     return false;
   }
 
-  const from = process.env.EMAIL_FROM || "LoveLink <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM || "LoveLink <hello@lovelink.in>";
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; padding: 28px; background: #fff7f9; border-radius: 20px; border: 1px solid #fecdd3; color: #1f1218;">
