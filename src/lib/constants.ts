@@ -292,19 +292,19 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
 
 export const TESTIMONIALS = [
   {
-    name: "Rohan Sharma",
+    name: "Yash",
     city: "Mumbai",
-    text: "I made the Proposal page for my girlfriend in 3 minutes. She literally cried happy tears when the NO button started running away!",
+    text: "I made the Proposal page for my girlfriend in 3 minutes. She literally cried happy tears when the Maybe button started running away!",
     template: "Will You Marry Me?",
   },
   {
-    name: "Sneha Nair",
+    name: "Sakshi",
     city: "Bengaluru",
-    text: "Sent the Birthday Surprise link on WhatsApp at 12 AM. The cake candles + our photos + music felt so personal and premium.",
+    text: "Sent the Birthday Surprise link on WhatsApp at 12 AM. Lighting the 5 wish lanterns + our photos + music felt so personal and premium.",
     template: "Birthday Surprise",
   },
   {
-    name: "Aditya Verma",
+    name: "Prathamesh",
     city: "Delhi",
     text: "Best ₹59 I have ever spent. The WhatsApp preview showed our photo and her name, and the ₹10 password lock made it feel like a secret gift.",
     template: "Love Story Timeline",
