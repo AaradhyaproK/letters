@@ -59,6 +59,17 @@ const STEPS = [
   "Checkout",
 ];
 
+async function safeJson(res: Response) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Server returned an unexpected response (${res.status}). Please refresh the page and try again.`
+    );
+  }
+}
+
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") return resolve(false);
@@ -188,7 +199,7 @@ export function CreateWizard({
         const res = await fetch(
           `/api/websites/check-slug?slug=${encodeURIComponent(cleanCustomSlug)}`
         );
-        const data = await res.json();
+        const data = await safeJson(res);
         if (!active) return;
         setSlugStatus({
           checking: false,
@@ -226,7 +237,7 @@ export function CreateWizard({
           )}?editToken=${encodeURIComponent(editTokenParam)}`
         );
         if (!res.ok) return;
-        const data = await res.json();
+        const data = await safeJson(res);
         const w = data.website;
         if (!w || !active) return;
 
@@ -408,7 +419,7 @@ export function CreateWizard({
       }),
     });
 
-    const data = await verifyRes.json();
+    const data = await safeJson(verifyRes);
     if (!verifyRes.ok) {
       throw new Error(data.error || "Failed to create your website.");
     }
@@ -484,7 +495,7 @@ export function CreateWizard({
           body: JSON.stringify({ editToken, websiteInput: payload }),
         }
       );
-      const data = await res.json();
+      const data = await safeJson(res);
       if (!res.ok) {
         throw new Error(data.error || "Failed to save changes.");
       }
@@ -543,7 +554,7 @@ export function CreateWizard({
         }),
       });
 
-      const orderData = await orderRes.json();
+      const orderData = await safeJson(orderRes);
       if (!orderRes.ok) {
         throw new Error(orderData.error || "Could not create payment order.");
       }

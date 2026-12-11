@@ -22,16 +22,27 @@ export function getFirebaseAdminApp(): App | null {
   if (!isFirebaseAdminConfigured()) return null;
 
   if (!adminApp) {
-    if (getApps().length > 0) {
-      adminApp = getApps()[0];
-    } else {
-      adminApp = initializeApp({
-        credential: cert({
-          projectId: process.env.FIREBASE_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-          privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-        }),
-      });
+    try {
+      if (getApps().length > 0) {
+        adminApp = getApps()[0];
+      } else {
+        const rawKey = process.env.FIREBASE_PRIVATE_KEY || "";
+        const cleanedKey = rawKey
+          .trim()
+          .replace(/^["']|["']$/g, "")
+          .replace(/\\n/g, "\n");
+
+        adminApp = initializeApp({
+          credential: cert({
+            projectId: process.env.FIREBASE_PROJECT_ID?.trim(),
+            clientEmail: process.env.FIREBASE_CLIENT_EMAIL?.trim(),
+            privateKey: cleanedKey,
+          }),
+        });
+      }
+    } catch (err) {
+      console.error("Firebase Admin initialization error:", err);
+      return null;
     }
   }
   return adminApp;
