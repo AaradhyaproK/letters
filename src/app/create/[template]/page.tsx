@@ -20,6 +20,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   return {
     title: `Create ${tpl.name} Website`,
     description: `${tpl.description} Personalize with photos & music in 2 minutes.`,
+    alternates: { canonical: `/create/${tpl.id}` },
     openGraph: {
       title: `Create ${tpl.name} — LoveLink`,
       description: tpl.tagline,

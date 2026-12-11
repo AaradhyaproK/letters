@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import Razorpay from "razorpay";
 import { PRICING_PLANS, TEMPLATES, MUSIC_TRACKS } from "@/lib/constants";
 import { createEditToken } from "@/lib/edit-token";
 import { sendOrderLinksEmail } from "@/lib/email";
@@ -160,6 +161,30 @@ export async function POST(req: NextRequest) {
       slug
     )}&token=${encodeURIComponent(editToken)}`;
 
+    // Attach live & edit links to Razorpay payment notes when live/test keys are active
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    if (
+      !mockMode &&
+      keyId &&
+      keySecret &&
+      !keyId.includes("xxxxxxxx") &&
+      !keySecret.startsWith("your_") &&
+      razorpay_payment_id
+    ) {
+      try {
+        const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
+        await rzp.payments.edit(String(razorpay_payment_id), {
+          notes: {
+            live_link: liveUrl,
+            edit_link: editUrl,
+            partner: websiteData.names.partner,
+          },
+        });
+      } catch {
+        // Non-blocking if Razorpay notes update fails
+      }
+    }
+
     const emailSent = customerEmail
       ? await sendOrderLinksEmail({
           to: customerEmail,
@@ -168,6 +193,9 @@ export async function POST(req: NextRequest) {
           liveUrl,
           editUrl,
           password: websiteData.password,
+          amount: websiteData.amount,
+          paymentId: websiteData.paymentId,
+          orderId: websiteData.orderId,
         })
       : false;
 

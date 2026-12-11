@@ -17,6 +17,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   return {
     title: `${tpl.name} Template — Live Demo`,
     description: tpl.description,
+    alternates: { canonical: `/templates/${tpl.id}` },
     openGraph: {
       title: `${tpl.name} — LoveLink Template`,
       description: tpl.description,

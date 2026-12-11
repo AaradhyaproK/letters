@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Gift, Heart, Lock, MailOpen, Sparkles } from "lucide-react";
+import { ChevronRight, Gift, Heart, Lock, MailOpen } from "lucide-react";
 import { FloatingHearts } from "@/components/FloatingHearts";
 import { StoryFooter, StoryHero } from "@/components/surprise/StoryChrome";
 import { ProposalTemplate } from "@/components/surprise/templates/ProposalTemplate";

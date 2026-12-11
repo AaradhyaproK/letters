@@ -92,7 +92,7 @@ export function CreateWizard({
   const [template, setTemplate] = useState<TemplateId>(
     TEMPLATES.some((t) => t.id === initialTemplate) ? initialTemplate : "proposal"
   );
-  const [plan, setPlan] = useState<PlanId>(
+  const [plan] = useState<PlanId>(
     PRICING_PLANS.some((p) => p.id === initialPlan) ? initialPlan : "basic"
   );
   const [useCustomSlug, setUseCustomSlug] = useState(false);
@@ -573,6 +573,11 @@ export function CreateWizard({
         order_id: orderData.orderId,
         prefill: {
           name: senderName,
+          email: customerEmail.trim(),
+        },
+        notes: {
+          partner: partnerName,
+          template,
         },
         theme: {
           color: "#e11d48",

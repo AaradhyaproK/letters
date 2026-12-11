@@ -6,9 +6,10 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { TEMPLATES } from "@/lib/constants";
 
 export const metadata = {
-  title: "Templates Gallery — LoveLink",
+  title: "Romantic Gift Website Templates — Valentine, Birthday & Proposal",
   description:
-    "Browse 5 interactive romantic website templates: Proposal, Birthday Surprise, Love Story Timeline, Reasons I Love You, and Photo Gallery.",
+    "Browse 5 interactive romantic website templates: Will You Marry Me Proposal, Birthday Surprise, Love Story Timeline, Reasons I Love You, and Polaroid Photo Gallery.",
+  alternates: { canonical: "/templates" },
 };
 
 export default function TemplatesPage() {
