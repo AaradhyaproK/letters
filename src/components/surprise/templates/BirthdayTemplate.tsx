@@ -182,7 +182,8 @@ export function BirthdayTemplate({
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/20 px-3 py-2 text-center text-xs font-bold text-amber-100"
               >
-                All 5 Wishes Lit — Happy Birthday, {website.names.partner}!
+                All {wishes.length} Wishes Lit — Happy Birthday,{" "}
+                {website.names.partner}!
               </motion.div>
             )}
           </div>

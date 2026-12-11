@@ -1153,10 +1153,14 @@ export function CreateWizard({
                   <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-4">
                     <label
                       htmlFor="proposal-question"
-                      className="mb-1.5 block text-sm font-bold text-rose-950"
+                      className="block text-sm font-bold text-rose-950"
                     >
-                      Proposal Question
+                      Your Big Proposal Question
                     </label>
+                    <p className="mb-2 mt-0.5 text-xs text-rose-950/65">
+                      Shown above the &ldquo;Yes, I Do!&rdquo; and playful
+                      &ldquo;Maybe...?&rdquo; buttons.
+                    </p>
                     <input
                       id="proposal-question"
                       type="text"
@@ -1187,22 +1191,53 @@ export function CreateWizard({
                       />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-purple-700">
-                        5 Birthday Lantern Wishes
-                      </p>
-                      <p className="mb-3 mt-0.5 text-xs text-rose-950/65">
-                        Your partner taps each lantern to light it up. Write a
-                        short 2–3 word wish title and a 1-line note for each.
-                      </p>
-                      <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-purple-700">
+                            Birthday Lantern Wishes ({birthdayWishes.length})
+                          </p>
+                          <p className="mt-0.5 text-xs text-rose-950/65">
+                            Your partner taps each lantern to light it up. Write
+                            a short wish title and a 1-line note for each.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBirthdayWishes((prev) => [
+                              ...prev,
+                              { label: "", sub: "" },
+                            ])
+                          }
+                          className="rounded-full bg-purple-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-700"
+                        >
+                          + Add Lantern
+                        </button>
+                      </div>
+                      <div className="mt-3 space-y-3">
                         {birthdayWishes.map((w, i) => (
                           <div
                             key={i}
                             className="rounded-xl border border-purple-200/80 bg-white/80 p-3"
                           >
-                            <p className="mb-1.5 text-[11px] font-bold text-purple-700">
-                              Lantern #{i + 1}
-                            </p>
+                            <div className="mb-1.5 flex items-center justify-between">
+                              <p className="text-[11px] font-bold text-purple-700">
+                                Lantern #{i + 1}
+                              </p>
+                              {birthdayWishes.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setBirthdayWishes((prev) =>
+                                      prev.filter((_, idx) => idx !== i)
+                                    )
+                                  }
+                                  className="text-[11px] font-semibold text-purple-600 hover:text-red-600"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
                             <div className="grid gap-2 sm:grid-cols-2">
                               <input
                                 type="text"
@@ -1238,69 +1273,113 @@ export function CreateWizard({
 
                 {template === "timeline" && (
                   <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                      4 Love Story Milestones
-                    </p>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                        4 Love Story Milestones
+                      </p>
+                      <p className="mt-0.5 text-xs text-rose-950/65">
+                        Customize the 4 chapters of your journey—each has a
+                        short title and a 1-line memory note.
+                      </p>
+                    </div>
                     {milestones.map((m, i) => (
-                      <div key={i} className="grid gap-2 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          aria-label={`Milestone ${i + 1} title`}
-                          value={m.title}
-                          onChange={(e) => {
-                            const next = [...milestones];
-                            next[i] = { ...next[i], title: e.target.value };
-                            setMilestones(next);
-                          }}
-                          placeholder={`Milestone ${i + 1}`}
-                          className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
-                        />
-                        <input
-                          type="text"
-                          aria-label={`Milestone ${i + 1} subtitle`}
-                          value={m.subtitle}
-                          onChange={(e) => {
-                            const next = [...milestones];
-                            next[i] = { ...next[i], subtitle: e.target.value };
-                            setMilestones(next);
-                          }}
-                          placeholder="Short caption"
-                          className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
-                        />
+                      <div
+                        key={i}
+                        className="rounded-xl border border-rose-200/80 bg-white/80 p-3"
+                      >
+                        <p className="mb-1.5 text-[11px] font-bold text-rose-700">
+                          Chapter #{i + 1}
+                        </p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            aria-label={`Chapter ${i + 1} title`}
+                            value={m.title}
+                            onChange={(e) => {
+                              const next = [...milestones];
+                              next[i] = { ...next[i], title: e.target.value };
+                              setMilestones(next);
+                            }}
+                            placeholder="Title (e.g. First Meet)"
+                            className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
+                          />
+                          <input
+                            type="text"
+                            aria-label={`Chapter ${i + 1} note`}
+                            value={m.subtitle}
+                            onChange={(e) => {
+                              const next = [...milestones];
+                              next[i] = { ...next[i], subtitle: e.target.value };
+                              setMilestones(next);
+                            }}
+                            placeholder="Memory Note (e.g. A new beginning...)"
+                            className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
 
                 {template === "reasons" && (
-                  <div className="space-y-2.5 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                        Reasons I Love You ({reasons.length})
-                      </p>
+                  <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
+                          Reasons I Love You ({reasons.length})
+                        </p>
+                        <p className="mt-0.5 text-xs text-rose-950/65">
+                          Each reason appears as a swipeable love card for your
+                          partner.
+                        </p>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setReasons((prev) => [...prev, ""])}
-                        className="rounded-full bg-rose-500 px-3 py-1 text-xs font-bold text-white hover:bg-rose-600"
+                        className="rounded-full bg-rose-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-600"
                       >
                         + Add Reason
                       </button>
                     </div>
-                    {reasons.map((r, i) => (
-                      <input
-                        key={i}
-                        type="text"
-                        aria-label={`Reason ${i + 1}`}
-                        value={r}
-                        onChange={(e) => {
-                          const next = [...reasons];
-                          next[i] = e.target.value;
-                          setReasons(next);
-                        }}
-                        placeholder={`Reason #${i + 1}`}
-                        className="min-h-[42px] w-full rounded-xl border border-rose-200 bg-white px-3 text-sm"
-                      />
-                    ))}
+                    <div className="space-y-2.5">
+                      {reasons.map((r, i) => (
+                        <div
+                          key={i}
+                          className="rounded-xl border border-rose-200/80 bg-white/80 p-3"
+                        >
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-rose-700">
+                              Reason #{i + 1}
+                            </span>
+                            {reasons.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReasons((prev) =>
+                                    prev.filter((_, idx) => idx !== i)
+                                  )
+                                }
+                                className="text-[11px] font-semibold text-rose-500 hover:text-red-600"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            aria-label={`Reason ${i + 1}`}
+                            value={r}
+                            onChange={(e) => {
+                              const next = [...reasons];
+                              next[i] = e.target.value;
+                              setReasons(next);
+                            }}
+                            placeholder={`Write reason #${i + 1}...`}
+                            className="min-h-[42px] w-full rounded-xl border border-rose-200 bg-white px-3 text-sm"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
