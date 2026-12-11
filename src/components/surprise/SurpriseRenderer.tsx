@@ -67,6 +67,7 @@ export function SurpriseRenderer({
     const track =
       MUSIC_TRACKS.find((t) => t.id === website.music) || MUSIC_TRACKS[0];
     const audio = new Audio(track.url);
+    audio.preload = "auto";
     audio.loop = true;
     audio.volume = 0.45;
     audioRef.current = audio;
