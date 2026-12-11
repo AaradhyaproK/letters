@@ -20,20 +20,24 @@ export async function POST(req: NextRequest) {
           { status: 409 }
         );
       }
-      const adminDb = getAdminFirestore();
-      if (adminDb) {
-        const existing = await adminDb
-          .collection("websites")
-          .doc(customSlug)
-          .get();
-        if (existing.exists) {
-          return NextResponse.json(
-            {
-              error: `The custom link "/s/${customSlug}" is already taken. Please choose another one.`,
-            },
-            { status: 409 }
-          );
+      try {
+        const adminDb = getAdminFirestore();
+        if (adminDb) {
+          const existing = await adminDb
+            .collection("websites")
+            .doc(customSlug)
+            .get();
+          if (existing.exists) {
+            return NextResponse.json(
+              {
+                error: `The custom link "/s/${customSlug}" is already taken. Please choose another one.`,
+              },
+              { status: 409 }
+            );
+          }
         }
+      } catch (dbErr) {
+        console.error("Slug check skipped due to Firestore error:", dbErr);
       }
     }
 
@@ -43,8 +47,8 @@ export async function POST(req: NextRequest) {
       photoCount,
     });
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
     const isConfigured =
       keyId &&
       keySecret &&
