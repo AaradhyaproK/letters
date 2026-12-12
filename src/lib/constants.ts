@@ -100,7 +100,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       "All 5 Interactive Templates",
       "Up to 20 High-Res Photos",
-      "Spotify Song or 5 Music Tracks",
+      "5 Royalty-Free Music Tracks",
       "Envelope Intro & Floating Hearts",
       "Instant WhatsApp Shareable Link",
     ],
@@ -134,7 +134,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Everything in ₹49 Base",
       "Custom Link (/s/your-name) (+₹10)",
       "Secret Password Lock (+₹10)",
-      "Lifetime Hosting Guarantee",
+      "1-Year Hosting Included",
       "Priority WhatsApp Support",
     ],
   },
@@ -330,6 +330,6 @@ export const FAQS = [
   },
   {
     q: "How long does the link stay live?",
-    a: "Your love-story website stays live for you and your partner to revisit anytime. Forever Royal includes lifetime hosting and priority WhatsApp support.",
+    a: "Your love-story website stays live for 1 full year from the date of creation, and you can edit or permanently delete it anytime at /manage.",
   },
 ];

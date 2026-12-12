@@ -39,7 +39,6 @@ import {
   PASSWORD_LOCK_FEE,
 } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
-import { parseSpotifyResource } from "@/lib/spotify";
 import { PlanId, TemplateId } from "@/types/website";
 
 declare global {
@@ -125,7 +124,6 @@ export function CreateWizard({
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoNotes, setPhotoNotes] = useState<string[]>([]);
   const [music, setMusic] = useState<string>(MUSIC_TRACKS[0].id);
-  const [spotifyInput, setSpotifyInput] = useState<string>("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -247,7 +245,6 @@ export function CreateWizard({
         if (Array.isArray(d.photos)) setPhotos(d.photos);
         if (Array.isArray(d.photoNotes)) setPhotoNotes(d.photoNotes);
         if (typeof d.music === "string") setMusic(d.music);
-        if (typeof d.spotifyInput === "string") setSpotifyInput(d.spotifyInput);
         if (typeof d.password === "string") setPassword(d.password);
         if (typeof d.usePasswordLock === "boolean")
           setUsePasswordLock(d.usePasswordLock);
@@ -289,7 +286,6 @@ export function CreateWizard({
           photos,
           photoNotes,
           music,
-          spotifyInput,
           password,
           usePasswordLock,
           useCustomSlug,
@@ -320,7 +316,6 @@ export function CreateWizard({
     photos,
     photoNotes,
     music,
-    spotifyInput,
     password,
     usePasswordLock,
     useCustomSlug,
@@ -1682,10 +1677,7 @@ export function CreateWizard({
                         >
                           <button
                             type="button"
-                            onClick={() => {
-                              setMusic(track.id);
-                              setSpotifyInput("");
-                            }}
+                            onClick={() => setMusic(track.id)}
                             className="flex flex-1 items-center gap-3 text-left"
                           >
                             <span
@@ -1726,54 +1718,6 @@ export function CreateWizard({
                         </div>
                       );
                     })}
-                  </div>
-
-                  {/* Custom Spotify Song Link */}
-                  <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
-                    <label
-                      htmlFor="spotify-link"
-                      className="flex items-center justify-between gap-2 text-sm font-bold text-rose-950"
-                    >
-                      <span>Or Paste a Spotify Song Link</span>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                        Spotify Embed
-                      </span>
-                    </label>
-                    <input
-                      id="spotify-link"
-                      type="text"
-                      value={spotifyInput}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSpotifyInput(val);
-                        const parsed = parseSpotifyResource(val);
-                        if (parsed) {
-                          previewAudioRef.current?.pause();
-                          setPreviewPlayingId(null);
-                          setMusic(parsed.cleanUrl);
-                        }
-                      }}
-                      placeholder="https://open.spotify.com/track/..."
-                      className="mt-2 min-h-[48px] w-full rounded-xl border border-emerald-200 bg-white px-4 text-sm text-rose-950 outline-none focus:border-emerald-500"
-                    />
-                    {spotifyInput.trim() && !parseSpotifyResource(spotifyInput) && (
-                      <p className="mt-1.5 text-xs font-medium text-red-600">
-                        Please paste a valid Spotify track, album, or playlist URL.
-                      </p>
-                    )}
-                    {parseSpotifyResource(spotifyInput) && (
-                      <div className="mt-3 overflow-hidden rounded-xl">
-                        <iframe
-                          title="Spotify song preview"
-                          src={parseSpotifyResource(spotifyInput)!.embedUrl}
-                          width="100%"
-                          height="80"
-                          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                          loading="lazy"
-                          className="rounded-xl border-0"
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
 

@@ -27,7 +27,7 @@ export default function HomePage() {
         "@type": "Product",
         name: "LoveLink Personalized Love Story Website",
         description:
-          "Create a personalized Valentine's Day, Birthday, Proposal, or Anniversary surprise website for your partner in 2 minutes with photos, Spotify music, and animations.",
+          "Create a personalized Valentine's Day, Birthday, Proposal, or Anniversary surprise website for your partner in 2 minutes with photos, romantic music, and animations.",
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "AggregateOffer",
@@ -209,7 +209,7 @@ export default function HomePage() {
                 Simple One-Time Pricing
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold text-rose-950 sm:text-4xl">
-                Cheaper Than a Bouquet, Lasts Forever
+                Cheaper Than a Bouquet, Made With Love
               </h2>
               <p className="mt-3 text-sm text-rose-950/70 sm:text-base">
                 No subscriptions. Pay once via UPI or Card and get your link

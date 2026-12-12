@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     title:
       "LoveLink — Gift a Personalized Love Story, Valentine & Birthday Website",
     description:
-      "Turn your couple photos, love letter, and Spotify song into a romantic surprise website in 2 minutes. Instant WhatsApp link starting at ₹49.",
+      "Turn your couple photos, love letter, and romantic music into a surprise website in 2 minutes. Instant WhatsApp link starting at ₹49.",
     type: "website",
     siteName: "LoveLink",
     locale: "en_IN",

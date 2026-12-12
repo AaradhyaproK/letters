@@ -6,7 +6,7 @@ import { CreateWizard } from "@/components/create/CreateWizard";
 export const metadata = {
   title: "Create Your Gift Website in 2 Minutes (Starting at ₹49)",
   description:
-    "Personalize your Valentine's Day, Birthday, Anniversary, or Proposal surprise website with photos & Spotify music and get an instant WhatsApp link.",
+    "Personalize your Valentine's Day, Birthday, Anniversary, or Proposal surprise website with photos & romantic music and get an instant WhatsApp link.",
   alternates: { canonical: "/create" },
 };
 

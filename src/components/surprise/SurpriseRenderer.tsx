@@ -12,7 +12,6 @@ import { TimelineTemplate } from "@/components/surprise/templates/TimelineTempla
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
 import { MUSIC_TRACKS, TEMPLATES } from "@/lib/constants";
-import { parseSpotifyResource } from "@/lib/spotify";
 import { WebsiteData } from "@/types/website";
 
 interface SurpriseRendererProps {
@@ -32,9 +31,7 @@ export function SurpriseRenderer({
   const [passwordError, setPasswordError] = useState(false);
   const [nightMode, setNightMode] = useState(false);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
-  const [showSpotifyDock, setShowSpotifyDock] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const spotifyResource = website ? parseSpotifyResource(website.music) : null;
 
   // LocalStorage fallback for local preview without Firebase Admin keys
   useEffect(() => {
@@ -61,9 +58,9 @@ export function SurpriseRenderer({
     }).catch(() => {});
   }, [slug, website]);
 
-  // Initialize background music element (skipped when using Spotify embed)
+  // Initialize background music element
   useEffect(() => {
-    if (!website || spotifyResource) return;
+    if (!website) return;
     const track =
       MUSIC_TRACKS.find((t) => t.id === website.music) || MUSIC_TRACKS[0];
     const audio = new Audio(track.url);
@@ -75,14 +72,9 @@ export function SurpriseRenderer({
       audio.pause();
       audioRef.current = null;
     };
-  }, [website, spotifyResource]);
+  }, [website]);
 
   const toggleMusic = async () => {
-    if (spotifyResource) {
-      setShowSpotifyDock((v) => !v);
-      setIsPlayingMusic((v) => !v);
-      return;
-    }
     const audio = audioRef.current;
     if (!audio) return;
     if (isPlayingMusic) {
@@ -100,10 +92,7 @@ export function SurpriseRenderer({
 
   const handleOpenEnvelope = async () => {
     setIsOpened(true);
-    if (spotifyResource) {
-      setIsPlayingMusic(true);
-      setShowSpotifyDock(true);
-    } else if (audioRef.current && !isPlayingMusic) {
+    if (audioRef.current && !isPlayingMusic) {
       audioRef.current
         .play()
         .then(() => setIsPlayingMusic(true))
@@ -378,20 +367,6 @@ export function SurpriseRenderer({
             </main>
 
             <StoryFooter />
-
-            {/* Floating Spotify Player Dock (when Spotify song link was chosen) */}
-            {spotifyResource && showSpotifyDock && (
-              <div className="fixed bottom-4 left-4 z-40 w-[300px] overflow-hidden rounded-2xl border border-rose-200/80 bg-black/80 shadow-2xl backdrop-blur-md sm:w-[340px]">
-                <iframe
-                  title="Spotify romantic song"
-                  src={spotifyResource.embedUrl}
-                  width="100%"
-                  height="80"
-                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                  className="block border-0"
-                />
-              </div>
-            )}
           </motion.div>
         )}
       </AnimatePresence>
