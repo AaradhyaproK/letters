@@ -27,11 +27,11 @@ const dancingScript = Dancing_Script({
 export const metadata: Metadata = {
   title: {
     default:
-      "LoveLink — Personalized Love Story, Valentine & Birthday Gift Websites (₹49)",
+      "LoveLink — Heartfelt Personalized Love Story & Emotional Gift Websites",
     template: "%s | LoveLink",
   },
   description:
-    "Create a personalized surprise website for your girlfriend, boyfriend, or partner in 2 minutes. Perfect for Valentine's Day gifts, birthdays, anniversaries & proposals in India. Starting at ₹49.",
+    "Share your unspoken thoughts, favourite memories, and a heartfelt letter seamlessly in a deeply personal surprise website for your partner. Perfect for Valentine's Day, birthdays, anniversaries & proposals.",
   keywords: [
     "valentine day gift for girlfriend",
     "valentine gift for boyfriend",

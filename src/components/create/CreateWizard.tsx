@@ -10,10 +10,13 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Eye,
+  Gift,
   Heart,
   ImagePlus,
   Loader2,
   Lock,
+  MailOpen,
   MessageCircle,
   Music,
   Pause,
@@ -22,6 +25,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   MUSIC_TRACKS,
@@ -98,6 +102,7 @@ export function CreateWizard({
 
   const [step, setStep] = useState<number>(1);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const previewDialogRef = useRef<HTMLDialogElement | null>(null);
 
   // Form state
   const [template, setTemplate] = useState<TemplateId>(
@@ -895,7 +900,7 @@ export function CreateWizard({
   return (
     <div className="mx-auto max-w-3xl">
       {/* Progress Bar */}
-      <nav aria-label="Creation progress" className="mb-8 pt-3">
+      <nav aria-label="Creation progress" className="mb-6 pt-3 sm:mb-8">
         <ol className="grid grid-cols-5 gap-2">
           {STEPS.map((label, idx) => {
             const num = idx + 1;
@@ -932,6 +937,9 @@ export function CreateWizard({
             );
           })}
         </ol>
+        <p className="mt-2.5 text-center text-xs font-bold text-rose-700 sm:hidden">
+          Step {step} of {STEPS.length}: {STEPS[step - 1]}
+        </p>
       </nav>
 
       {/* Wizard Card */}
@@ -1508,73 +1516,94 @@ export function CreateWizard({
                 )}
 
                 {photos.length > 0 && (
-                  <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {photos.map((url, idx) => (
-                      <div
-                        key={url}
-                        className="group relative overflow-hidden rounded-2xl border border-rose-100 bg-rose-50/50 p-2"
-                      >
-                        <div className="relative aspect-square overflow-hidden rounded-xl">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={url}
-                            alt={`Uploaded memory ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          {idx === 0 ? (
-                            <span className="absolute left-1.5 top-1.5 rounded-md bg-rose-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow">
-                              Cover
-                            </span>
-                          ) : (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {photos.map((url, idx) => (
+                        <div
+                          key={url + idx}
+                          className="group relative overflow-hidden rounded-2xl border border-rose-100 bg-rose-50/50 p-2"
+                        >
+                          <div className="relative aspect-square overflow-hidden rounded-xl">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={url}
+                              alt={`Uploaded memory ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                            {idx === 0 ? (
+                              <span className="absolute left-1.5 top-1.5 rounded-md bg-rose-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow">
+                                Cover
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPhotos((prev) => {
+                                    const next = [...prev];
+                                    const [picked] = next.splice(idx, 1);
+                                    return [picked, ...next];
+                                  });
+                                  setPhotoNotes((prev) => {
+                                    const next = [...prev];
+                                    const pickedNote =
+                                      next.splice(idx, 1)[0] ?? "";
+                                    return [pickedNote, ...next];
+                                  });
+                                }}
+                                className="absolute left-1.5 top-1.5 rounded-md bg-black/65 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:bg-rose-600"
+                              >
+                                Set Cover
+                              </button>
+                            )}
                             <button
                               type="button"
+                              aria-label={`Remove photo ${idx + 1}`}
                               onClick={() => {
-                                setPhotos((prev) => {
-                                  const next = [...prev];
-                                  const [picked] = next.splice(idx, 1);
-                                  return [picked, ...next];
-                                });
-                                setPhotoNotes((prev) => {
-                                  const next = [...prev];
-                                  const pickedNote = next.splice(idx, 1)[0] ?? "";
-                                  return [pickedNote, ...next];
-                                });
+                                setPhotos((prev) =>
+                                  prev.filter((_, i) => i !== idx)
+                                );
+                                setPhotoNotes((prev) =>
+                                  prev.filter((_, i) => i !== idx)
+                                );
                               }}
-                              className="absolute left-1.5 top-1.5 rounded-md bg-black/65 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:bg-rose-600"
+                              className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600"
                             >
-                              Set Cover
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            aria-label={`Remove photo ${idx + 1}`}
-                            onClick={() => {
-                              setPhotos((prev) =>
-                                prev.filter((_, i) => i !== idx)
-                              );
-                              setPhotoNotes((prev) =>
-                                prev.filter((_, i) => i !== idx)
-                              );
+                          </div>
+                          <input
+                            type="text"
+                            aria-label={`Note for photo ${idx + 1}`}
+                            value={photoNotes[idx] || ""}
+                            onChange={(e) => {
+                              const next = [...photoNotes];
+                              next[idx] = e.target.value;
+                              setPhotoNotes(next);
                             }}
-                            className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                            placeholder={`Note for photo #${idx + 1}`}
+                            className="mt-2 min-h-[38px] w-full rounded-lg border border-rose-200 bg-white px-2.5 text-xs text-rose-950 outline-none focus:border-rose-500"
+                          />
                         </div>
-                        <input
-                          type="text"
-                          aria-label={`Note for photo ${idx + 1}`}
-                          value={photoNotes[idx] || ""}
-                          onChange={(e) => {
-                            const next = [...photoNotes];
-                            next[idx] = e.target.value;
-                            setPhotoNotes(next);
-                          }}
-                          placeholder={`Add note for photo #${idx + 1}`}
-                          className="mt-2 min-h-[36px] w-full rounded-lg border border-rose-200 bg-white px-2.5 text-xs text-rose-950 outline-none focus:border-rose-500"
-                        />
-                      </div>
-                    ))}
+                      ))}
+
+                      {/* Bottom-of-grid Add More Photos Card */}
+                      {photos.length < selectedPlan.maxPhotos && (
+                        <label
+                          htmlFor="photo-upload"
+                          className="flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-rose-300 bg-rose-50/40 p-4 text-center transition-colors hover:bg-rose-50"
+                        >
+                          <ImagePlus className="h-8 w-8 text-rose-500" />
+                          <span className="mt-2 text-xs font-bold text-rose-900">
+                            {uploadingCount > 0
+                              ? `Uploading (${uploadProgress}%)...`
+                              : "+ Add More Photos"}
+                          </span>
+                          <span className="mt-0.5 text-[11px] text-rose-950/60">
+                            {photos.length}/{selectedPlan.maxPhotos} added
+                          </span>
+                        </label>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -2041,9 +2070,18 @@ export function CreateWizard({
 
               <button
                 type="button"
+                onClick={() => previewDialogRef.current?.showModal()}
+                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-rose-300 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-800 transition-colors hover:bg-rose-100"
+              >
+                <Eye className="h-4 w-4" />
+                Preview Your Surprise Card Before Paying
+              </button>
+
+              <button
+                type="button"
                 disabled={isPaying}
                 onClick={handleCheckout}
-                className="mt-6 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3.5 text-base font-bold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
+                className="mt-3 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3.5 text-base font-bold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
               >
                 {isPaying ? (
                   <>
@@ -2112,6 +2150,69 @@ export function CreateWizard({
           ) : null}
         </div>
       </div>
+
+      {/* Live Envelope Card Preview Dialog */}
+      <dialog
+        ref={previewDialogRef}
+        aria-label="Preview your surprise card"
+        onClick={(e) => {
+          if (e.target === previewDialogRef.current)
+            previewDialogRef.current?.close();
+        }}
+        className="w-[92vw] max-w-md rounded-[2rem] border border-rose-200 bg-gradient-to-b from-[#fff7f9] via-[#ffecf0] to-[#ffe1e8] p-7 text-center text-rose-950 shadow-2xl outline-none"
+      >
+        <button
+          type="button"
+          onClick={() => previewDialogRef.current?.close()}
+          aria-label="Close preview"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-rose-800 shadow hover:bg-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600 text-white shadow-lg ring-4 ring-white">
+          <MailOpen className="h-6 w-6" />
+        </div>
+
+        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white/90 px-3.5 py-1 text-xs font-bold text-rose-700">
+          <Gift className="h-3.5 w-3.5 text-rose-500" />
+          A Special Gift For You
+        </span>
+
+        <h2 className="mt-4 flex items-center justify-center gap-2 font-script text-4xl font-bold text-rose-950">
+          <span>Hey {partnerName || "Partner"}</span>
+          <Heart className="h-6 w-6 fill-rose-500 text-rose-500" />
+        </h2>
+
+        <p className="mt-3 font-serif text-sm text-rose-950/80">
+          {senderName || "You"} sent you a personalized surprise.
+        </p>
+
+        {photos[0] && (
+          <div className="mx-auto mt-4 w-40 overflow-hidden rounded-xl border-4 border-white shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photos[0]}
+              alt="Cover preview"
+              className="aspect-square w-full object-cover"
+            />
+          </div>
+        )}
+
+        <p className="mt-4 text-xs text-rose-950/60">
+          Template:{" "}
+          <strong>{TEMPLATES.find((t) => t.id === template)?.name}</strong> •{" "}
+          {photos.length} photo(s)
+        </p>
+
+        <button
+          type="button"
+          onClick={() => previewDialogRef.current?.close()}
+          className="mt-5 min-h-[46px] w-full rounded-full bg-gradient-romantic px-6 py-2.5 text-sm font-bold text-white shadow-lg"
+        >
+          Looks Great — Back to Checkout
+        </button>
+      </dialog>
     </div>
   );
 }

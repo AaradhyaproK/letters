@@ -14,6 +14,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
+import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
 import { FAQS, PRICING_PLANS, TEMPLATES, TESTIMONIALS } from "@/lib/constants";
 
 export default function HomePage() {
@@ -72,54 +73,61 @@ export default function HomePage() {
             className="pointer-events-none absolute -top-28 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-rose-300/35 via-pink-300/30 to-purple-300/35 blur-3xl"
           />
 
-          <div className="relative mx-auto max-w-4xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-rose-700 shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-rose-500" />
-              India&apos;s #1 Personalized Gift Websites • Instant WhatsApp Link
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
+            <div className="text-center lg:col-span-7 lg:text-left">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-rose-700 shadow-sm">
+                <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+                Deeply Personal • Share Your Heart Uniquely
+              </div>
+
+              <h1 className="font-serif text-4xl font-bold leading-[1.12] tracking-tight text-rose-950 sm:text-6xl">
+                Turn Your Feelings Into a{" "}
+                <span className="text-gradient-romantic">
+                  Gift She&apos;ll Never Forget
+                </span>
+              </h1>
+
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-rose-950/75 sm:text-lg lg:mx-0">
+                Some emotions are too special for a quick text. Share your
+                thoughts, favourite memories, and a heartfelt letter seamlessly
+                in a one-of-a-kind digital keepsake made just for her.
+              </p>
+
+              <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row lg:justify-start">
+                <Link
+                  href="/create"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-8 py-3.5 text-base font-semibold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:w-auto"
+                >
+                  Craft Your Emotional Gift
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+                <Link
+                  href="/templates"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-rose-200 bg-white px-7 py-3.5 text-base font-semibold text-rose-900 shadow-sm transition-colors hover:bg-rose-50 sm:w-auto"
+                >
+                  <Eye className="h-5 w-5 text-rose-500" />
+                  View Live Demos
+                </Link>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-rose-950/65 sm:text-sm lg:justify-start">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-rose-500" />
+                  UPI, Card &amp; Netbanking
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Music className="h-4 w-4 text-purple-500" />
+                  Romantic Music Included
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock className="h-4 w-4 text-pink-500" />
+                  Optional Password Lock
+                </span>
+              </div>
             </div>
 
-            <h1 className="font-serif text-4xl font-bold leading-[1.12] tracking-tight text-rose-950 sm:text-6xl">
-              Create a Website{" "}
-              <span className="text-gradient-romantic">For Her</span> in 2
-              Minutes
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-rose-950/75 sm:text-lg">
-              Turn your favourite couple photos, love letter, and romantic music
-              into a magical interactive surprise. Send one link on WhatsApp
-              and watch her melt.
-            </p>
-
-            <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-              <Link
-                href="/create"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-8 py-3.5 text-base font-semibold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:w-auto"
-              >
-                Create Your Gift Website
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-              <Link
-                href="/templates"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-rose-200 bg-white px-7 py-3.5 text-base font-semibold text-rose-900 shadow-sm transition-colors hover:bg-rose-50 sm:w-auto"
-              >
-                <Eye className="h-5 w-5 text-rose-500" />
-                View Live Demos
-              </Link>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-rose-950/65 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-rose-500" />
-                UPI, Card &amp; Netbanking
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Music className="h-4 w-4 text-purple-500" />
-                Romantic Music Included
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-pink-500" />
-                Optional Password Lock
-              </span>
+            <div className="lg:col-span-5">
+              <HeroPhonePreview />
             </div>
           </div>
 
@@ -212,8 +220,8 @@ export default function HomePage() {
                 Cheaper Than a Bouquet, Made With Love
               </h2>
               <p className="mt-3 text-sm text-rose-950/70 sm:text-base">
-                No subscriptions. Pay once via UPI or Card and get your link
-                immediately.
+                Some feelings deserve more than a text. Share your thoughts
+                uniquely and seamlessly, starting at ₹49.
               </p>
             </div>
 

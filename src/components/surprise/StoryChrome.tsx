@@ -11,6 +11,7 @@ import {
   Heart,
   Infinity as InfinityIcon,
   Maximize2,
+  MessageCircle,
   Moon,
   Music,
   Pause,
@@ -415,8 +416,10 @@ export function StoryStatsBar({
   const stats = [
     {
       icon: InfinityIcon,
-      label: "Together Forever",
-      value: "∞",
+      label: parsedDate?.daysTogether ? "Days Together" : "Together Forever",
+      value: parsedDate?.daysTogether
+        ? parsedDate.daysTogether.toLocaleString("en-IN")
+        : "∞",
       color: "text-rose-500",
     },
     {
@@ -523,13 +526,21 @@ export function PolaroidLoveNote({
             &ldquo;{website.message}&rdquo;
           </blockquote>
 
-          <div className="mt-4 flex items-center justify-center gap-3 sm:justify-between">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-between">
             <p className="font-script text-2xl font-bold text-rose-500">
               — {website.names.sender}, Always &amp; Forever
             </p>
-            <span aria-hidden="true" className="text-2xl">
-              🌹
-            </span>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Hey ${website.names.sender} ❤️ I just opened the LoveLink you made for me and loved it!`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-transform hover:scale-105"
+            >
+              <MessageCircle className="h-4 w-4 fill-white" />
+              Send Reaction on WhatsApp
+            </a>
           </div>
         </div>
       </div>

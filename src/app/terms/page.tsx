@@ -1,0 +1,111 @@
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+export const metadata = {
+  title: "Terms & Conditions",
+  description:
+    "Terms and conditions for creating, purchasing, and sharing personalized websites on LoveLink.",
+  alternates: { canonical: "/terms" },
+};
+
+export default function TermsPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+      <Navbar />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
+        <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-10">
+          <h1 className="font-serif text-3xl font-bold text-rose-950">
+            Terms &amp; Conditions
+          </h1>
+          <p className="mt-2 text-xs text-rose-950/55">
+            Effective Date: December 2026 • Platform: LoveLink (lovelink.in)
+          </p>
+
+          <div className="mt-6 space-y-6 text-sm leading-relaxed text-rose-950/80">
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                1. Service Overview
+              </h2>
+              <p className="mt-1.5">
+                LoveLink (`https://www.lovelink.in`) is an online digital
+                gifting platform that allows users to create personalized,
+                shareable webpages using our interactive templates, uploaded
+                photos, and built-in royalty-free instrumental music.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                2. Pricing &amp; Payments
+              </h2>
+              <p className="mt-1.5">
+                All prices are listed in Indian Rupees (INR). The base LoveLink
+                package starts at ₹49 (including 1-year hosting and up to 5
+                photos), with optional add-ons of ₹10 each for a Custom URL,
+                Secret Password Lock, and every additional 5 photos (up to 20
+                photos). Payments are processed securely via Razorpay.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                3. User Content &amp; Acceptable Use
+              </h2>
+              <p className="mt-1.5">
+                You are solely responsible for the text and photos you upload.
+                You confirm that you own or have permission to share all
+                uploaded photos, and that your content does not contain
+                illegal, abusive, defamatory, sexually explicit, or copyrighted
+                third-party material. LoveLink reserves the right to remove any
+                page that violates these rules without notice.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                4. Hosting Duration &amp; Edits
+              </h2>
+              <p className="mt-1.5">
+                Every purchased LoveLink page includes active hosting for 1 full
+                year from the date of creation. You can edit your page details
+                or permanently delete your page and photos anytime via{" "}
+                <a
+                  href="/manage"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  /manage
+                </a>
+                .
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                5. Governing Law &amp; Contact
+              </h2>
+              <p className="mt-1.5">
+                These terms are governed by the laws of India. For questions or
+                disputes, contact us at{" "}
+                <a
+                  href="mailto:hello@lovelink.in"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  hello@lovelink.in
+                </a>{" "}
+                or call/WhatsApp{" "}
+                <a
+                  href="tel:+919511779317"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  +91 95117 79317
+                </a>
+                .
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

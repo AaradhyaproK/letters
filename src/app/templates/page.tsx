@@ -24,12 +24,13 @@ export default function TemplatesPage() {
             5 Interactive Gift Experiences
           </div>
           <h1 className="font-serif text-3xl font-bold text-rose-950 sm:text-5xl">
-            Choose Your{" "}
-            <span className="text-gradient-romantic">Love Story</span> Template
+            Every{" "}
+            <span className="text-gradient-romantic">Heartfelt Story</span>{" "}
+            Deserves Its Own Stage
           </h1>
           <p className="mt-3 text-sm text-rose-950/70 sm:text-base">
-            Every template includes an envelope intro, floating hearts, confetti
-            celebration, and music. Preview any live demo before you create.
+            Share your unspoken thoughts seamlessly—each keepsake opens with an
+            envelope seal, floating hearts, confetti, and romantic music.
           </p>
         </div>
 

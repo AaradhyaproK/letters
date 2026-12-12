@@ -29,6 +29,18 @@ export function Footer() {
           <Link href="/manage" className="hover:text-rose-600">
             Edit / Delete Link
           </Link>
+          <Link href="/privacy" className="hover:text-rose-600">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:text-rose-600">
+            Terms
+          </Link>
+          <Link href="/refund-policy" className="hover:text-rose-600">
+            Refund Policy
+          </Link>
+          <Link href="/contact" className="hover:text-rose-600">
+            Contact
+          </Link>
         </div>
 
         <p className="text-xs text-rose-950/50">

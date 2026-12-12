@@ -3,6 +3,7 @@ export interface ParsedSpecialDate {
   formattedDate: string;
   weekday: string;
   shortDate: string;
+  daysTogether: number | null;
 }
 
 export function formatSpecialDate(raw: string): ParsedSpecialDate | null {
@@ -19,6 +20,7 @@ export function formatSpecialDate(raw: string): ParsedSpecialDate | null {
       formattedDate: datePart,
       weekday: "",
       shortDate: datePart,
+      daysTogether: null,
     };
   }
 
@@ -26,6 +28,15 @@ export function formatSpecialDate(raw: string): ParsedSpecialDate | null {
   const month = Number(match[2]) - 1;
   const day = Number(match[3]);
   const dateObj = new Date(Date.UTC(year, month, day));
+
+  const now = new Date();
+  const todayUtc = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  );
+  const diffDays = Math.floor((todayUtc - dateObj.getTime()) / 86_400_000);
+  const daysTogether = diffDays > 0 ? diffDays : null;
 
   const weekday = dateObj.toLocaleDateString("en-IN", {
     weekday: "long",
@@ -49,5 +60,6 @@ export function formatSpecialDate(raw: string): ParsedSpecialDate | null {
     formattedDate: `${weekday}, ${dayMonthYear}`,
     weekday,
     shortDate,
+    daysTogether,
   };
 }

@@ -1,0 +1,120 @@
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+export const metadata = {
+  title: "Privacy Policy",
+  description:
+    "Detailed privacy policy explaining how LoveLink collects, stores, and protects your photos, messages, and email.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+      <Navbar />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
+        <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-10">
+          <h1 className="font-serif text-3xl font-bold text-rose-950">
+            Privacy Policy
+          </h1>
+          <p className="mt-2 text-xs text-rose-950/55">
+            Effective Date: December 2026 • Platform: LoveLink (lovelink.in)
+          </p>
+
+          <div className="mt-6 space-y-6 text-sm leading-relaxed text-rose-950/80">
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                1. Information We Collect
+              </h2>
+              <p className="mt-1.5">
+                When you create a personalized LoveLink website, we collect only
+                the information necessary to build and deliver your gift:
+                your name, your partner&apos;s name, your email address, your
+                custom message and milestone notes, special date, uploaded
+                photos, optional password lock, and payment verification IDs
+                (Razorpay Order ID and Payment ID). We do not collect or store
+                your card numbers, CVV, or UPI PINs—all payments are processed
+                directly by Razorpay.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                2. How We Use Your Information
+              </h2>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                <li>To generate and host your personalized `/s/...` webpage.</li>
+                <li>
+                  To email your live link, private edit link, and payment
+                  receipt via Resend (`hello@lovelink.in`).
+                </li>
+                <li>
+                  To let you edit or permanently delete your website and photos
+                  at `/manage`.
+                </li>
+                <li>To provide customer support when you contact us.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                3. Storage, Visibility &amp; Security
+              </h2>
+              <p className="mt-1.5">
+                Uploaded photos are stored on Cloudinary CDN over HTTPS, and
+                website data is stored in Google Cloud Firestore. Customer gift
+                pages (`/s/...`) are unlisted and marked `noindex` so they do
+                not appear in Google search results. You may also enable a
+                secret password lock during creation.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                4. Data Retention &amp; Permanent Deletion
+              </h2>
+              <p className="mt-1.5">
+                Created websites are hosted for 1 full year from creation. You
+                can permanently delete your website and all associated
+                Cloudinary photos at any time by visiting{" "}
+                <a
+                  href="/manage"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  /manage
+                </a>{" "}
+                with your registered email address.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-lg font-bold text-rose-950">
+                5. Contact &amp; Grievance Support
+              </h2>
+              <p className="mt-1.5">
+                For any privacy questions or data deletion requests, contact us:
+                <br />
+                <strong>Email:</strong>{" "}
+                <a
+                  href="mailto:hello@lovelink.in"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  hello@lovelink.in
+                </a>
+                <br />
+                <strong>Phone / WhatsApp:</strong>{" "}
+                <a
+                  href="tel:+919511779317"
+                  className="font-semibold text-rose-600 underline"
+                >
+                  +91 95117 79317
+                </a>
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

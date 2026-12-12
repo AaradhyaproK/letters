@@ -4,7 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function FloatingWhatsApp() {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210";
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919511779317";
   const text = encodeURIComponent(
     "Hi LoveLink! I need help creating a surprise website for my partner ❤️"
   );
