@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  DEMO_WEBSITES,
   PRICING_PLANS,
   TEMPLATES,
 } from "@/lib/constants";
@@ -108,8 +109,16 @@ export function CreateWizard({
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewDemoId, setPreviewDemoId] = useState<TemplateId | null>(null);
 
   const openLivePreview = () => {
+    setPreviewDemoId(null);
+    setIsPreviewOpen(true);
+    previewDialogRef.current?.showModal();
+  };
+
+  const openDemoPreview = (tplId: TemplateId) => {
+    setPreviewDemoId(tplId);
     setIsPreviewOpen(true);
     previewDialogRef.current?.showModal();
   };
@@ -117,6 +126,7 @@ export function CreateWizard({
   const closeLivePreview = () => {
     previewDialogRef.current?.close();
     setIsPreviewOpen(false);
+    setPreviewDemoId(null);
   };
 
   // Form state
@@ -1168,11 +1178,10 @@ export function CreateWizard({
                 {TEMPLATES.map((tpl) => {
                   const active = template === tpl.id;
                   return (
-                    <button
+                    <div
                       key={tpl.id}
-                      type="button"
                       onClick={() => setTemplate(tpl.id)}
-                      className={`group flex flex-col overflow-hidden rounded-3xl border-2 text-left transition-all ${
+                      className={`group flex cursor-pointer flex-col overflow-hidden rounded-3xl border-2 text-left transition-all ${
                         active
                           ? "border-[#7A1830] bg-[#FAF6F0] shadow-xl shadow-[#4E1818]/15 ring-2 ring-[#7A1830]/20"
                           : "border-[#E8DAD0] bg-white shadow-md shadow-[#4E1818]/5 hover:-translate-y-0.5 hover:border-[#DFCFC3]"
@@ -1203,12 +1212,46 @@ export function CreateWizard({
                           </p>
                         </div>
                       </div>
-                      <div className="p-4">
+                      <div className="flex flex-1 flex-col justify-between p-4">
                         <p className="line-clamp-2 text-xs leading-relaxed text-[#2A1118]/75">
                           {tpl.description}
                         </p>
+                        <div className="mt-3.5 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDemoPreview(tpl.id);
+                            }}
+                            className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Preview Demo
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTemplate(tpl.id);
+                            }}
+                            className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              active
+                                ? "bg-[#7A1830] text-[#FAF6F0]"
+                                : "bg-[#FAF6F0] text-[#4E1818] hover:bg-[#F1E6DB]"
+                            }`}
+                          >
+                            {active ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Selected
+                              </>
+                            ) : (
+                              "Select"
+                            )}
+                          </button>
+                        </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -2442,22 +2485,62 @@ export function CreateWizard({
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-rose-200">
                 <Eye className="h-3.5 w-3.5" />
-                Live Preview
+                {previewDemoId ? "Template Demo" : "Live Preview"}
               </span>
               <span className="truncate text-xs text-white/75 sm:text-sm">
-                {TEMPLATES.find((t) => t.id === template)?.name} • For{" "}
-                {partnerName.trim() || "Partner"}
+                {previewDemoId
+                  ? TEMPLATES.find((t) => t.id === previewDemoId)?.name
+                  : `${TEMPLATES.find((t) => t.id === template)?.name} • For ${
+                      partnerName.trim() || "Partner"
+                    }`}
               </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={closeLivePreview}
-                className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
-              >
-                Looks Great — Back to Checkout
-              </button>
+              {previewDemoId ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const chosen = previewDemoId;
+                    setTemplate(chosen);
+                    closeLivePreview();
+                    goToStep(2);
+                  }}
+                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                >
+                  Use This Template →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={closeLivePreview}
+                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                >
+                  Looks Great — Back to Checkout
+                </button>
+              )}
+              {previewDemoId ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const chosen = previewDemoId;
+                    setTemplate(chosen);
+                    closeLivePreview();
+                    goToStep(2);
+                  }}
+                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                >
+                  Use This Template →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={closeLivePreview}
+                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                >
+                  Looks Great — Back to Checkout
+                </button>
+              )}
               <button
                 type="button"
                 onClick={closeLivePreview}
@@ -2471,11 +2554,30 @@ export function CreateWizard({
 
           {/* Real Interactive SurpriseRenderer */}
           <div className="relative flex-1 overflow-y-auto overscroll-contain">
-            {isPreviewOpen && (
-              <SurpriseRenderer
-                slug="preview"
-                previewMode
-                initialWebsite={
+            {isPreviewOpen &&
+              (previewDemoId ? (
+                (() => {
+                  const demoMeta = TEMPLATES.find(
+                    (t) => t.id === previewDemoId
+                  );
+                  const demoSite = demoMeta
+                    ? DEMO_WEBSITES[demoMeta.demoSlug]
+                    : null;
+                  if (!demoSite || !demoMeta) return null;
+                  return (
+                    <SurpriseRenderer
+                      key={demoMeta.demoSlug}
+                      slug={demoMeta.demoSlug}
+                      previewMode
+                      initialWebsite={demoSite}
+                    />
+                  );
+                })()
+              ) : (
+                <SurpriseRenderer
+                  slug="preview"
+                  previewMode
+                  initialWebsite={
                   {
                     slug: "preview",
                     template,
@@ -2542,7 +2644,7 @@ export function CreateWizard({
                   } satisfies WebsiteData
                 }
               />
-            )}
+              ))}
           </div>
         </div>
       </dialog>

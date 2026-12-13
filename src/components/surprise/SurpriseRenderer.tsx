@@ -66,7 +66,7 @@ export function SurpriseRenderer({
     if (!website || previewMode) return;
     fetch(`/api/websites/${encodeURIComponent(slug)}/view`, {
       method: "POST",
-    }).catch(() => {});
+    }).catch(() => { });
   }, [previewMode, slug, website]);
 
   const handleOpenEnvelope = async () => {
@@ -234,9 +234,8 @@ export function SurpriseRenderer({
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
-        nightMode ? "bg-[#1b0c18]" : "bg-[#FAF6F0]"
-      }`}
+      className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${nightMode ? "bg-[#1b0c18]" : "bg-[#FAF6F0]"
+        }`}
     >
       {isOpened && <FloatingHearts count={16} />}
 
@@ -283,11 +282,10 @@ export function SurpriseRenderer({
                 onClick={() => {
                   if (!isUnfolded) setIsUnfolded(true);
                 }}
-                className={`relative overflow-hidden rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${
-                  !isUnfolded
+                className={`relative overflow-hidden rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${!isUnfolded
                     ? "cursor-pointer transition-transform hover:scale-[1.015]"
                     : ""
-                }`}
+                  }`}
               >
                 {/* Delicate Inner Stationery Frame */}
                 <div
@@ -410,16 +408,16 @@ export function SurpriseRenderer({
               {(website.extraData?.voiceNoteUrl ||
                 previewMode ||
                 slug.startsWith("demo-")) && (
-                <VoiceNoteCard
-                  url={
-                    website.extraData?.voiceNoteUrl || "/audio/sampleaudio.mp3"
-                  }
-                  senderName={website.names.sender}
-                  partnerName={website.names.partner}
-                  nightMode={nightMode}
-                  isDemo={!website.extraData?.voiceNoteUrl}
-                />
-              )}
+                  <VoiceNoteCard
+                    url={
+                      website.extraData?.voiceNoteUrl || "/audio/sampleaudio.mp3"
+                    }
+                    senderName={website.names.sender}
+                    partnerName={website.names.partner}
+                    nightMode={nightMode}
+                    isDemo={!website.extraData?.voiceNoteUrl}
+                  />
+                )}
               {website.template === "proposal" && (
                 <ProposalTemplate website={website} nightMode={nightMode} />
               )}
@@ -450,6 +448,30 @@ export function SurpriseRenderer({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Single Floating CTA on Standalone Demo Pages */}
+      {!previewMode && slug.startsWith("demo-") && (
+        <div className="pointer-events-none fixed bottom-5 right-5 z-50">
+          <Link
+            href={`/create/${website.template}`}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-white/20 transition-transform hover:scale-[1.03]"
+          >
+            Use This Template →
+          </Link>
+        </div>
+      )}
+
+      {/* Single Floating CTA on Standalone Demo Pages */}
+      {!previewMode && slug.startsWith("demo-") && (
+        <div className="pointer-events-none fixed bottom-5 right-5 z-50">
+          <Link
+            href={`/create/${website.template}`}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-white/20 transition-transform hover:scale-[1.03]"
+          >
+            Use This Template →
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
