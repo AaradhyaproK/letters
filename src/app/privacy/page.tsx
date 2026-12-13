@@ -31,7 +31,8 @@ export default function PrivacyPage() {
                 the information necessary to build and deliver your gift:
                 your name, your partner&apos;s name, your email address, your
                 custom message and milestone notes, special date, uploaded
-                photos, optional password lock, and payment verification IDs
+                photos, optional recorded voice note, optional password lock, and
+                payment verification IDs
                 (Razorpay Order ID and Payment ID). We do not collect or store
                 your card numbers, CVV, or UPI PINs—all payments are processed
                 directly by Razorpay.
@@ -61,30 +62,58 @@ export default function PrivacyPage() {
                 3. Storage, Visibility &amp; Security
               </h2>
               <p className="mt-1.5">
-                Uploaded photos are stored on Cloudinary CDN over HTTPS, and
-                website data is stored in Google Cloud Firestore. Customer gift
-                pages (`/s/...`) are unlisted and marked `noindex` so they do
-                not appear in Google search results. You may also enable a
-                secret password lock during creation.
+                Uploaded photos and voice notes are stored on Cloudinary CDN
+                over HTTPS, and website data is stored in Google Cloud
+                Firestore. Customer gift pages (`/s/...`) are unlisted and marked
+                `noindex` so they do not appear in Google search results. You
+                may also enable a secret password lock during creation.
               </p>
             </section>
 
             <section>
               <h2 className="font-serif text-lg font-bold text-rose-950">
-                4. Data Retention &amp; Permanent Deletion
+                4. Data Retention, Renewal &amp; Permanent Deletion
               </h2>
               <p className="mt-1.5">
-                Created websites are hosted for 1 full year from creation. You
-                can permanently delete your website and all associated
-                Cloudinary photos at any time by visiting{" "}
-                <a
-                  href="/manage"
-                  className="font-semibold text-rose-600 underline"
-                >
-                  /manage
-                </a>{" "}
-                with your registered email address.
+                Created websites—including all uploaded photos, recorded voice
+                notes, messages, and milestone data—are hosted for{" "}
+                <strong>1 full year (365 days)</strong> from the date of
+                purchase.
               </p>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                <li>
+                  <strong>Advance Notice Before Deletion:</strong> Before your
+                  1-year hosting period ends, we will send a reminder email to
+                  your registered email address (at least 7–15 days prior to
+                  expiry) so you have time to save your keepsake cards or renew.
+                </li>
+                <li>
+                  <strong>Optional Preservation (₹29/year):</strong> If you
+                  would like to preserve your LoveLink website and all memories
+                  beyond 1 year, you may extend hosting by paying a renewal fee
+                  of <strong>₹29 per year</strong> via the link in our reminder
+                  email or by contacting support.
+                </li>
+                <li>
+                  <strong>Automatic Permanent Erasure:</strong> If not renewed
+                  after the reminder period, your webpage, Firestore record,
+                  uploaded photos, and voice note are permanently and
+                  irreversibly deleted from our servers and Cloudinary CDN.
+                </li>
+                <li>
+                  <strong>Delete Anytime:</strong> In accordance with the
+                  Digital Personal Data Protection Act, 2023 (India), you can
+                  edit or permanently delete your website and all media at any
+                  time before expiry by visiting{" "}
+                  <a
+                    href="/manage"
+                    className="font-semibold text-rose-600 underline"
+                  >
+                    /manage
+                  </a>{" "}
+                  with your registered email address.
+                </li>
+              </ul>
             </section>
 
             <section>

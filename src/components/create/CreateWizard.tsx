@@ -47,6 +47,7 @@ import { sanitizeCustomSlug } from "@/lib/slug";
 import { PlanId, TemplateId, WebsiteData } from "@/types/website";
 import { KeepsakeQrCard } from "@/components/create/KeepsakeQrCard";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
+import { trackEvent } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -422,6 +423,9 @@ export function CreateWizard({
   };
 
   const handleNext = () => {
+    if (step === 1) {
+      trackEvent("create_start", { template });
+    }
     if (step === 2) {
       if (!senderName.trim() || !partnerName.trim() || !message.trim()) {
         setError("Please enter your name, your partner's name, and a message.");
@@ -701,6 +705,12 @@ export function CreateWizard({
     }
 
     setCreatedSlug(data.slug);
+    trackEvent("payment_success", {
+      template,
+      amount: pricing.total,
+      currency: "INR",
+      slug: data.slug,
+    });
     if (data.editToken) {
       setEditToken(data.editToken);
     }
@@ -818,6 +828,11 @@ export function CreateWizard({
 
     setError(null);
     setIsPaying(true);
+    trackEvent("checkout_initiated", {
+      template,
+      amount: pricing.total,
+      currency: "INR",
+    });
 
     try {
       const orderRes = await fetch("/api/razorpay/order", {
@@ -1095,17 +1110,17 @@ export function CreateWizard({
                   disabled={!isEditingCreated && num > step}
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all ${
                     isCurrent
-                      ? "bg-gradient-romantic text-white shadow-md shadow-rose-500/30 ring-4 ring-rose-100"
+                      ? "bg-gradient-romantic text-[#FAF6F0] shadow-md shadow-[#4E1818]/25 ring-4 ring-[#4E1818]/10"
                       : isDone
-                      ? "bg-rose-500 text-white"
-                      : "border border-rose-200 bg-white text-rose-400"
+                      ? "bg-[#7A1830] text-[#FAF6F0]"
+                      : "border border-[#DFCFC3] bg-white text-[#4E1818]/45"
                   }`}
                 >
                   {isDone ? <Check className="h-4 w-4" /> : num}
                 </button>
                 <span
                   className={`mt-1.5 hidden text-[11px] font-semibold sm:block ${
-                    isCurrent ? "text-rose-700" : "text-rose-950/50"
+                    isCurrent ? "text-[#7A1830]" : "text-[#2A1118]/50"
                   }`}
                 >
                   {label}
@@ -1114,13 +1129,13 @@ export function CreateWizard({
             );
           })}
         </ol>
-        <p className="mt-2.5 text-center text-xs font-bold text-rose-700 sm:hidden">
+        <p className="mt-2.5 text-center text-xs font-bold text-[#7A1830] sm:hidden">
           Step {step} of {STEPS.length}: {STEPS[step - 1]}
         </p>
       </nav>
 
       {/* Wizard Card */}
-      <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-500/5 sm:p-10">
+      <div className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-xl shadow-[#4E1818]/5 sm:p-10">
         {error && (
           <div
             role="alert"
@@ -1141,15 +1156,15 @@ export function CreateWizard({
               <h1
                 ref={stepHeadingRef}
                 tabIndex={-1}
-                className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
+                className="font-serif text-2xl font-bold text-[#2A1118] outline-none sm:text-3xl"
               >
                 Step 1: Choose a Template
               </h1>
-              <p className="mt-1 text-sm text-rose-950/70">
+              <p className="mt-1 text-sm text-[#2A1118]/70">
                 Pick the vibe that fits your surprise best.
               </p>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 {TEMPLATES.map((tpl) => {
                   const active = template === tpl.id;
                   return (
@@ -1157,33 +1172,40 @@ export function CreateWizard({
                       key={tpl.id}
                       type="button"
                       onClick={() => setTemplate(tpl.id)}
-                      className={`flex items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition-all ${
+                      className={`group flex flex-col overflow-hidden rounded-3xl border-2 text-left transition-all ${
                         active
-                          ? "border-rose-500 bg-rose-50/60 shadow-md shadow-rose-500/10"
-                          : "border-rose-100 bg-white hover:border-rose-200"
+                          ? "border-[#7A1830] bg-[#FAF6F0] shadow-xl shadow-[#4E1818]/15 ring-2 ring-[#7A1830]/20"
+                          : "border-[#E8DAD0] bg-white shadow-md shadow-[#4E1818]/5 hover:-translate-y-0.5 hover:border-[#DFCFC3]"
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={tpl.previewImage}
-                        alt={tpl.name}
-                        width={64}
-                        height={64}
-                        className="h-16 w-16 shrink-0 rounded-xl object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h2 className="font-serif text-base font-bold text-rose-950">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F5EFE6]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={tpl.previewImage}
+                          alt={tpl.name}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                        <span className="absolute left-3.5 top-3.5 rounded-full bg-[#FAF6F0]/95 px-2.5 py-0.5 text-[11px] font-bold text-[#5E1423] shadow-sm">
+                          {tpl.badge}
+                        </span>
+                        {active && (
+                          <span className="absolute right-3.5 top-3.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#7A1830] text-[#FAF6F0] shadow-md ring-2 ring-white">
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                        <div className="absolute bottom-3 left-3.5 right-3.5 text-white">
+                          <h2 className="font-serif text-lg font-bold leading-snug">
                             {tpl.name}
                           </h2>
-                          {active && (
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-white">
-                              <Check className="h-3 w-3" />
-                            </span>
-                          )}
+                          <p className="text-[11px] text-white/85">
+                            {tpl.tagline}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs text-rose-950/70 line-clamp-2">
-                          {tpl.tagline}
+                      </div>
+                      <div className="p-4">
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[#2A1118]/75">
+                          {tpl.description}
                         </p>
                       </div>
                     </button>

@@ -12,12 +12,12 @@ export const metadata = {
 
 export default function CreatePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+    <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
       <Navbar />
       <main className="flex-1 px-4 py-10 sm:px-6 sm:py-14">
         <Suspense
           fallback={
-            <div className="mx-auto max-w-3xl rounded-3xl border border-rose-100 bg-white p-10 text-center text-sm text-rose-950/60">
+            <div className="mx-auto max-w-3xl rounded-3xl border border-[#E8DAD0] bg-white p-10 text-center text-sm text-[#2A1118]/60">
               Loading LoveLink creator...
             </div>
           }

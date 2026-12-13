@@ -27,20 +27,29 @@ const dancingScript = Dancing_Script({
 export const metadata: Metadata = {
   title: {
     default:
-      "LoveLink — Heartfelt Personalized Love Story & Emotional Gift Websites",
+      "Personalised Digital Gift for Your Partner (₹49) | LoveLink India",
     template: "%s | LoveLink",
   },
   description:
-    "Share your unspoken thoughts, favourite memories, and a heartfelt letter seamlessly in a deeply personal surprise website for your partner. Perfect for Valentine's Day, birthdays, anniversaries & proposals.",
+    "Turn your couple photos, a 60s voice note, and a heartfelt letter into a private gift website for your partner in 2 minutes. Instant WhatsApp link + printable QR card from ₹49.",
   keywords: [
-    "valentine day gift for girlfriend",
+    "gift for girlfriend",
+    "gift for wife",
+    "unique gift for girlfriend",
+    "unique gift for wife",
+    "valentine gift for girlfriend",
     "valentine gift for boyfriend",
+    "valentine day gift ideas",
+    "romantic gift for wife",
+    "birthday gift for girlfriend",
+    "birthday gift for wife",
+    "anniversary gift for wife",
     "personalized love story website",
-    "birthday surprise website for partner",
+    "voice note romantic gift website",
+    "qr code love letter keepsake card",
     "romantic digital gift india",
-    "anniversary gift website",
+    "unique gift under 100",
     "will you marry me proposal website",
-    "unique gift for partner under 100",
     "lovelink",
   ],
   metadataBase: new URL(

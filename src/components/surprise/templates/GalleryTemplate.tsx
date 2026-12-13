@@ -3,13 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BookOpen,
   Camera,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Heart,
   LayoutGrid,
   Maximize2,
   Pause,
   Play,
+  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -17,6 +22,7 @@ import {
   PolaroidLoveNote,
   StoryStatsBar,
 } from "@/components/surprise/StoryChrome";
+import { downloadFullAlbumCard } from "@/lib/download-book-card";
 import { WebsiteData } from "@/types/website";
 
 const MEMORY_NOTES = [
@@ -38,10 +44,17 @@ export function GalleryTemplate({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const [viewMode, setViewMode] = useState<"polaroid" | "slideshow">("polaroid");
+  const [viewMode, setViewMode] = useState<"album" | "polaroid" | "slideshow">(
+    "album"
+  );
+  const [albumPage, setAlbumPage] = useState(0);
+  const [turnDirection, setTurnDirection] = useState<1 | -1>(1);
+  const [flipLeafKey, setFlipLeafKey] = useState(0);
   const [slideIdx, setSlideIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [downloadingCard, setDownloadingCard] = useState(false);
+  const [downloadedCard, setDownloadedCard] = useState(false);
 
   const photos = website.photos;
 
@@ -98,20 +111,32 @@ export function GalleryTemplate({
       >
         {/* Header + Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-pink-100 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-pink-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4E1818]/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5E1423]">
             <Camera className="h-3.5 w-3.5" />
             Our Polaroid Museum
           </span>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-full border border-rose-200 bg-rose-50/80 p-1">
+            <div className="inline-flex rounded-full border border-[#DFCFC3] bg-[#FAF6F0] p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("album")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
+                  viewMode === "album"
+                    ? "bg-gradient-romantic text-[#FAF6F0] shadow-sm"
+                    : "text-[#4E1818] hover:text-[#7A1830]"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Album
+              </button>
               <button
                 type="button"
                 onClick={() => setViewMode("polaroid")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
                   viewMode === "polaroid"
-                    ? "bg-gradient-romantic text-white shadow-sm"
-                    : "text-rose-800 hover:text-rose-600"
+                    ? "bg-gradient-romantic text-[#FAF6F0] shadow-sm"
+                    : "text-[#4E1818] hover:text-[#7A1830]"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -122,8 +147,8 @@ export function GalleryTemplate({
                 onClick={() => setViewMode("slideshow")}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
                   viewMode === "slideshow"
-                    ? "bg-gradient-romantic text-white shadow-sm"
-                    : "text-rose-800 hover:text-rose-600"
+                    ? "bg-gradient-romantic text-[#FAF6F0] shadow-sm"
+                    : "text-[#4E1818] hover:text-[#7A1830]"
                 }`}
               >
                 <Play className="h-3.5 w-3.5" />
@@ -162,6 +187,259 @@ export function GalleryTemplate({
             </div>
           )}
         </div>
+
+        {/* Mode 0: Luxury Interactive Flip-Page Photo Album */}
+        {viewMode === "album" && photos.length > 0 && (
+          <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#4F101A] via-[#6B1523] to-[#360911] px-4 py-8 text-[#FAF6F0] shadow-2xl sm:px-8 sm:py-10">
+            {/* Floating Golden Sparkles */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {[
+                { left: "10%", top: "18%", delay: 0 },
+                { left: "88%", top: "16%", delay: 0.9 },
+                { left: "16%", top: "82%", delay: 1.4 },
+                { left: "85%", top: "78%", delay: 0.5 },
+              ].map((s, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ opacity: [0.2, 0.85, 0.2], y: [-5, 5, -5] }}
+                  transition={{
+                    duration: 3.8,
+                    repeat: Infinity,
+                    delay: s.delay,
+                    ease: "easeInOut",
+                  }}
+                  style={{ left: s.left, top: s.top }}
+                  className="absolute text-sm text-amber-200"
+                >
+                  ✦
+                </motion.span>
+              ))}
+            </div>
+
+            <div className="relative z-10 text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-200">
+                <Sparkles className="h-3 w-3" />
+                Tap Any Photo to Expand
+              </span>
+              <p className="mt-2 font-script text-2xl text-rose-100 sm:text-3xl">
+                {website.names.sender} &amp; {website.names.partner}&apos;s Photo
+                Album
+              </p>
+            </div>
+
+            {/* Open Cotton-Paper Album Spread with Stacked Pages & Right-Side Turning Leaf */}
+            <div
+              className="relative z-10 mx-auto mt-6 max-w-3xl px-2"
+              style={{ perspective: "2000px" }}
+            >
+              <div className="relative">
+                {/* Stacked Book Pages Thickness (Left & Right Edges) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-2 -inset-x-2 rounded-2xl border border-[#D8C7B4] bg-[#E5D7C6] shadow-md"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-1 -inset-x-1 rounded-2xl border border-[#DFCFC3] bg-[#EFE6D7] shadow-md"
+                />
+
+                <div className="relative overflow-visible rounded-2xl border border-[#E5D7C6] bg-[#F7F1E6] text-[#2A1118] shadow-[0_28px_65px_rgba(0,0,0,0.5)]">
+                {/* Base Open 2-Page Spread */}
+                <div className="relative grid md:grid-cols-2">
+                  {/* Center Book Spine Shadow on Desktop */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-1/2 z-10 hidden w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-black/15 to-transparent md:block"
+                  />
+
+                  {[0, 1].map((offset) => {
+                    const photoIdx = (albumPage + offset) % photos.length;
+                    const showSecondPlaceholder =
+                      offset === 1 && photos.length < 2;
+
+                    return (
+                      <div
+                        key={offset}
+                        className={`flex flex-col items-center justify-center p-5 sm:p-7 ${
+                          offset === 1 ? "hidden md:flex" : "flex"
+                        }`}
+                      >
+                        {showSecondPlaceholder ? (
+                          <div className="flex flex-col items-center justify-center text-center">
+                            <p className="font-script text-2xl text-[#7A1830]">
+                              For {website.names.partner},
+                            </p>
+                            <p className="mt-2 max-w-[220px] font-serif text-sm italic leading-relaxed text-[#2A1118]/80">
+                              &ldquo;
+                              {website.message.trim().slice(0, 95) ||
+                                "Every single photograph holds a piece of my heart."}
+                              &rdquo;
+                            </p>
+                            <Heart className="mt-3 h-5 w-5 fill-[#9E1E2B] text-[#9E1E2B]" />
+                            <p className="mt-2 font-script text-xl text-[#7A1830]">
+                              — {website.names.sender}
+                            </p>
+                          </div>
+                        ) : (
+                          <motion.button
+                            type="button"
+                            onClick={() => openLightbox(photoIdx)}
+                            whileHover={{ scale: 1.03, rotate: 0 }}
+                            whileTap={{ scale: 0.98 }}
+                            className={`group w-full max-w-[260px] rounded-lg border border-[#E6DAC8] bg-white p-2.5 pb-5 text-center shadow-lg transition-transform ${
+                              offset === 0 ? "-rotate-1" : "rotate-1"
+                            }`}
+                          >
+                            <div className="relative aspect-[4/4] w-full overflow-hidden rounded-sm bg-[#EDE3D5]">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={photos[photoIdx]}
+                                alt={`Album memory ${photoIdx + 1}`}
+                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              />
+                            </div>
+                            <p className="mt-3 font-script text-xl font-bold text-[#7A1830]">
+                              Memory #{photoIdx + 1} ♡
+                            </p>
+                            <p className="mt-0.5 line-clamp-2 font-serif text-xs italic text-[#2A1118]/75">
+                              &ldquo;{getNoteFor(photoIdx)}&rdquo;
+                            </p>
+                          </motion.button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Physical Right-Side Turning Page Leaf (flips around center spine!) */}
+                <AnimatePresence>
+                  {flipLeafKey > 0 && (
+                    <motion.div
+                      key={flipLeafKey}
+                      initial={{
+                        rotateY: turnDirection > 0 ? 0 : -178,
+                        opacity: 1,
+                      }}
+                      animate={{
+                        rotateY: turnDirection > 0 ? -178 : 0,
+                        opacity: [1, 1, 0],
+                      }}
+                      transition={{
+                        duration: 0.65,
+                        ease: [0.45, 0.05, 0.25, 1],
+                        opacity: { times: [0, 0.85, 1], duration: 0.65 },
+                      }}
+                      style={{
+                        transformOrigin: "left center",
+                        transformStyle: "preserve-3d",
+                      }}
+                      className="pointer-events-none absolute inset-y-0 right-0 z-30 w-full rounded-r-2xl border-l border-[#DFCFC3] bg-gradient-to-l from-[#EFE6D7] via-[#F7F1E6] to-[#FAF6EE] shadow-[-16px_12px_36px_rgba(0,0,0,0.28)] md:w-1/2"
+                    >
+                      {/* Page Curl Corner Highlight */}
+                      <div className="absolute inset-0 rounded-r-2xl bg-gradient-to-br from-white/50 via-transparent to-black/10" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                </div>
+              </div>
+
+              {/* Album Navigation Controls */}
+              {photos.length > 1 && (
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTurnDirection(-1);
+                      setFlipLeafKey((k) => k + 1);
+                      setAlbumPage(
+                        (prev) => (prev - 1 + photos.length) % photos.length
+                      );
+                    }}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-amber-200/45 bg-[#360911]/85 px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-colors hover:bg-[#360911]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Prev Page
+                  </button>
+
+                  <div className="flex items-center gap-1.5 px-2">
+                    {photos.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => {
+                          setTurnDirection(i >= albumPage ? 1 : -1);
+                          setFlipLeafKey((k) => k + 1);
+                          setAlbumPage(i);
+                        }}
+                        aria-label={`Open album page ${i + 1}`}
+                        className={`h-2 rounded-full transition-all ${
+                          i === albumPage
+                            ? "w-6 bg-amber-200"
+                            : "w-2 bg-white/35 hover:bg-white/65"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTurnDirection(1);
+                      setFlipLeafKey((k) => k + 1);
+                      setAlbumPage((prev) => (prev + 1) % photos.length);
+                    }}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#FAF6F0] px-5 py-2 text-xs font-bold text-[#4E1818] shadow-lg transition-transform hover:scale-[1.03] hover:bg-white active:scale-95"
+                  >
+                    Turn Page
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {/* Download Album Keepsake Card */}
+              <div className="mt-5 flex flex-col items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={downloadingCard}
+                  onClick={async () => {
+                    setDownloadingCard(true);
+                    try {
+                      await downloadFullAlbumCard({
+                        slug: website.slug,
+                        partnerName: website.names.partner,
+                        senderName: website.names.sender,
+                        personalNote: website.message,
+                        items: photos.map((photo, idx) => ({
+                          photo,
+                          thought: getNoteFor(idx),
+                        })),
+                      });
+                      setDownloadedCard(true);
+                      setTimeout(() => setDownloadedCard(false), 2500);
+                    } finally {
+                      setDownloadingCard(false);
+                    }
+                  }}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-amber-200/45 bg-[#360911]/85 px-5 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-colors hover:bg-[#360911] disabled:opacity-60"
+                >
+                  {downloadedCard ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-300" />
+                      Album Keepsake Downloaded!
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" />
+                      {downloadingCard
+                        ? "Generating Full Album Card..."
+                        : "Download Full Album Card (PNG)"}
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Mode 1: Horizontal Hanging Polaroid Strip on Fairy-Light String */}
         {viewMode === "polaroid" && photos.length > 0 && (

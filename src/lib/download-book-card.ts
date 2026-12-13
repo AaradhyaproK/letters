@@ -332,7 +332,10 @@ export async function downloadKeepsakeBookCard(
     ctx.fillStyle = "#FFFFFF";
     drawRoundedRect(ctx, -pw / 2, -ph / 2, pw, ph, 6);
     ctx.fill();
+    ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
 
     const pad = 14;
     const bottomPad = 46;
@@ -415,6 +418,241 @@ export async function downloadKeepsakeBookCard(
 
   const a = document.createElement("a");
   a.download = `lovelink-keepsake-${opts.slug}.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+}
+
+export interface FullAlbumCardOptions {
+  slug: string;
+  partnerName: string;
+  senderName: string;
+  personalNote: string;
+  items: { photo: string; thought: string }[];
+}
+
+export async function downloadFullAlbumCard(
+  opts: FullAlbumCardOptions
+): Promise<void> {
+  if (typeof document === "undefined") return;
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
+  const items = opts.items;
+  const cols =
+    items.length <= 2 ? Math.max(1, items.length) : items.length === 4 ? 2 : 3;
+  const rows = Math.ceil(Math.max(1, items.length) / cols);
+
+  const W = 1600;
+  const headerH = 340;
+  const cardW = cols === 1 ? 620 : cols === 2 ? 640 : 455;
+  const cardH = cols === 1 ? 680 : cols === 2 ? 660 : 530;
+  const gapX = cols === 2 ? 68 : 42;
+  const gapY = 48;
+  const gridH = rows * cardH + Math.max(0, rows - 1) * gapY;
+  const letterH = 380;
+  const footerH = 165;
+  const H = headerH + gridH + 72 + letterH + footerH;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const serifFont =
+    getComputedStyle(document.body).getPropertyValue("--font-serif") ||
+    "Georgia";
+  const scriptFont =
+    getComputedStyle(document.body).getPropertyValue("--font-script") ||
+    "cursive";
+  const sansFont =
+    getComputedStyle(document.body).getPropertyValue("--font-sans") ||
+    "system-ui";
+
+  // 1. Deep Velvet Burgundy Backdrop
+  const bgGrad = ctx.createRadialGradient(
+    W * 0.5,
+    H * 0.28,
+    120,
+    W * 0.5,
+    H * 0.5,
+    Math.max(W, H) * 0.8
+  );
+  bgGrad.addColorStop(0, "#6E1524");
+  bgGrad.addColorStop(0.6, "#4A0D17");
+  bgGrad.addColorStop(1, "#26050B");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle warm sunlight sheen
+  const sunGrad = ctx.createLinearGradient(0, 0, W, H * 0.6);
+  sunGrad.addColorStop(0, "rgba(255, 224, 206, 0.14)");
+  sunGrad.addColorStop(0.5, "rgba(255, 210, 195, 0.03)");
+  sunGrad.addColorStop(1, "rgba(0, 0, 0, 0.25)");
+  ctx.fillStyle = sunGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Editorial Header
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#F5D7DB";
+  ctx.font = `600 46px ${scriptFont}, cursive`;
+  ctx.fillText(
+    `${opts.senderName.trim() || "You"} & ${opts.partnerName.trim() || "Partner"}`,
+    W / 2,
+    108
+  );
+
+  ctx.fillStyle = "#FAF5EE";
+  ctx.font = `600 92px ${serifFont}, Georgia, serif`;
+  ctx.fillText("Our Framed Memories", W / 2, 212);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(244, 179, 189, 0.45)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 240, 264);
+  ctx.lineTo(W / 2 - 34, 264);
+  ctx.moveTo(W / 2 + 34, 264);
+  ctx.lineTo(W / 2 + 240, 264);
+  ctx.stroke();
+  ctx.fillStyle = "#E88B99";
+  drawHeartPath(ctx, W / 2, 264, 24);
+  ctx.fill();
+  ctx.restore();
+
+  // 3. Load all images in parallel
+  const loadedImgs = await Promise.all(
+    items.map((item) => loadImageForCanvas(item.photo))
+  );
+
+  // 4. Draw Every Polaroid + Its Individual Thought
+  const totalGridW = cols * cardW + Math.max(0, cols - 1) * gapX;
+  const startX = (W - totalGridW) / 2;
+
+  items.forEach((item, idx) => {
+    const row = Math.floor(idx / cols);
+    const col = idx % cols;
+    const isLastRow = row === rows - 1;
+    const itemsInLastRow = items.length - row * cols;
+    const rowOffsetX =
+      isLastRow && itemsInLastRow < cols
+        ? ((cols - itemsInLastRow) * (cardW + gapX)) / 2
+        : 0;
+
+    const x = startX + rowOffsetX + col * (cardW + gapX);
+    const y = headerH + row * (cardH + gapY);
+    const cx = x + cardW / 2;
+    const cy = y + cardH / 2;
+    const tilt = idx % 2 === 0 ? -0.022 : 0.022;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt);
+
+    // Polaroid card frame
+    ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = "#FAF6EE";
+    drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 14);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+
+    const pad = 16;
+    const imgSize = cardW - pad * 2;
+    const imgH = Math.round(imgSize * 0.78);
+    const img = loadedImgs[idx];
+    if (img) {
+      drawImageCover(ctx, img, -cardW / 2 + pad, -cardH / 2 + pad, imgSize, imgH);
+    } else {
+      ctx.fillStyle = "#EFE2E5";
+      ctx.fillRect(-cardW / 2 + pad, -cardH / 2 + pad, imgSize, imgH);
+    }
+
+    // Memory # title + individual thought
+    const textTop = -cardH / 2 + pad + imgH + 42;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7A1830";
+    ctx.font = `700 30px ${scriptFont}, cursive`;
+    ctx.fillText(`Memory #${idx + 1} ♡`, 0, textTop);
+
+    ctx.fillStyle = "rgba(42, 17, 24, 0.85)";
+    ctx.font = `italic 400 22px ${serifFont}, Georgia, serif`;
+    const thoughtLines = wrapLines(
+      ctx,
+      `“${item.thought.trim() || "A moment I never want to fade."}”`,
+      cardW - 46,
+      2
+    );
+    thoughtLines.forEach((line, lIdx) => {
+      ctx.fillText(line, 0, textTop + 36 + lIdx * 28);
+    });
+
+    ctx.restore();
+  });
+
+  // 5. Personal Love Note Card Below All Photos
+  const noteY = headerH + gridH + 72;
+  const noteW = 1360;
+  const noteX = (W - noteW) / 2;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = "#F6EFE3";
+  drawRoundedRect(ctx, noteX, noteY, noteW, letterH, 26);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(158, 30, 43, 0.22)";
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, noteX + 18, noteY + 18, noteW - 36, letterH - 36, 18);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#9E1E2B";
+  ctx.font = `600 40px ${scriptFont}, cursive`;
+  ctx.fillText(`For ${opts.partnerName.trim() || "You"},`, W / 2, noteY + 82);
+
+  ctx.fillStyle = "#2A1118";
+  ctx.font = `italic 400 30px ${serifFont}, Georgia, serif`;
+  const personalLines = wrapLines(
+    ctx,
+    `“${opts.personalNote.trim() || "Every photograph here is a piece of my heart."}”`,
+    noteW - 140,
+    4
+  );
+  personalLines.forEach((line, i) => {
+    ctx.fillText(line, W / 2, noteY + 142 + i * 44);
+  });
+
+  ctx.fillStyle = "#9E1E2B";
+  ctx.font = `600 38px ${scriptFont}, cursive`;
+  ctx.fillText(
+    `— ${opts.senderName.trim() || "Forever Yours"} ♡`,
+    W / 2,
+    noteY + letterH - 44
+  );
+
+  // 6. Clean LoveLink Branding Footer
+  const footerY = noteY + letterH + 74;
+  ctx.fillStyle = "#FAF5EE";
+  ctx.font = `600 40px ${serifFont}, Georgia, serif`;
+  ctx.fillText("LoveLink", W / 2, footerY);
+
+  ctx.fillStyle = "rgba(250, 245, 238, 0.72)";
+  ctx.font = `500 24px ${sansFont}, system-ui, sans-serif`;
+  ctx.fillText("lovelink.in", W / 2, footerY + 40);
+
+  const a = document.createElement("a");
+  a.download = `lovelink-album-${opts.slug}.png`;
   a.href = canvas.toDataURL("image/png");
   a.click();
 }

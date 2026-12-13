@@ -1,23 +1,35 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   Check,
   Eye,
   Heart,
   Lock,
+  MailOpen,
+  Mic,
+  QrCode,
   ShieldCheck,
   Sparkles,
-  Star,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
-import { FAQS, PRICING_PLANS, TEMPLATES, TESTIMONIALS } from "@/lib/constants";
+import { FAQS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
+
+export const metadata: Metadata = {
+  title: "Personalised Digital Gift for Your Partner (₹49) | LoveLink India",
+  description:
+    "Turn your couple photos, a 60s voice note, and a heartfelt letter into a private gift website for your partner in 2 minutes. Instant WhatsApp link + printable QR card from ₹49.",
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function HomePage() {
-  const featuredTemplates = TEMPLATES.slice(0, 3);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lovelink.in";
 
   const jsonLd = {
@@ -25,9 +37,10 @@ export default function HomePage() {
     "@graph": [
       {
         "@type": "Product",
-        name: "LoveLink Personalized Love Story Website",
+        name: "LoveLink Personalized Love Story & Romantic Gift Website",
         description:
-          "Create a personalized Valentine's Day, Birthday, Proposal, or Anniversary surprise website for your partner with photos, heartfelt notes, and animations.",
+          "Unique personalized gift for girlfriend, wife, boyfriend, or husband for Valentine's Day, birthdays, proposals, and anniversaries. Includes a 60s recorded voice note, flip-page photo album, wax-sealed letter reveal, and downloadable QR keepsake cards.",
+        category: "Personalized Digital Gifts",
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "AggregateOffer",
@@ -35,6 +48,20 @@ export default function HomePage() {
           lowPrice: "49",
           highPrice: "69",
           offerCount: "3",
+          availability: "https://schema.org/InStock",
+        },
+      },
+      {
+        "@type": "Organization",
+        name: "LoveLink",
+        url: appUrl,
+        logo: `${appUrl}/images/logo.png`,
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: "+91-9511779317",
+          email: "aaradhya@usefeekit.com",
+          contactType: "customer support",
+          areaServed: "IN",
         },
       },
       {
@@ -76,20 +103,22 @@ export default function HomePage() {
             <div className="text-center lg:col-span-7 lg:text-left">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
-                Personalised Digital Keepsake • Starting at ₹49
+                Personalised Digital Gift Website • ₹49 One-Time
               </div>
 
-              <h1 className="font-serif text-4xl font-bold leading-[1.1] tracking-tight text-[#2A1118] sm:text-6xl">
-                A Note Only{" "}
-                <span className="italic text-gradient-romantic">
+              <h1 className="font-serif text-4xl font-bold leading-[1.18] tracking-tight text-[#2A1118] sm:text-5xl lg:text-6xl">
+                Your Raw Thoughts. A Note Only{" "}
+                <span className="inline-block px-1.5 -mx-1.5 pb-1 italic text-gradient-romantic">
                   You Could Write
                 </span>
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#2A1118]/75 sm:text-lg lg:mx-0">
-                Some emotions are too special for a quick text. Turn your
-                favourite photos and heartfelt words into a luxury digital
-                keepsake &amp; downloadable QR card made just for her.
+                Some feelings are too real for a quick text. We simply give your
+                unspoken words, favourite photos, and 60-second voice note a
+                quiet, unforgettable home — a private gift website you can send
+                on WhatsApp or print as a QR card to tuck into flowers, starting
+                at ₹49.
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row lg:justify-start">
@@ -97,7 +126,7 @@ export default function HomePage() {
                   href="/create"
                   className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-8 py-3.5 text-base font-semibold text-[#FAF6F0] shadow-xl shadow-[#4E1818]/25 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:w-auto"
                 >
-                  Craft Your Emotional Gift
+                  Create Your Gift Website — ₹49
                   <ArrowRight className="h-5 w-5" />
                 </Link>
                 <Link
@@ -105,22 +134,22 @@ export default function HomePage() {
                   className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[#DFCFC3] bg-white px-7 py-3.5 text-base font-semibold text-[#2A1118] shadow-sm transition-colors hover:bg-[#F5EFE6] sm:w-auto"
                 >
                   <Eye className="h-5 w-5 text-[#7A1830]" />
-                  View Live Demos
+                  Preview Live Demos
                 </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#2A1118]/70 sm:text-sm lg:justify-start">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[#2A1118]/75 sm:text-sm lg:justify-start">
+                <span className="inline-flex items-center gap-1.5">
+                  <Mic className="h-4 w-4 text-[#7A1830]" />
+                  1 Website (1-Year Hosting) &amp; 60s Voice Note
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <QrCode className="h-4 w-4 text-[#7A1830]" />
+                  Printable QR Card PNG Included
+                </span>
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-[#7A1830]" />
-                  UPI, Card &amp; Netbanking
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Heart className="h-4 w-4 text-[#7A1830]" />
-                  Free Printable QR Card Included
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-4 w-4 text-[#7A1830]" />
-                  Optional Password Lock
+                  Pay via UPI
                 </span>
               </div>
             </div>
@@ -179,57 +208,41 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-[#F5EFE6] p-4 sm:p-6 lg:col-span-6">
-                <div className="col-span-2 overflow-hidden rounded-2xl shadow-md">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/editorial/qr-cards-trio.png"
-                    alt="LoveLink Burgundy, Cream Wax Seal, and Blush Linen QR Keepsake Cards"
-                    className="h-56 w-full object-cover sm:h-64"
-                  />
-                </div>
-                <div className="overflow-hidden rounded-2xl shadow-md">
+              <div className="flex items-center justify-center bg-[#F5EFE6] p-5 sm:p-8 lg:col-span-6">
+                <div className="w-full max-w-md overflow-hidden rounded-2xl shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/editorial/keepsake-spread.png"
                     alt="Personalised digital keepsake with photos and handwritten note"
-                    className="h-36 w-full object-cover sm:h-44"
-                  />
-                </div>
-                <div className="overflow-hidden rounded-2xl shadow-md">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/editorial/envelope-note.png"
-                    alt="Interactive wax-sealed envelope surprise reveal"
-                    className="h-36 w-full object-cover sm:h-44"
+                    className="aspect-square w-full object-cover"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 3 Template Previews */}
+          {/* All 5 Template Previews */}
           <div className="mx-auto mt-16 max-w-6xl">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
-                  Handcrafted Experiences
+                  Choose 1 Design Per Purchase
                 </p>
                 <h2 className="mt-1 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                  Popular Gift Templates
+                  All 5 Interactive Gift Templates
                 </h2>
               </div>
               <Link
                 href="/templates"
                 className="inline-flex items-center gap-1 text-sm font-semibold text-[#7A1830] hover:text-[#4E1818]"
               >
-                See all 5 templates
+                Compare templates
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
-              {featuredTemplates.map((tpl, idx) => (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {TEMPLATES.map((tpl, idx) => (
                 <article
                   key={tpl.id}
                   className="group flex flex-col overflow-hidden rounded-3xl border border-[#E8DAD0] bg-white shadow-lg shadow-[#4E1818]/5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-[#4E1818]/10"
@@ -261,19 +274,27 @@ export default function HomePage() {
                       {tpl.description}
                     </p>
 
-                    <div className="mt-5 flex items-center gap-3">
+                    <div className="mt-5 space-y-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <Link
+                          href={`/s/${tpl.demoSlug}`}
+                          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-4 py-2 text-xs font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB] sm:text-sm"
+                        >
+                          <Eye className="h-4 w-4" />
+                          Live Demo
+                        </Link>
+                        <Link
+                          href={`/create/${tpl.id}`}
+                          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2 text-xs font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.02] sm:text-sm"
+                        >
+                          Use This Design
+                        </Link>
+                      </div>
                       <Link
-                        href={`/s/${tpl.demoSlug}`}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-4 py-2 text-sm font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
+                        href={`/templates/${tpl.id}`}
+                        className="block text-center text-xs font-semibold text-[#7A1830] hover:underline"
                       >
-                        <Eye className="h-4 w-4" />
-                        Live Demo
-                      </Link>
-                      <Link
-                        href={`/create/${tpl.id}`}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.02]"
-                      >
-                        Create This
+                        View {tpl.name} details →
                       </Link>
                     </div>
                   </div>
@@ -291,14 +312,15 @@ export default function HomePage() {
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
-                Simple One-Time Pricing
+                Transparent One-Time Pricing
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold text-[#2A1118] sm:text-4xl">
-                Cheaper Than a Bouquet, Made With Love
+                Pay Once. No Subscriptions.
               </h2>
               <p className="mt-3 text-sm text-[#2A1118]/70 sm:text-base">
-                Includes your personalized surprise website + downloadable QR
-                keepsake card, starting at just ₹49.
+                Every purchase creates one custom gift website hosted for 1 full
+                year (365 days), including your 60s voice note and downloadable
+                QR keepsake cards.
               </p>
             </div>
 
@@ -330,11 +352,8 @@ export default function HomePage() {
                       <span className="text-4xl font-extrabold text-[#2A1118]">
                         ₹{plan.price}
                       </span>
-                      <span className="text-sm text-[#2A1118]/40 line-through">
-                        ₹{plan.originalPrice}
-                      </span>
                       <span className="rounded-full bg-[#4E1818]/10 px-2.5 py-0.5 text-xs font-semibold text-[#4E1818]">
-                        50% OFF
+                        One-time • 1-Year Hosting
                       </span>
                     </div>
                   </div>
@@ -364,42 +383,69 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+
+            <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-[#2A1118]/70">
+              LoveLink is a 100% digital gift — QR keepsake cards are
+              downloaded as high-resolution PNGs for sharing or local printing.
+              Before your 1-year hosting ends, we email you a reminder; you can
+              renew for ₹29/year or download your cards anytime before expiry.
+            </p>
           </div>
         </section>
 
-        {/* Occasions SEO Section */}
+        {/* Occasions & Gift Guide SEO Section */}
         <section className="px-4 py-12 sm:px-6">
           <div className="mx-auto max-w-6xl rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-sm sm:p-10">
-            <div className="text-center">
+            <div className="mx-auto max-w-3xl text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
-                Made For Every Romantic Moment
+                Unique Romantic Gift Ideas • India
               </p>
               <h2 className="mt-2 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                The Most Thoughtful Digital Gift in India
+                The Best Personalized Gift for Girlfriend, Wife &amp;
+                Valentine&apos;s Day
               </h2>
+              <p className="mt-3 text-xs leading-relaxed text-[#2A1118]/75 sm:text-sm">
+                Skip ordinary flowers and predictable chocolates. Whether you
+                are searching for a{" "}
+                <strong>unique gift for your girlfriend</strong>, a{" "}
+                <strong>heartfelt gift for your wife</strong>, or an
+                unforgettable <strong>Valentine&apos;s Day gift</strong> under
+                ₹100, LoveLink turns your photos, voice note, and love letter
+                into a private keepsake website and printable QR card in minutes.
+              </p>
             </div>
 
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 {
-                  title: "Valentine's Day Gift",
-                  desc: "Surprise your girlfriend or boyfriend with a personalized love letter, couple photos & heartfelt notes.",
+                  title: "Unique Gift for Girlfriend",
+                  desc: "Create a romantic digital love letter with your 60s voice note, Polaroid memories & a luxury QR card for her.",
+                  href: "/create?template=reasons",
+                },
+                {
+                  title: "Heartfelt Gift for Wife",
+                  desc: "Celebrate your anniversary or birthday with a flip-page photo album, wax-sealed letter & story milestones.",
+                  href: "/create?template=gallery",
+                },
+                {
+                  title: "Valentine's Day Gift & Proposal",
+                  desc: "Ask 'Will You Marry Me?' or 'Be My Valentine?' with an open-book photo spread & playful runaway NO button.",
                   href: "/create?template=proposal",
                 },
                 {
-                  title: "Partner Birthday Surprise",
-                  desc: "Send a midnight birthday wish website with interactive lanterns & Polaroid memories.",
+                  title: "Birthday Surprise for Partner",
+                  desc: "Send a midnight birthday wish website with candlelit cake blowout, interactive wish lanterns & downloadable card.",
                   href: "/create?template=birthday",
                 },
                 {
-                  title: "Anniversary Love Story",
-                  desc: "Relive your first meet, chats & favourite trips in an animated story timeline.",
+                  title: "Anniversary Love Story Timeline",
+                  desc: "Relive your first meet, first chat, and favourite trips together in an animated chapter-by-chapter story.",
                   href: "/create?template=timeline",
                 },
                 {
-                  title: "Long-Distance & Proposals",
-                  desc: "Share one WhatsApp link anywhere in the world — even with a playful runaway NO button.",
-                  href: "/create?template=reasons",
+                  title: "Gift for Boyfriend & Long-Distance",
+                  desc: "Share one private WhatsApp link anywhere in the world — with an optional secret password lock for just ₹10.",
+                  href: "/create",
                 },
               ].map((occ) => (
                 <Link
@@ -419,44 +465,85 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Testimonials */}
+        {/* Complete Features Showcase */}
         <section className="px-4 py-16 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-6xl">
-            <div className="text-center">
+            <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
-                Loved by 10,000+ Couples
+                Everything Included In One Link
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold text-[#2A1118] sm:text-4xl">
-                Real Reactions Across India
+                Every Detail Made to Feel Personal
               </h2>
+              <p className="mt-3 text-sm text-[#2A1118]/70 sm:text-base">
+                More than a webpage — a complete romantic experience with your
+                voice, photos, letter, and printable keepsake cards.
+              </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {TESTIMONIALS.map((t) => (
-                <div
-                  key={t.name}
-                  className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-md shadow-[#4E1818]/5"
-                >
-                  <div className="flex gap-1 text-amber-500">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-amber-500" />
-                    ))}
-                  </div>
-                  <p className="mt-4 text-sm leading-relaxed text-[#2A1118]/80">
-                    &ldquo;{t.text}&rdquo;
-                  </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-[#EDE0D6] pt-4 text-xs">
-                    <div>
-                      <p className="font-bold text-[#2A1118]">{t.name}</p>
-                      <p className="text-[#2A1118]/55">{t.city}</p>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  icon: Mic,
+                  badge: "Included Free",
+                  title: "60s Personal Voice Note",
+                  text: "Record your own voice in real time, listen back before saving, and let your partner hear you on an animated waveform player.",
+                },
+                {
+                  icon: MailOpen,
+                  badge: "First Impression",
+                  title: "Wax-Sealed Letter Reveal",
+                  text: "Opens on deep burgundy velvet with a wax-sealed cotton-paper letter that your partner taps to unfold before entering.",
+                },
+                {
+                  icon: BookOpen,
+                  badge: "Fast WebP",
+                  title: "Flip-Page Photo Album",
+                  text: "Showcase your memories in a 3D page-turning album, fairy-light Polaroids, or slideshow — plus download the full album as a PNG card.",
+                },
+                {
+                  icon: QrCode,
+                  badge: "3 Luxury Finishes",
+                  title: "Downloadable QR Cards",
+                  text: "Instantly generate Burgundy Velvet, Cream Wax Seal, and Blush Linen QR keepsake cards with your names and custom note.",
+                },
+                {
+                  icon: Sparkles,
+                  badge: "Interactive",
+                  title: "Playful Moments & Wishes",
+                  text: "Blow out candlelit birthday wishes, light lanterns, tap through love-story chapters, or watch the proposal button dodge a 'No'.",
+                },
+                {
+                  icon: Lock,
+                  badge: "Full Control",
+                  title: "Custom Link & Privacy",
+                  text: "Pick a personalized /s/your-name URL, add a secret password lock, and edit or permanently delete your site anytime at /manage.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-md shadow-[#4E1818]/5 transition-transform hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FAF6F0] text-[#7A1830]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF6F0] px-3 py-1 text-[11px] font-semibold text-[#5E1423]">
+                        <Heart className="h-3 w-3 fill-[#7A1830] text-[#7A1830]" />
+                        {item.badge}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF6F0] px-3 py-1 font-medium text-[#5E1423]">
-                      <Heart className="h-3 w-3 fill-[#7A1830] text-[#7A1830]" />
-                      {t.template}
-                    </span>
+                    <h3 className="mt-4 font-serif text-xl font-bold text-[#2A1118]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#2A1118]/75">
+                      {item.text}
+                    </p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

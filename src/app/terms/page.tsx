@@ -30,7 +30,7 @@ export default function TermsPage() {
                 LoveLink (`https://www.lovelink.in`) is an online digital
                 gifting platform that allows users to create personalized,
                 shareable webpages using our interactive templates, uploaded
-                photos, and romantic themes.
+                photos, optional voice notes, and romantic themes.
               </p>
             </section>
 
@@ -52,23 +52,31 @@ export default function TermsPage() {
                 3. User Content &amp; Acceptable Use
               </h2>
               <p className="mt-1.5">
-                You are solely responsible for the text and photos you upload.
-                You confirm that you own or have permission to share all
-                uploaded photos, and that your content does not contain
-                illegal, abusive, defamatory, sexually explicit, or copyrighted
-                third-party material. LoveLink reserves the right to remove any
-                page that violates these rules without notice.
+                You are solely responsible for the text, photos, and voice
+                recordings you upload. You confirm that you own or have
+                permission to share all uploaded content, and that your content
+                does not contain illegal, abusive, defamatory, sexually
+                explicit, or copyrighted third-party material. LoveLink reserves
+                the right to remove any page that violates these rules without
+                notice.
               </p>
             </section>
 
             <section>
               <h2 className="font-serif text-lg font-bold text-rose-950">
-                4. Hosting Duration &amp; Edits
+                4. Hosting Duration, Renewal &amp; Expiry Deletion
               </h2>
               <p className="mt-1.5">
-                Every purchased LoveLink page includes active hosting for 1 full
-                year from the date of creation. You can edit your page details
-                or permanently delete your page and photos anytime via{" "}
+                Every purchased LoveLink page includes active hosting for{" "}
+                <strong>1 full year (365 days)</strong> from the date of
+                creation. Before your 1-year term expires, we will notify you at
+                your registered email address. If you wish to preserve your
+                website, photos, and voice note beyond 1 year, you may renew
+                hosting for <strong>₹29/year</strong>. If not renewed after our
+                reminder notice, the link and all associated photos, voice
+                notes, and text data will be permanently deleted and cannot be
+                recovered. You may also edit or permanently delete your page
+                anytime before expiry via{" "}
                 <a
                   href="/manage"
                   className="font-semibold text-rose-600 underline"
