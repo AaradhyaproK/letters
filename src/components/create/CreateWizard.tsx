@@ -11,16 +11,16 @@ import {
   Copy,
   ExternalLink,
   Eye,
-  Gift,
   Heart,
   ImagePlus,
   Loader2,
   Lock,
-  MailOpen,
   MessageCircle,
+  Mic,
   Pencil,
   ShieldCheck,
   Sparkles,
+  Square,
   Trash2,
   X,
 } from "lucide-react";
@@ -28,7 +28,12 @@ import {
   PRICING_PLANS,
   TEMPLATES,
 } from "@/lib/constants";
-import { isCloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
+import {
+  convertImageToWebp,
+  isCloudinaryConfigured,
+  uploadAudioToCloudinary,
+  uploadToCloudinary,
+} from "@/lib/cloudinary";
 import {
   BASE_PRICE,
   calculateOrderPricing,
@@ -39,7 +44,9 @@ import {
   PASSWORD_LOCK_FEE,
 } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
-import { PlanId, TemplateId } from "@/types/website";
+import { PlanId, TemplateId, WebsiteData } from "@/types/website";
+import { KeepsakeQrCard } from "@/components/create/KeepsakeQrCard";
+import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
 
 declare global {
   interface Window {
@@ -54,7 +61,7 @@ const STEPS = [
   "Template",
   "Your Story",
   "Photos",
-  "Privacy Lock",
+  "Voice & Lock",
   "Checkout",
 ];
 
@@ -99,6 +106,17 @@ export function CreateWizard({
   const [step, setStep] = useState<number>(1);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  const openLivePreview = () => {
+    setIsPreviewOpen(true);
+    previewDialogRef.current?.showModal();
+  };
+
+  const closeLivePreview = () => {
+    previewDialogRef.current?.close();
+    setIsPreviewOpen(false);
+  };
 
   // Form state
   const [template, setTemplate] = useState<TemplateId>(
@@ -131,6 +149,19 @@ export function CreateWizard({
   const [proposalQuestion, setProposalQuestion] = useState(
     "So... will you marry me?"
   );
+  const [proposalNote, setProposalNote] = useState(
+    "My favourite part of that day was you."
+  );
+  const [voiceNoteUrl, setVoiceNoteUrl] = useState("");
+  const [pendingVoiceBlob, setPendingVoiceBlob] = useState<Blob | null>(null);
+  const [pendingVoicePreviewUrl, setPendingVoicePreviewUrl] = useState("");
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [voiceError, setVoiceError] = useState("");
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingPhotoFilesRef = useRef<Map<string, File>>(new Map());
+  const confirmedVoiceBlobRef = useRef<Blob | null>(null);
   const [birthdayAge, setBirthdayAge] = useState("");
   const [birthdayWishes, setBirthdayWishes] = useState([
     { label: "Endless Joy", sub: "Brightest days ahead" },
@@ -245,6 +276,10 @@ export function CreateWizard({
           setCustomerEmail(d.customerEmail);
         if (typeof d.proposalQuestion === "string")
           setProposalQuestion(d.proposalQuestion);
+        if (typeof d.proposalNote === "string")
+          setProposalNote(d.proposalNote);
+        if (typeof d.voiceNoteUrl === "string")
+          setVoiceNoteUrl(d.voiceNoteUrl);
         if (typeof d.birthdayAge === "string") setBirthdayAge(d.birthdayAge);
         if (Array.isArray(d.birthdayWishes))
           setBirthdayWishes(d.birthdayWishes);
@@ -272,7 +307,7 @@ export function CreateWizard({
           message,
           specialDate,
           specialDayType,
-          photos,
+          photos: photos.filter((p) => !p.startsWith("blob:")),
           photoNotes,
           password,
           usePasswordLock,
@@ -280,6 +315,8 @@ export function CreateWizard({
           customSlugInput,
           customerEmail,
           proposalQuestion,
+          proposalNote,
+          voiceNoteUrl: voiceNoteUrl.startsWith("blob:") ? "" : voiceNoteUrl,
           birthdayAge,
           birthdayWishes,
           milestones,
@@ -309,6 +346,8 @@ export function CreateWizard({
     customSlugInput,
     customerEmail,
     proposalQuestion,
+    proposalNote,
+    voiceNoteUrl,
     birthdayAge,
     birthdayWishes,
     milestones,
@@ -345,6 +384,10 @@ export function CreateWizard({
         if (w.extraData?.photoNotes) setPhotoNotes(w.extraData.photoNotes);
         if (w.extraData?.proposalQuestion)
           setProposalQuestion(w.extraData.proposalQuestion);
+        if (w.extraData?.proposalNote)
+          setProposalNote(w.extraData.proposalNote);
+        if (w.extraData?.voiceNoteUrl)
+          setVoiceNoteUrl(w.extraData.voiceNoteUrl);
         if (w.extraData?.birthdayAge) setBirthdayAge(w.extraData.birthdayAge);
         if (w.extraData?.birthdayWishes)
           setBirthdayWishes(w.extraData.birthdayWishes);
@@ -400,30 +443,175 @@ export function CreateWizard({
       return;
     }
 
-    const fileArray = Array.from(files).slice(0, remaining);
-    if (!isCloudinaryConfigured()) {
-      setError(
-        "Cloudinary env vars are not set yet. Configure NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET in .env.local, or use 'Add Sample Photos' below to preview."
-      );
-      return;
-    }
+    const fileArray = Array.from(files)
+      .filter((f) => f.type.startsWith("image/"))
+      .slice(0, remaining);
+    if (fileArray.length === 0) return;
 
     setUploadingCount(fileArray.length);
     try {
-      for (let i = 0; i < fileArray.length; i++) {
-        const file = fileArray[i];
-        if (!file.type.startsWith("image/")) continue;
-        const res = await uploadToCloudinary(file, (pct) => {
-          setUploadProgress(pct);
-        });
-        setPhotos((prev) => [...prev, res.url].slice(0, selectedPlan.maxPhotos));
-      }
+      const optimizedFiles = await Promise.all(
+        fileArray.map((file) => convertImageToWebp(file))
+      );
+      const localUrls = optimizedFiles.map((webpFile) => {
+        const previewUrl = URL.createObjectURL(webpFile);
+        pendingPhotoFilesRef.current.set(previewUrl, webpFile);
+        return previewUrl;
+      });
+      setPhotos((prev) =>
+        [...prev, ...localUrls].slice(0, selectedPlan.maxPhotos)
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Photo upload failed.");
+      setError(
+        err instanceof Error ? err.message : "Could not process selected photos."
+      );
     } finally {
       setUploadingCount(0);
       setUploadProgress(0);
     }
+  };
+
+  const stopRecording = () => {
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
+      mediaRecorderRef.current.stop();
+    }
+    setIsRecording(false);
+  };
+
+  const startRecording = async () => {
+    setVoiceError("");
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setVoiceError(
+        "Microphone recording is not supported in this browser."
+      );
+      return;
+    }
+
+    if (pendingVoicePreviewUrl) {
+      URL.revokeObjectURL(pendingVoicePreviewUrl);
+      setPendingVoicePreviewUrl("");
+      setPendingVoiceBlob(null);
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        if (blob.size < 500) {
+          setVoiceError("Recording was too short. Please try again.");
+          return;
+        }
+        const previewUrl = URL.createObjectURL(blob);
+        setPendingVoiceBlob(blob);
+        setPendingVoicePreviewUrl(previewUrl);
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setRecordingSeconds(0);
+      recordTimerRef.current = setInterval(() => {
+        setRecordingSeconds((prev) => {
+          if (prev >= 59) {
+            stopRecording();
+            return 60;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    } catch {
+      setVoiceError(
+        "Could not access microphone. Please allow microphone permission in your browser."
+      );
+    }
+  };
+
+  const discardPendingVoice = () => {
+    if (pendingVoicePreviewUrl) {
+      URL.revokeObjectURL(pendingVoicePreviewUrl);
+    }
+    setPendingVoicePreviewUrl("");
+    setPendingVoiceBlob(null);
+    setVoiceError("");
+  };
+
+  const confirmUseVoiceNote = () => {
+    if (!pendingVoiceBlob || !pendingVoicePreviewUrl) return;
+    setVoiceError("");
+    if (voiceNoteUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(voiceNoteUrl);
+    }
+    confirmedVoiceBlobRef.current = pendingVoiceBlob;
+    setVoiceNoteUrl(pendingVoicePreviewUrl);
+    setPendingVoicePreviewUrl("");
+    setPendingVoiceBlob(null);
+  };
+
+  const uploadPendingAssetsInParallel = async (): Promise<{
+    uploadedPhotos: string[];
+    uploadedVoiceUrl: string;
+  }> => {
+    const hasPendingPhotos = photos.some((u) =>
+      pendingPhotoFilesRef.current.has(u)
+    );
+    const hasPendingVoice = Boolean(confirmedVoiceBlobRef.current);
+
+    if ((hasPendingPhotos || hasPendingVoice) && !isCloudinaryConfigured()) {
+      throw new Error(
+        "Cloudinary is not configured in .env.local. Configure NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET."
+      );
+    }
+
+    const photoPromises = photos.map(async (url) => {
+      const pendingFile = pendingPhotoFilesRef.current.get(url);
+      if (!pendingFile) return url;
+      const res = await uploadToCloudinary(pendingFile);
+      pendingPhotoFilesRef.current.delete(url);
+      URL.revokeObjectURL(url);
+      return res.url;
+    });
+
+    const voicePromise = (async () => {
+      const pendingBlob = confirmedVoiceBlobRef.current;
+      if (!pendingBlob) return voiceNoteUrl.trim();
+      const res = await uploadAudioToCloudinary(pendingBlob);
+      if (voiceNoteUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(voiceNoteUrl);
+      }
+      confirmedVoiceBlobRef.current = null;
+      return res.url;
+    })();
+
+    const [uploadedPhotos, uploadedVoiceUrl] = await Promise.all([
+      Promise.all(photoPromises),
+      voicePromise,
+    ]);
+
+    setPhotos(uploadedPhotos);
+    setVoiceNoteUrl(uploadedVoiceUrl);
+
+    return { uploadedPhotos, uploadedVoiceUrl };
   };
 
   const addSamplePhotos = () => {
@@ -444,6 +632,9 @@ export function CreateWizard({
     razorpay_signature: string;
     mockMode: boolean;
   }) => {
+    const { uploadedPhotos, uploadedVoiceUrl } =
+      await uploadPendingAssetsInParallel();
+
     const verifyRes = await fetch("/api/razorpay/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -460,13 +651,17 @@ export function CreateWizard({
           specialDate: specialDate
             ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
             : "",
-          photos,
+          photos: uploadedPhotos,
           customSlug: hasValidCustomSlug ? cleanCustomSlug : "",
           password: password.trim() || null,
           email: customerEmail.trim(),
           extraData: {
+            ...(uploadedVoiceUrl ? { voiceNoteUrl: uploadedVoiceUrl } : {}),
             ...(template === "proposal"
-              ? { proposalQuestion: proposalQuestion.trim() }
+              ? {
+                  proposalQuestion: proposalQuestion.trim(),
+                  proposalNote: proposalNote.trim(),
+                }
               : {}),
             ...(template === "birthday"
               ? {
@@ -523,44 +718,51 @@ export function CreateWizard({
     setError(null);
     setIsSavingEdit(true);
 
-    const payload = {
-      template,
-      plan,
-      names: {
-        sender: senderName.trim(),
-        partner: partnerName.trim(),
-      },
-      message: message.trim(),
-      specialDate: specialDate
-        ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
-        : "",
-      photos,
-      music: "none",
-      password:
-        selectedPlan.isPremium && password.trim() ? password.trim() : null,
-      extraData: {
-        ...(template === "proposal"
-          ? { proposalQuestion: proposalQuestion.trim() }
-          : {}),
-        ...(template === "birthday"
-          ? {
-              birthdayAge: birthdayAge.trim(),
-              birthdayWishes: birthdayWishes.filter((w) => w.label.trim()),
-            }
-          : {}),
-        ...(template === "timeline"
-          ? { milestones: milestones.filter((m) => m.title.trim()) }
-          : {}),
-        ...(template === "reasons"
-          ? { reasons: reasons.map((r) => r.trim()).filter(Boolean) }
-          : {}),
-        ...(photoNotes.some((n) => n.trim())
-          ? { photoNotes: photoNotes.map((n) => n.trim()) }
-          : {}),
-      },
-    };
-
     try {
+      const { uploadedPhotos, uploadedVoiceUrl } =
+        await uploadPendingAssetsInParallel();
+
+      const payload = {
+        template,
+        plan,
+        names: {
+          sender: senderName.trim(),
+          partner: partnerName.trim(),
+        },
+        message: message.trim(),
+        specialDate: specialDate
+          ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
+          : "",
+        photos: uploadedPhotos,
+        music: "none",
+        password:
+          selectedPlan.isPremium && password.trim() ? password.trim() : null,
+        extraData: {
+          ...(uploadedVoiceUrl ? { voiceNoteUrl: uploadedVoiceUrl } : {}),
+          ...(template === "proposal"
+            ? {
+                proposalQuestion: proposalQuestion.trim(),
+                proposalNote: proposalNote.trim(),
+              }
+            : {}),
+          ...(template === "birthday"
+            ? {
+                birthdayAge: birthdayAge.trim(),
+                birthdayWishes: birthdayWishes.filter((w) => w.label.trim()),
+              }
+            : {}),
+          ...(template === "timeline"
+            ? { milestones: milestones.filter((m) => m.title.trim()) }
+            : {}),
+          ...(template === "reasons"
+            ? { reasons: reasons.map((r) => r.trim()).filter(Boolean) }
+            : {}),
+          ...(photoNotes.some((n) => n.trim())
+            ? { photoNotes: photoNotes.map((n) => n.trim()) }
+            : {}),
+        },
+      };
+
       const res = await fetch(
         `/api/websites/${encodeURIComponent(createdSlug)}`,
         {
@@ -749,7 +951,7 @@ export function CreateWizard({
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-2xl shadow-rose-500/15 sm:p-10"
+        className="mx-auto max-w-2xl rounded-3xl border border-[#E6D7CC] bg-white p-6 text-center shadow-2xl shadow-[#4E1818]/10 sm:p-10"
       >
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-romantic text-white shadow-lg shadow-rose-500/30">
           <Heart className="h-8 w-8 fill-white" />
@@ -804,6 +1006,21 @@ export function CreateWizard({
             <ExternalLink className="h-4 w-4" />
           </Link>
         </div>
+
+        <KeepsakeQrCard
+          slug={createdSlug}
+          fullUrl={fullUrl}
+          partnerName={partnerName}
+          senderName={senderName}
+          message={message}
+          photos={photos}
+          bookNote={template === "proposal" ? proposalNote : undefined}
+          headingTop={
+            template === "proposal"
+              ? "Will You Marry Me?"
+              : TEMPLATES.find((t) => t.id === template)?.name
+          }
+        />
 
         {editUrl && (
           <div className="mt-5 rounded-2xl border border-purple-200 bg-purple-50/50 p-4 text-left">
@@ -1132,6 +1349,35 @@ export function CreateWizard({
                       placeholder="So... will you marry me?"
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-white px-4 text-rose-950 outline-none focus:border-rose-500"
                     />
+
+                    <label
+                      htmlFor="proposal-note"
+                      className="mt-4 block text-sm font-bold text-rose-950"
+                    >
+                      Keepsake Book Note (Handwritten Script)
+                    </label>
+                    <p className="mb-2 mt-0.5 text-xs text-rose-950/65">
+                      Printed on the right page of your open keepsake book
+                      alongside 1–2 Polaroid photos.
+                    </p>
+                    <input
+                      id="proposal-note"
+                      type="text"
+                      maxLength={100}
+                      value={proposalNote}
+                      onChange={(e) => setProposalNote(e.target.value)}
+                      placeholder="My favourite part of that day was you."
+                      className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-white px-4 font-script text-lg text-rose-950 outline-none focus:border-rose-500"
+                    />
+                    <p className="mt-1.5 text-xs text-rose-950/65">
+                      Preview:{" "}
+                      <span className="font-script text-sm text-[#9E1E2B]">
+                        For {partnerName.trim() || "Partner"},{" "}
+                        {proposalNote.trim() ||
+                          "My favourite part of that day was you."}{" "}
+                        — {senderName.trim() || "You"}
+                      </span>
+                    </p>
                   </div>
                 )}
 
@@ -1639,14 +1885,124 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                Step 4: Secret Password Lock
+                Step 4: Personal Voice Note &amp; Lock
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                Optionally add a secret password so only your partner can unlock
-                the surprise.
+                Record a sweet voice message in real time for your partner,
+                listen to it, and optionally protect your page with a secret
+                password.
               </p>
 
               <div className="mt-6 space-y-6">
+                {/* Personal Voice Note (Optional • Free) */}
+                <div className="rounded-2xl border border-[#E6D7CC] bg-[#FAF6F0] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#2A1118]">
+                      <Mic className="h-4 w-4 text-[#7A1830]" />
+                      Personal Voice Note (Optional)
+                    </div>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                      Included Free
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#2A1118]/70">
+                    Record up to 60 seconds in your own voice, listen back, and
+                    tap &ldquo;Use This Voice Note&rdquo; to add it to your
+                    page.
+                  </p>
+
+                  {voiceError && (
+                    <p className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                      {voiceError}
+                    </p>
+                  )}
+
+                  {voiceNoteUrl ? (
+                    <div className="mt-4 space-y-3 rounded-xl border border-[#E5D7C6] bg-white p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                          <Check className="h-4 w-4" />
+                          Voice Note Added to Your Page!
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (voiceNoteUrl.startsWith("blob:")) {
+                              URL.revokeObjectURL(voiceNoteUrl);
+                            }
+                            confirmedVoiceBlobRef.current = null;
+                            setVoiceNoteUrl("");
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </div>
+                      <audio
+                        controls
+                        src={voiceNoteUrl}
+                        className="h-10 w-full"
+                      />
+                    </div>
+                  ) : pendingVoicePreviewUrl ? (
+                    <div className="mt-4 space-y-3 rounded-xl border border-[#DFCFC3] bg-white p-3.5">
+                      <p className="text-xs font-bold text-[#4E1818]">
+                        Listen to your recording before using it:
+                      </p>
+                      <audio
+                        controls
+                        src={pendingVoicePreviewUrl}
+                        className="h-10 w-full"
+                      />
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <button
+                          type="button"
+                          onClick={confirmUseVoiceNote}
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#7A1830] px-5 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.01] sm:text-sm"
+                        >
+                          <Check className="h-4 w-4" />
+                          Use This Voice Note
+                        </button>
+                        <button
+                          type="button"
+                          onClick={discardPendingVoice}
+                          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-5 py-2 text-xs font-bold text-[#4E1818] hover:bg-[#F1E6DB] sm:text-sm"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Re-record
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-4">
+                      {!isRecording ? (
+                        <button
+                          type="button"
+                          onClick={startRecording}
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#7A1830] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.01] sm:text-sm"
+                        >
+                          <Mic className="h-4 w-4" />
+                          Start Realtime Voice Recording
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={stopRecording}
+                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-md animate-pulse sm:text-sm"
+                        >
+                          <Square className="h-3.5 w-3.5 fill-white" />
+                          Stop Recording (0:
+                          {recordingSeconds < 10
+                            ? `0${recordingSeconds}`
+                            : recordingSeconds}{" "}
+                          / 1:00)
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* Password Lock (+₹10 Add-on) */}
                 <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2">
@@ -1967,11 +2323,11 @@ export function CreateWizard({
 
               <button
                 type="button"
-                onClick={() => previewDialogRef.current?.showModal()}
-                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-rose-300 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-800 transition-colors hover:bg-rose-100"
+                onClick={openLivePreview}
+                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-6 py-3 text-sm font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
               >
                 <Eye className="h-4 w-4" />
-                Preview Your Surprise Card Before Paying
+                Preview Complete Live Website Before Paying
               </button>
 
               <button
@@ -2048,67 +2404,125 @@ export function CreateWizard({
         </div>
       </div>
 
-      {/* Live Envelope Card Preview Dialog */}
+      {/* Full Live Website Preview Dialog */}
       <dialog
         ref={previewDialogRef}
-        aria-label="Preview your surprise card"
+        aria-label="Preview your complete surprise website"
+        onClose={() => setIsPreviewOpen(false)}
         onClick={(e) => {
-          if (e.target === previewDialogRef.current)
-            previewDialogRef.current?.close();
+          if (e.target === previewDialogRef.current) closeLivePreview();
         }}
-        className="w-[92vw] max-w-md rounded-[2rem] border border-rose-200 bg-gradient-to-b from-[#fff7f9] via-[#ffecf0] to-[#ffe1e8] p-7 text-center text-rose-950 shadow-2xl outline-none"
+        className="m-auto h-[92vh] w-[96vw] max-w-5xl overflow-hidden rounded-[2rem] border border-[#E6D7CC] bg-[#240614] p-0 shadow-2xl outline-none"
       >
-        <button
-          type="button"
-          onClick={() => previewDialogRef.current?.close()}
-          aria-label="Close preview"
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-rose-800 shadow hover:bg-white"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="flex h-full flex-col">
+          {/* Sticky Preview Top Bar */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#2b0718] px-4 py-3 text-white sm:px-6">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-rose-200">
+                <Eye className="h-3.5 w-3.5" />
+                Live Preview
+              </span>
+              <span className="truncate text-xs text-white/75 sm:text-sm">
+                {TEMPLATES.find((t) => t.id === template)?.name} • For{" "}
+                {partnerName.trim() || "Partner"}
+              </span>
+            </div>
 
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600 text-white shadow-lg ring-4 ring-white">
-          <MailOpen className="h-6 w-6" />
-        </div>
-
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white/90 px-3.5 py-1 text-xs font-bold text-rose-700">
-          <Gift className="h-3.5 w-3.5 text-rose-500" />
-          A Special Gift For You
-        </span>
-
-        <h2 className="mt-4 flex items-center justify-center gap-2 font-script text-4xl font-bold text-rose-950">
-          <span>Hey {partnerName || "Partner"}</span>
-          <Heart className="h-6 w-6 fill-rose-500 text-rose-500" />
-        </h2>
-
-        <p className="mt-3 font-serif text-sm text-rose-950/80">
-          {senderName || "You"} sent you a personalized surprise.
-        </p>
-
-        {photos[0] && (
-          <div className="mx-auto mt-4 w-40 overflow-hidden rounded-xl border-4 border-white shadow-md">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photos[0]}
-              alt="Cover preview"
-              className="aspect-square w-full object-cover"
-            />
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={closeLivePreview}
+                className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+              >
+                Looks Great — Back to Checkout
+              </button>
+              <button
+                type="button"
+                onClick={closeLivePreview}
+                aria-label="Close preview"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-        )}
 
-        <p className="mt-4 text-xs text-rose-950/60">
-          Template:{" "}
-          <strong>{TEMPLATES.find((t) => t.id === template)?.name}</strong> •{" "}
-          {photos.length} photo(s)
-        </p>
-
-        <button
-          type="button"
-          onClick={() => previewDialogRef.current?.close()}
-          className="mt-5 min-h-[46px] w-full rounded-full bg-gradient-romantic px-6 py-2.5 text-sm font-bold text-white shadow-lg"
-        >
-          Looks Great — Back to Checkout
-        </button>
+          {/* Real Interactive SurpriseRenderer */}
+          <div className="relative flex-1 overflow-y-auto overscroll-contain">
+            {isPreviewOpen && (
+              <SurpriseRenderer
+                slug="preview"
+                previewMode
+                initialWebsite={
+                  {
+                    slug: "preview",
+                    template,
+                    plan,
+                    names: {
+                      sender: senderName.trim() || "You",
+                      partner: partnerName.trim() || "Partner",
+                    },
+                    message:
+                      message.trim() ||
+                      "Every moment with you feels like my favourite memory.",
+                    specialDate: specialDate
+                      ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
+                      : "",
+                    photos:
+                      photos.length > 0
+                        ? photos
+                        : [
+                            TEMPLATES.find((t) => t.id === template)
+                              ?.previewImage ||
+                              "/images/dreamy-sunset-love-story.png",
+                          ],
+                    music: "none",
+                    password: null,
+                    extraData: {
+                      ...(voiceNoteUrl.trim()
+                        ? { voiceNoteUrl: voiceNoteUrl.trim() }
+                        : {}),
+                      ...(template === "proposal"
+                        ? {
+                            proposalQuestion:
+                              proposalQuestion.trim() || "Will You Marry Me?",
+                            proposalNote: proposalNote.trim(),
+                          }
+                        : {}),
+                      ...(template === "birthday"
+                        ? {
+                            birthdayAge: birthdayAge.trim(),
+                            birthdayWishes: birthdayWishes.filter((w) =>
+                              w.label.trim()
+                            ),
+                          }
+                        : {}),
+                      ...(template === "timeline"
+                        ? {
+                            milestones: milestones.filter(
+                              (m) => m.title.trim() || m.subtitle.trim()
+                            ),
+                          }
+                        : {}),
+                      ...(template === "reasons"
+                        ? {
+                            reasons: reasons.filter((r) => r.trim()),
+                          }
+                        : {}),
+                    },
+                    views: 1,
+                    isPremium: pricing.total > BASE_PRICE,
+                    amount: pricing.total,
+                    paymentId: "preview",
+                    orderId: "preview",
+                    paymentStatus: "paid",
+                    createdAt: new Date().toISOString(),
+                  } satisfies WebsiteData
+                }
+              />
+            )}
+          </div>
+        </div>
       </dialog>
     </div>
   );

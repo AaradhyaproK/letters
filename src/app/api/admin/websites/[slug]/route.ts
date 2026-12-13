@@ -110,9 +110,16 @@ export async function DELETE(
     const docRef = authResult.adminDb.collection("websites").doc(params.slug);
     const snap = await docRef.get();
     if (snap.exists) {
-      const data = snap.data() as { photos?: string[] };
-      if (Array.isArray(data.photos) && data.photos.length > 0) {
-        await deleteCloudinaryImages(data.photos);
+      const data = snap.data() as {
+        photos?: string[];
+        extraData?: { voiceNoteUrl?: string };
+      };
+      const assetsToDelete = [
+        ...(Array.isArray(data.photos) ? data.photos : []),
+        ...(data.extraData?.voiceNoteUrl ? [data.extraData.voiceNoteUrl] : []),
+      ];
+      if (assetsToDelete.length > 0) {
+        await deleteCloudinaryImages(assetsToDelete);
       }
       await docRef.delete();
     }

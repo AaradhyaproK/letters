@@ -85,7 +85,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${playfair.variable} ${dancingScript.variable}`}
     >
-      <body className="min-h-screen bg-[#fff9fb] text-[#1f1218] antialiased selection:bg-rose-200 selection:text-rose-900">
+      <body className="min-h-screen bg-[#FAF6F0] text-[#2A1118] antialiased selection:bg-[#E8D0C9] selection:text-[#4E1818]">
         {children}
       </body>
     </html>

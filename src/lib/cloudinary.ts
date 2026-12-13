@@ -14,8 +14,9 @@ export function isCloudinaryConfigured(): boolean {
   );
 }
 
-export async function uploadToCloudinary(
-  file: File,
+async function uploadAssetToCloudinary(
+  file: Blob,
+  resourceType: "image" | "video",
   onProgress?: (percent: number) => void
 ): Promise<CloudinaryUploadResult> {
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -34,7 +35,10 @@ export async function uploadToCloudinary(
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`);
+    xhr.open(
+      "POST",
+      `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`
+    );
 
     xhr.upload.addEventListener("progress", (event) => {
       if (event.lengthComputable && onProgress) {
@@ -59,9 +63,80 @@ export async function uploadToCloudinary(
     });
 
     xhr.addEventListener("error", () => {
-      reject(new Error("Network error during image upload."));
+      reject(new Error("Network error during upload."));
     });
 
     xhr.send(formData);
   });
+}
+
+export async function convertImageToWebp(
+  file: File,
+  maxDimension = 1600,
+  quality = 0.85
+): Promise<File> {
+  if (
+    typeof document === "undefined" ||
+    file.type === "image/gif" ||
+    (file.type === "image/webp" && file.size <= 400 * 1024)
+  ) {
+    return file;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not decode image."));
+      el.src = objectUrl;
+    });
+
+    const { naturalWidth, naturalHeight } = img;
+    if (!naturalWidth || !naturalHeight) return file;
+
+    const scale = Math.min(1, maxDimension / Math.max(naturalWidth, naturalHeight));
+    const targetW = Math.max(1, Math.round(naturalWidth * scale));
+    const targetH = Math.max(1, Math.round(naturalHeight * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const webpBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", quality)
+    );
+    if (!webpBlob) return file;
+
+    // Keep whichever is smaller
+    if (webpBlob.size >= file.size && file.type === "image/webp") {
+      return file;
+    }
+
+    const baseName = file.name.replace(/\.[^/.]+$/, "") || "photo";
+    return new File([webpBlob], `${baseName}.webp`, { type: "image/webp" });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function uploadToCloudinary(
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<CloudinaryUploadResult> {
+  const optimized = await convertImageToWebp(file);
+  return uploadAssetToCloudinary(optimized, "image", onProgress);
+}
+
+export function uploadAudioToCloudinary(
+  file: Blob,
+  onProgress?: (percent: number) => void
+): Promise<CloudinaryUploadResult> {
+  return uploadAssetToCloudinary(file, "video", onProgress);
 }

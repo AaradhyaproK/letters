@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="border-t border-rose-100 bg-white/80 py-10 text-sm text-rose-950/70">
+    <footer className="border-t border-[#E8DAD0] bg-[#F5EFE6]/80 py-10 text-sm text-[#2A1118]/75">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
-        <div className="flex items-center gap-2 font-serif text-lg font-bold text-rose-950">
+        <div className="flex items-center gap-2 font-serif text-lg font-bold text-[#2A1118]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo.png"

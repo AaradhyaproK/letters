@@ -41,9 +41,10 @@ export async function deleteCloudinaryImages(urls: string[]): Promise<number> {
     form.append("api_key", apiKey);
     form.append("signature", signature);
 
+    const resourceType = url.includes("/video/upload/") ? "video" : "image";
     try {
       const res = await fetch(
-        `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+        `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/destroy`,
         {
           method: "POST",
           body: form,

@@ -9,11 +9,11 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-rose-100/80 bg-white/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 w-full border-b border-[#E8DAD0] bg-[#FAF6F0]/90 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 font-serif text-xl font-bold tracking-tight text-rose-950"
+          className="flex items-center gap-2 font-serif text-xl font-bold tracking-tight text-[#2A1118]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -28,25 +28,25 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-medium text-rose-950/80 md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-medium text-[#2A1118]/80 md:flex">
           <Link
             href="/templates"
-            className="transition-colors hover:text-rose-600"
+            className="transition-colors hover:text-[#6E162B]"
           >
             Templates
           </Link>
           <Link
             href="/#pricing"
-            className="transition-colors hover:text-rose-600"
+            className="transition-colors hover:text-[#6E162B]"
           >
             Pricing
           </Link>
-          <Link href="/#faq" className="transition-colors hover:text-rose-600">
+          <Link href="/#faq" className="transition-colors hover:text-[#6E162B]">
             FAQ
           </Link>
           <Link
             href="/create"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-500/25 transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             <Sparkles className="h-4 w-4" />
             Create Now

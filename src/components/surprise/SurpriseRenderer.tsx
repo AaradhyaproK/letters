@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Gift, Heart, Lock, MailOpen } from "lucide-react";
+import { Heart, Lock } from "lucide-react";
 import { FloatingHearts } from "@/components/FloatingHearts";
 import { StoryFooter, StoryHero } from "@/components/surprise/StoryChrome";
 import { ProposalTemplate } from "@/components/surprise/templates/ProposalTemplate";
@@ -11,20 +11,25 @@ import { BirthdayTemplate } from "@/components/surprise/templates/BirthdayTempla
 import { TimelineTemplate } from "@/components/surprise/templates/TimelineTemplate";
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
+import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
+import { QrCardsTrioPreview } from "@/components/create/KeepsakeQrCard";
 import { TEMPLATES } from "@/lib/constants";
 import { WebsiteData } from "@/types/website";
 
 interface SurpriseRendererProps {
   slug: string;
   initialWebsite: WebsiteData | null;
+  previewMode?: boolean;
 }
 
 export function SurpriseRenderer({
   slug,
   initialWebsite,
+  previewMode = false,
 }: SurpriseRendererProps) {
   const [website, setWebsite] = useState<WebsiteData | null>(initialWebsite);
   const [checkedLocal, setCheckedLocal] = useState(Boolean(initialWebsite));
+  const [isUnfolded, setIsUnfolded] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
   const [unlocked, setUnlocked] = useState(!initialWebsite?.password);
   const [passwordInput, setPasswordInput] = useState("");
@@ -48,13 +53,21 @@ export function SurpriseRenderer({
     }
   }, [initialWebsite, slug]);
 
+  // Sync initialWebsite updates (useful in live wizard preview)
+  useEffect(() => {
+    if (!initialWebsite) return;
+    setWebsite(initialWebsite);
+    setUnlocked(!initialWebsite.password);
+    setCheckedLocal(true);
+  }, [initialWebsite]);
+
   // Increment view counter once when opened
   useEffect(() => {
-    if (!website) return;
+    if (!website || previewMode) return;
     fetch(`/api/websites/${encodeURIComponent(slug)}/view`, {
       method: "POST",
     }).catch(() => {});
-  }, [slug, website]);
+  }, [previewMode, slug, website]);
 
   const handleOpenEnvelope = async () => {
     setIsOpened(true);
@@ -140,22 +153,35 @@ export function SurpriseRenderer({
   // Password Gate
   if (!unlocked) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#2b102f] via-[#712147] to-[#d96578] px-4">
-        <FloatingHearts count={10} />
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#2A0710] px-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/editorial/romantic-letter-backdrop.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#1E050B]/40 backdrop-blur-[2px]"
+        />
         <motion.form
           onSubmit={handlePasswordSubmit}
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative z-10 w-full max-w-sm rounded-3xl border border-rose-200 bg-white/95 p-7 text-center shadow-2xl backdrop-blur-md"
+          className="relative z-10 w-full max-w-sm rounded-2xl border border-[#E5D7C6] bg-[#FAF6F0]/95 p-7 text-center shadow-[0_28px_70px_rgba(0,0,0,0.55)] backdrop-blur-md"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-romantic text-white shadow-lg">
-            <Lock className="h-7 w-7" />
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-full bg-[#421132] text-[#FAF6F0] shadow-md">
+            <Lock className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-bold text-rose-950">
-            Secret Surprise for {website.names.partner}
+          <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#421132]/70">
+            Private Note
+          </p>
+          <h1 className="mt-1.5 font-serif text-2xl font-bold text-[#421132]">
+            For {website.names.partner}
           </h1>
-          <p className="mt-1.5 text-xs text-rose-950/70">
-            Enter the secret password from {website.names.sender} to unlock.
+          <p className="mt-1.5 text-xs text-[#421132]/75">
+            Enter the secret password from {website.names.sender} to open.
           </p>
 
           <div className="mt-5 text-left">
@@ -174,7 +200,7 @@ export function SurpriseRenderer({
               }}
               placeholder="Enter secret password"
               aria-invalid={passwordError}
-              className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/40 px-4 text-center text-rose-950 outline-none focus:border-rose-500"
+              className="min-h-[48px] w-full rounded-xl border border-[#DFCFC3] bg-white px-4 text-center text-[#421132] outline-none focus:border-[#421132]"
             />
             {passwordError && (
               <p className="mt-1.5 text-center text-xs font-semibold text-red-600">
@@ -185,9 +211,9 @@ export function SurpriseRenderer({
 
           <button
             type="submit"
-            className="mt-4 min-h-[48px] w-full rounded-full bg-gradient-romantic px-6 py-3 text-sm font-bold text-white shadow-lg"
+            className="mt-4 min-h-[48px] w-full rounded-full bg-[#421132] px-6 py-3 text-sm font-semibold text-[#FAF6F0] shadow-lg transition-colors hover:bg-[#5B1746]"
           >
-            Unlock Surprise
+            Unlock Your Note
           </button>
         </motion.form>
       </div>
@@ -195,91 +221,165 @@ export function SurpriseRenderer({
   }
 
   const templateMeta = TEMPLATES.find((t) => t.id === website.template);
+  const noteBadgeLabel =
+    website.template === "proposal"
+      ? "A PROPOSAL NOTE FOR YOU"
+      : website.template === "birthday"
+        ? "A BIRTHDAY NOTE FOR YOU"
+        : website.template === "timeline"
+          ? "OUR LOVE STORY FOR YOU"
+          : website.template === "reasons"
+            ? "REASONS I LOVE YOU"
+            : "A NOTE FOR YOU";
 
   return (
     <div
       className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
-        nightMode ? "bg-[#1b0c18]" : "bg-[#fff1f4]"
+        nightMode ? "bg-[#1b0c18]" : "bg-[#FAF6F0]"
       }`}
     >
-      <FloatingHearts count={16} />
+      {isOpened && <FloatingHearts count={16} />}
 
       <AnimatePresence mode="wait">
         {!isOpened ? (
-          /* Luxury Gift-Box Envelope Intro Screen */
+          /* Luxury Velvet & Wax-Sealed Folded Letter Intro Screen */
           <motion.div
             key="envelope"
-            exit={{ opacity: 0, scale: 1.08 }}
+            exit={{ opacity: 0, scale: 1.04 }}
             transition={{ duration: 0.45 }}
-            className="relative z-10 flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#2b0718] px-4 py-16 text-center"
+            className="relative z-10 flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#26050B] px-4 py-16 text-center"
           >
-            {/* Candlelit Heart-Bokeh Background */}
+            {/* Deep Burgundy Velvet, Roses & Candlelight Backdrop */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/romantic-heartlit-rose-proposal.png"
+              src="/images/editorial/romantic-letter-backdrop.jpg"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2b0718]/65 via-[#4b0e26]/50 to-[#240614]/80"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1B0308]/45 via-transparent to-[#1B0308]/55"
             />
 
+            {/* Minimal Editorial Top Bar */}
+            <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/20 px-5 py-3 text-[#FAF6F0] backdrop-blur-sm sm:px-8">
+              <span className="font-serif text-lg font-bold tracking-tight">
+                LoveLink
+              </span>
+              <Heart className="h-4 w-4 text-rose-200/85" />
+            </div>
+
+            {/* Centered Tactile Wax-Sealed Folded Letter */}
             <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-              className="relative z-10 mt-6 w-full max-w-md"
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.55 }}
+              className="relative z-10 mt-6 w-full max-w-[390px]"
             >
-              {/* Main Blush Gift Card */}
-              <motion.button
-                type="button"
-                onClick={handleOpenEnvelope}
-                whileHover={{ scale: 1.015 }}
-                whileTap={{ scale: 0.985 }}
-                className="group relative flex w-full flex-col items-center rounded-[2rem] border border-white/85 bg-gradient-to-b from-[#fff7f9] via-[#ffecf0] to-[#ffe1e8] px-6 pb-9 pt-12 text-rose-950 shadow-[0_28px_80px_rgba(0,0,0,0.55)] sm:px-10"
+              <motion.div
+                layout
+                transition={{ type: "spring", stiffness: 220, damping: 24 }}
+                onClick={() => {
+                  if (!isUnfolded) setIsUnfolded(true);
+                }}
+                className={`relative overflow-hidden rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${
+                  !isUnfolded
+                    ? "cursor-pointer transition-transform hover:scale-[1.015]"
+                    : ""
+                }`}
               >
-                {/* Overlapping Envelope Seal Medallion */}
-                <div className="absolute -top-8 left-1/2 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600 text-white shadow-[0_10px_30px_rgba(244,63,94,0.45)] ring-4 ring-white">
-                  <MailOpen className="h-7 w-7" />
+                {/* Delicate Inner Stationery Frame */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-xl border border-[#C9B39B]/45"
+                />
+
+                <div className="relative z-10">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#7A1830]/75">
+                    {noteBadgeLabel}
+                  </p>
+
+                  <h1 className="mt-3.5 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#3D101A] sm:text-5xl">
+                    Hey {website.names.partner},
+                  </h1>
+
+                  {!isUnfolded ? (
+                    <motion.div
+                      key="folded"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="mt-6 flex flex-col items-center"
+                    >
+                      {/* Horizontal Fold Crease + Embossed Crimson Wax Seal */}
+                      <div className="relative flex w-full items-center justify-center py-2">
+                        <span className="h-px w-full bg-[#D5C3AE]" />
+                        <motion.div
+                          animate={{ scale: [1, 1.06, 1] }}
+                          transition={{
+                            duration: 2.6,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }}
+                          className="absolute flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#A81D24] via-[#8B141B] to-[#630B10] shadow-[0_8px_22px_rgba(120,16,24,0.45)] ring-4 ring-[#F8F2E7]"
+                        >
+                          <Heart className="h-5 w-5 fill-[#DF5C63] text-[#F5B8BC]" />
+                        </motion.div>
+                      </div>
+
+                      <p className="mt-6 font-serif text-xs italic text-[#3D101A]/70">
+                        Sealed with love by {website.names.sender}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsUnfolded(true)}
+                        className="mt-4 inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#4E1818] px-8 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-lg transition-transform hover:scale-[1.03] hover:bg-[#6E162B] active:scale-[0.98]"
+                      >
+                        Unfold Letter
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="unfolded"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4 }}
+                      className="mt-5 flex flex-col items-center"
+                    >
+                      <div className="flex w-28 items-center justify-center gap-2 text-[#9E1E2B]/55">
+                        <span className="h-px flex-1 bg-[#C9B39B]" />
+                        <Heart className="h-3 w-3 fill-[#9E1E2B]/40 text-[#9E1E2B]" />
+                        <span className="h-px flex-1 bg-[#C9B39B]" />
+                      </div>
+
+                      <p className="mt-4 max-w-[265px] text-sm leading-relaxed text-[#3D101A]/80">
+                        {website.names.sender} sent you a personalized surprise
+                        — crafted with memories and love just for you.
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={handleOpenEnvelope}
+                        className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#4E1818] px-8 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#6E162B] active:scale-[0.98]"
+                      >
+                        Go Inside
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsUnfolded(false);
+                        }}
+                        className="mt-3 text-[11px] font-medium text-[#3D101A]/60 underline underline-offset-4 hover:text-[#3D101A]"
+                      >
+                        Fold letter back
+                      </button>
+                    </motion.div>
+                  )}
                 </div>
-
-                {/* Symmetric Hairline Heart Divider */}
-                <div className="flex w-full items-center justify-center gap-3 text-rose-400">
-                  <span className="h-px flex-1 bg-rose-300/60" />
-                  <Heart className="h-3.5 w-3.5 fill-rose-400/30 text-rose-500" />
-                  <span className="h-px flex-1 bg-rose-300/60" />
-                </div>
-
-                <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-rose-200/90 bg-white/90 px-4 py-1.5 text-xs font-bold tracking-wide text-rose-700 shadow-sm">
-                  <Gift className="h-3.5 w-3.5 text-rose-500" />
-                  A Special Gift For You
-                </span>
-
-                <h1 className="mt-5 flex items-center justify-center gap-2.5 font-script text-5xl font-bold text-rose-950 sm:text-6xl">
-                  <span>Hey {website.names.partner}</span>
-                  <Heart className="h-8 w-8 shrink-0 fill-rose-500 text-rose-500 drop-shadow-sm sm:h-9 sm:w-9" />
-                </h1>
-                <div className="mt-1.5 h-0.5 w-32 rounded-full bg-gradient-to-r from-transparent via-rose-400/80 to-transparent" />
-
-                <p className="mt-5 font-serif text-sm leading-relaxed text-rose-950/80 sm:text-base">
-                  {website.names.sender} sent you a personalized surprise.
-                  <br />
-                  <span className="italic text-rose-800/75">
-                    Open it to see what&apos;s inside...
-                  </span>
-                </p>
-
-                {/* Sleek Pink-to-Purple CTA Button */}
-                <div className="mt-7 w-full">
-                  <span className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 px-6 py-3 text-sm font-bold text-white shadow-[0_12px_30px_rgba(244,63,94,0.35)] ring-2 ring-white/80 transition-transform group-hover:scale-[1.02]">
-                    <Gift className="h-4 w-4" />
-                    <span className="opacity-45">|</span>
-                    <span>Tap to Open Your Surprise</span>
-                    <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </motion.button>
+              </motion.div>
             </motion.div>
           </motion.div>
         ) : (
@@ -305,8 +405,21 @@ export function SurpriseRenderer({
 
             <main
               id="story-main"
-              className="relative z-20 mx-auto -mt-12 max-w-4xl px-4 sm:-mt-16 sm:px-6"
+              className="relative z-20 mx-auto -mt-12 max-w-4xl space-y-6 px-4 sm:-mt-16 sm:px-6"
             >
+              {(website.extraData?.voiceNoteUrl ||
+                previewMode ||
+                slug.startsWith("demo-")) && (
+                <VoiceNoteCard
+                  url={
+                    website.extraData?.voiceNoteUrl || "/audio/sampleaudio.mp3"
+                  }
+                  senderName={website.names.sender}
+                  partnerName={website.names.partner}
+                  nightMode={nightMode}
+                  isDemo={!website.extraData?.voiceNoteUrl}
+                />
+              )}
               {website.template === "proposal" && (
                 <ProposalTemplate website={website} nightMode={nightMode} />
               )}
@@ -321,6 +434,15 @@ export function SurpriseRenderer({
               )}
               {website.template === "gallery" && (
                 <GalleryTemplate website={website} nightMode={nightMode} />
+              )}
+              {(previewMode || slug.startsWith("demo-")) && (
+                <QrCardsTrioPreview
+                  slug={slug}
+                  partnerName={website.names.partner}
+                  senderName={website.names.sender}
+                  message={website.message}
+                  nightMode={nightMode}
+                />
               )}
             </main>
 

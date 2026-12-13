@@ -14,6 +14,8 @@ export interface WebsiteNames {
 
 export interface WebsiteExtraData {
   proposalQuestion?: string;
+  proposalNote?: string;
+  voiceNoteUrl?: string;
   birthdayAge?: string;
   birthdayWishes?: { label: string; sub: string }[];
   milestones?: { title: string; subtitle: string }[];

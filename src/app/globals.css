@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #fff9fb;
-  --foreground: #1f1218;
+  --background: #faf6f0;
+  --foreground: #2a1118;
 }
 
 html {
@@ -42,14 +42,14 @@ dialog::backdrop {
 
 @layer utilities {
   .text-gradient-romantic {
-    @apply bg-gradient-to-r from-rose-600 via-pink-500 to-purple-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-[#6E162B] via-[#A6213F] to-[#4E1818] bg-clip-text text-transparent;
   }
 
   .bg-gradient-romantic {
-    @apply bg-gradient-to-br from-rose-500 via-pink-500 to-purple-600;
+    @apply bg-gradient-to-br from-[#7A1830] via-[#5E1423] to-[#4E1818];
   }
 
   .glass-card {
-    @apply bg-white/80 backdrop-blur-md border border-rose-100/80 shadow-xl shadow-rose-500/5;
+    @apply bg-white/90 backdrop-blur-md border border-[#E8DAD0] shadow-xl shadow-[#4E1818]/5;
   }
 }
