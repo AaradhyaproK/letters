@@ -19,7 +19,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   if (!tpl) return {};
   return {
     title: `Create ${tpl.name} Website`,
-    description: `${tpl.description} Personalize with photos & music in 2 minutes.`,
+    description: `${tpl.description} Personalize with photos & heartfelt notes.`,
     alternates: { canonical: `/create/${tpl.id}` },
     openGraph: {
       title: `Create ${tpl.name} — LoveLink`,

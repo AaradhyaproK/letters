@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Gift, Heart, Lock, MailOpen } from "lucide-react";
 import { FloatingHearts } from "@/components/FloatingHearts";
@@ -11,7 +11,7 @@ import { BirthdayTemplate } from "@/components/surprise/templates/BirthdayTempla
 import { TimelineTemplate } from "@/components/surprise/templates/TimelineTemplate";
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
-import { MUSIC_TRACKS, TEMPLATES } from "@/lib/constants";
+import { TEMPLATES } from "@/lib/constants";
 import { WebsiteData } from "@/types/website";
 
 interface SurpriseRendererProps {
@@ -30,8 +30,6 @@ export function SurpriseRenderer({
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState(false);
   const [nightMode, setNightMode] = useState(false);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // LocalStorage fallback for local preview without Firebase Admin keys
   useEffect(() => {
@@ -58,46 +56,8 @@ export function SurpriseRenderer({
     }).catch(() => {});
   }, [slug, website]);
 
-  // Initialize background music element
-  useEffect(() => {
-    if (!website) return;
-    const track =
-      MUSIC_TRACKS.find((t) => t.id === website.music) || MUSIC_TRACKS[0];
-    const audio = new Audio(track.url);
-    audio.preload = "auto";
-    audio.loop = true;
-    audio.volume = 0.45;
-    audioRef.current = audio;
-    return () => {
-      audio.pause();
-      audioRef.current = null;
-    };
-  }, [website]);
-
-  const toggleMusic = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (isPlayingMusic) {
-      audio.pause();
-      setIsPlayingMusic(false);
-    } else {
-      try {
-        await audio.play();
-        setIsPlayingMusic(true);
-      } catch {
-        setIsPlayingMusic(false);
-      }
-    }
-  };
-
   const handleOpenEnvelope = async () => {
     setIsOpened(true);
-    if (audioRef.current && !isPlayingMusic) {
-      audioRef.current
-        .play()
-        .then(() => setIsPlayingMusic(true))
-        .catch(() => {});
-    }
     try {
       const confetti = (await import("canvas-confetti")).default;
       confetti({
@@ -341,8 +301,6 @@ export function SurpriseRenderer({
               }
               nightMode={nightMode}
               onToggleNightMode={() => setNightMode((v) => !v)}
-              isPlayingMusic={isPlayingMusic}
-              onToggleMusic={toggleMusic}
             />
 
             <main

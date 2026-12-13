@@ -18,17 +18,13 @@ import {
   Lock,
   MailOpen,
   MessageCircle,
-  Music,
-  Pause,
   Pencil,
-  Play,
   ShieldCheck,
   Sparkles,
   Trash2,
   X,
 } from "lucide-react";
 import {
-  MUSIC_TRACKS,
   PRICING_PLANS,
   TEMPLATES,
 } from "@/lib/constants";
@@ -58,7 +54,7 @@ const STEPS = [
   "Template",
   "Your Story",
   "Photos",
-  "Music & Lock",
+  "Privacy Lock",
   "Checkout",
 ];
 
@@ -128,7 +124,6 @@ export function CreateWizard({
   const [specialDayType, setSpecialDayType] = useState("Our Anniversary");
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoNotes, setPhotoNotes] = useState<string[]>([]);
-  const [music, setMusic] = useState<string>(MUSIC_TRACKS[0].id);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -163,10 +158,6 @@ export function CreateWizard({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
-
-  // Music preview
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [previewPlayingId, setPreviewPlayingId] = useState<string | null>(null);
 
   // Success & Post-Creation Edit state
   const [createdSlug, setCreatedSlug] = useState<string | null>(null);
@@ -221,12 +212,6 @@ export function CreateWizard({
     };
   }, [useCustomSlug, cleanCustomSlug]);
 
-  useEffect(() => {
-    return () => {
-      previewAudioRef.current?.pause();
-    };
-  }, []);
-
   // Restore saved draft from localStorage on refresh (unless in edit mode)
   const [draftLoaded, setDraftLoaded] = useState(false);
   useEffect(() => {
@@ -249,7 +234,6 @@ export function CreateWizard({
           setSpecialDayType(d.specialDayType);
         if (Array.isArray(d.photos)) setPhotos(d.photos);
         if (Array.isArray(d.photoNotes)) setPhotoNotes(d.photoNotes);
-        if (typeof d.music === "string") setMusic(d.music);
         if (typeof d.password === "string") setPassword(d.password);
         if (typeof d.usePasswordLock === "boolean")
           setUsePasswordLock(d.usePasswordLock);
@@ -290,7 +274,6 @@ export function CreateWizard({
           specialDayType,
           photos,
           photoNotes,
-          music,
           password,
           usePasswordLock,
           useCustomSlug,
@@ -320,7 +303,6 @@ export function CreateWizard({
     specialDayType,
     photos,
     photoNotes,
-    music,
     password,
     usePasswordLock,
     useCustomSlug,
@@ -368,7 +350,6 @@ export function CreateWizard({
           setBirthdayWishes(w.extraData.birthdayWishes);
         if (w.extraData?.milestones) setMilestones(w.extraData.milestones);
         if (w.extraData?.reasons) setReasons(w.extraData.reasons);
-        setMusic(w.music || MUSIC_TRACKS[0].id);
         if (w.password) {
           setPassword(w.password);
           setUsePasswordLock(true);
@@ -457,26 +438,6 @@ export function CreateWizard({
     setError(null);
   };
 
-  const toggleMusicPreview = async (trackId: string, url: string) => {
-    if (previewPlayingId === trackId) {
-      previewAudioRef.current?.pause();
-      setPreviewPlayingId(null);
-      return;
-    }
-
-    previewAudioRef.current?.pause();
-    const audio = new Audio(url);
-    audio.volume = 0.45;
-    previewAudioRef.current = audio;
-    try {
-      await audio.play();
-      setPreviewPlayingId(trackId);
-      audio.onended = () => setPreviewPlayingId(null);
-    } catch {
-      setPreviewPlayingId(null);
-    }
-  };
-
   const finalizeWebsiteCreation = async (paymentPayload: {
     razorpay_order_id: string;
     razorpay_payment_id: string;
@@ -500,7 +461,6 @@ export function CreateWizard({
             ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
             : "",
           photos,
-          music,
           customSlug: hasValidCustomSlug ? cleanCustomSlug : "",
           password: password.trim() || null,
           email: customerEmail.trim(),
@@ -575,7 +535,7 @@ export function CreateWizard({
         ? `${specialDate}|${specialDayType.trim() || "Special Day"}`
         : "",
       photos,
-      music,
+      music: "none",
       password:
         selectedPlan.isPremium && password.trim() ? password.trim() : null,
       extraData: {
@@ -1679,77 +1639,14 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                Step 4: Music &amp; Secret Password
+                Step 4: Secret Password Lock
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                Choose a romantic soundtrack and optionally lock your page.
+                Optionally add a secret password so only your partner can unlock
+                the surprise.
               </p>
 
               <div className="mt-6 space-y-6">
-                <div>
-                  <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-rose-950">
-                    <Music className="h-4 w-4 text-rose-500" />
-                    Select Background Music (5 Royalty-Free Tracks)
-                  </h2>
-                  <div className="space-y-2.5">
-                    {MUSIC_TRACKS.map((track) => {
-                      const active = music === track.id;
-                      const playing = previewPlayingId === track.id;
-                      return (
-                        <div
-                          key={track.id}
-                          className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-all ${
-                            active
-                              ? "border-rose-500 bg-rose-50/70"
-                              : "border-rose-100 bg-white"
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setMusic(track.id)}
-                            className="flex flex-1 items-center gap-3 text-left"
-                          >
-                            <span
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                                active
-                                  ? "border-rose-500 bg-rose-500 text-white"
-                                  : "border-rose-300"
-                              }`}
-                            >
-                              {active && <Check className="h-3 w-3" />}
-                            </span>
-                            <div>
-                              <p className="text-sm font-bold text-rose-950">
-                                {track.title}
-                              </p>
-                              <p className="text-xs text-rose-950/60">
-                                {track.mood} • {track.duration}
-                              </p>
-                            </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              toggleMusicPreview(track.id, track.url)
-                            }
-                            aria-label={
-                              playing ? `Stop ${track.title}` : `Preview ${track.title}`
-                            }
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700 hover:bg-rose-200"
-                          >
-                            {playing ? (
-                              <Pause className="h-4 w-4" />
-                            ) : (
-                              <Play className="h-4 w-4 translate-x-0.5" />
-                            )}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 {/* Password Lock (+₹10 Add-on) */}
                 <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2">
@@ -1823,7 +1720,7 @@ export function CreateWizard({
                     Base LoveLink Website
                   </span>
                   <p className="mt-0.5 text-xs text-rose-950/70">
-                    All 5 templates • Up to 20 photos • Music • Instant link
+                    All 5 templates • Up to 20 photos • Instant link
                   </p>
                 </div>
                 <div className="flex items-baseline gap-2">

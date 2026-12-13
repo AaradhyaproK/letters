@@ -42,15 +42,6 @@ export interface WebsiteData {
   extraData?: WebsiteExtraData;
 }
 
-export interface MusicTrack {
-  id: string;
-  title: string;
-  artist: string;
-  duration: string;
-  mood: string;
-  url: string;
-}
-
 export interface TemplateMeta {
   id: TemplateId;
   name: string;

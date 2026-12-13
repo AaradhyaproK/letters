@@ -94,10 +94,10 @@ export default function RefundPolicyPage() {
                 <br />
                 <strong>Email:</strong>{" "}
                 <a
-                  href="mailto:hello@lovelink.in"
+                  href="mailto:aaradhya@usefeekit.com"
                   className="font-semibold text-rose-600 underline"
                 >
-                  hello@lovelink.in
+                  aaradhya@usefeekit.com
                 </a>
                 <br />
                 Approved refunds are credited back to your original payment

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteCloudinaryImages } from "@/lib/cloudinary-server";
-import { MUSIC_TRACKS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
+import { PRICING_PLANS, TEMPLATES } from "@/lib/constants";
 import { verifyEditToken } from "@/lib/edit-token";
 import { getAdminFirestore } from "@/lib/firebase-admin";
 import { getWebsiteBySlug } from "@/lib/website-service";
@@ -70,10 +70,7 @@ export async function PATCH(
       .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("http"))
       .slice(0, plan.maxPhotos);
 
-    const musicId = String(websiteInput?.music || MUSIC_TRACKS[0].id).slice(
-      0,
-      200
-    );
+    const musicId = "none";
     const password = websiteInput?.password
       ? String(websiteInput.password).trim().slice(0, 50)
       : null;

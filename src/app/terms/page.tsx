@@ -30,7 +30,7 @@ export default function TermsPage() {
                 LoveLink (`https://www.lovelink.in`) is an online digital
                 gifting platform that allows users to create personalized,
                 shareable webpages using our interactive templates, uploaded
-                photos, and built-in royalty-free instrumental music.
+                photos, and romantic themes.
               </p>
             </section>
 
@@ -87,10 +87,10 @@ export default function TermsPage() {
                 These terms are governed by the laws of India. For questions or
                 disputes, contact us at{" "}
                 <a
-                  href="mailto:hello@lovelink.in"
+                  href="mailto:aaradhya@usefeekit.com"
                   className="font-semibold text-rose-600 underline"
                 >
-                  hello@lovelink.in
+                  aaradhya@usefeekit.com
                 </a>{" "}
                 or call/WhatsApp{" "}
                 <a

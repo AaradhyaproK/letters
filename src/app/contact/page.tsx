@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 export const metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with LoveLink support via phone (+91 95117 79317), WhatsApp, or email (hello@lovelink.in).",
+    "Get in touch with LoveLink support via phone (+91 95117 79317), WhatsApp, or email (aaradhya@usefeekit.com).",
   alternates: { canonical: "/contact" },
 };
 
@@ -59,7 +59,7 @@ export default function ContactPage() {
             </a>
 
             <a
-              href="mailto:hello@lovelink.in"
+              href="mailto:aaradhya@usefeekit.com"
               className="flex items-center gap-3 rounded-2xl border border-purple-100 bg-purple-50/50 p-4 hover:bg-purple-50"
             >
               <Mail className="h-5 w-5 shrink-0 text-purple-600" />
@@ -68,7 +68,7 @@ export default function ContactPage() {
                   Email
                 </p>
                 <p className="text-sm font-bold text-rose-950">
-                  hello@lovelink.in
+                  aaradhya@usefeekit.com
                 </p>
               </div>
             </a>

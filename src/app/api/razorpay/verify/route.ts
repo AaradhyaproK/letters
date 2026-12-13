@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { PRICING_PLANS, TEMPLATES, MUSIC_TRACKS } from "@/lib/constants";
+import { PRICING_PLANS, TEMPLATES } from "@/lib/constants";
 import { createEditToken } from "@/lib/edit-token";
 import { sendOrderLinksEmail } from "@/lib/email";
 import { getAdminFirestore } from "@/lib/firebase-admin";
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("http"))
       .slice(0, plan.maxPhotos);
 
-    const musicId = String(websiteInput?.music || MUSIC_TRACKS[0].id);
+    const musicId = "none";
     const password = websiteInput?.password
       ? String(websiteInput.password).trim().slice(0, 50)
       : null;

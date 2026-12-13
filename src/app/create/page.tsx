@@ -6,7 +6,7 @@ import { CreateWizard } from "@/components/create/CreateWizard";
 export const metadata = {
   title: "Craft Your Personalized Emotional Gift",
   description:
-    "Share your unspoken thoughts, favourite couple photos, and romantic music seamlessly in a heartfelt surprise website for the one you love.",
+    "Share your unspoken thoughts and favourite couple photos seamlessly in a heartfelt surprise website for the one you love.",
   alternates: { canonical: "/create" },
 };
 

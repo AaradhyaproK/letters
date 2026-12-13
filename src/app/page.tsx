@@ -5,7 +5,6 @@ import {
   Eye,
   Heart,
   Lock,
-  Music,
   ShieldCheck,
   Sparkles,
   Star,
@@ -28,7 +27,7 @@ export default function HomePage() {
         "@type": "Product",
         name: "LoveLink Personalized Love Story Website",
         description:
-          "Create a personalized Valentine's Day, Birthday, Proposal, or Anniversary surprise website for your partner in 2 minutes with photos, romantic music, and animations.",
+          "Create a personalized Valentine's Day, Birthday, Proposal, or Anniversary surprise website for your partner with photos, heartfelt notes, and animations.",
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "AggregateOffer",
@@ -116,8 +115,8 @@ export default function HomePage() {
                   UPI, Card &amp; Netbanking
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Music className="h-4 w-4 text-purple-500" />
-                  Romantic Music Included
+                  <Heart className="h-4 w-4 text-purple-500" />
+                  Floating Hearts &amp; Confetti
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Lock className="h-4 w-4 text-pink-500" />
@@ -306,7 +305,7 @@ export default function HomePage() {
               {[
                 {
                   title: "Valentine's Day Gift",
-                  desc: "Surprise your girlfriend or boyfriend with a personalized love letter, couple photos & music.",
+                  desc: "Surprise your girlfriend or boyfriend with a personalized love letter, couple photos & heartfelt notes.",
                   href: "/create?template=proposal",
                 },
                 {

@@ -30,7 +30,8 @@ export default function TemplatesPage() {
           </h1>
           <p className="mt-3 text-sm text-rose-950/70 sm:text-base">
             Share your unspoken thoughts seamlessly—each keepsake opens with an
-            envelope seal, floating hearts, confetti, and romantic music.
+            envelope seal, floating hearts, and confetti celebration. Preview any
+            live demo before you create.
           </p>
         </div>
 

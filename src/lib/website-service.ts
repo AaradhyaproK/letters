@@ -30,7 +30,7 @@ function serializeWebsiteDoc(
     message: String(data.message || ""),
     specialDate: String(data.specialDate || ""),
     photos: Array.isArray(data.photos) ? (data.photos as string[]) : [],
-    music: String(data.music || "moonlight-serenade"),
+    music: String(data.music || "none"),
     password: data.password ? String(data.password) : null,
     createdAt,
     views: typeof data.views === "number" ? data.views : 0,

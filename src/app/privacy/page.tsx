@@ -46,7 +46,7 @@ export default function PrivacyPage() {
                 <li>To generate and host your personalized `/s/...` webpage.</li>
                 <li>
                   To email your live link, private edit link, and payment
-                  receipt via Resend (`hello@lovelink.in`).
+                  receipt via Resend (`aaradhya@usefeekit.com`).
                 </li>
                 <li>
                   To let you edit or permanently delete your website and photos
@@ -96,10 +96,10 @@ export default function PrivacyPage() {
                 <br />
                 <strong>Email:</strong>{" "}
                 <a
-                  href="mailto:hello@lovelink.in"
+                  href="mailto:aaradhya@usefeekit.com"
                   className="font-semibold text-rose-600 underline"
                 >
-                  hello@lovelink.in
+                  aaradhya@usefeekit.com
                 </a>
                 <br />
                 <strong>Phone / WhatsApp:</strong>{" "}

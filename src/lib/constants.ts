@@ -1,4 +1,4 @@
-import { MusicTrack, PricingPlan, TemplateMeta, WebsiteData } from "@/types/website";
+import { PricingPlan, TemplateMeta, WebsiteData } from "@/types/website";
 
 export const TEMPLATES: TemplateMeta[] = [
   {
@@ -74,7 +74,7 @@ export const TEMPLATES: TemplateMeta[] = [
     name: "Photo Gallery",
     tagline: "Polaroid museum of our memories",
     description:
-      "A dreamy Polaroid-style photo museum with smooth hover tilts, tap-to-zoom lightbox, background music, and a dedicated love letter.",
+      "A dreamy Polaroid-style photo museum with smooth hover tilts, tap-to-zoom lightbox, personal notes, and a dedicated love letter.",
     badge: "Classic",
     gradient: "from-fuchsia-500 via-purple-500 to-rose-500",
     accentColor: "#c026d3",
@@ -100,7 +100,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       "All 5 Interactive Templates",
       "Up to 20 High-Res Photos",
-      "5 Royalty-Free Music Tracks",
+      "WhatsApp Rich Photo Preview",
       "Envelope Intro & Floating Hearts",
       "Instant WhatsApp Shareable Link",
     ],
@@ -140,50 +140,7 @@ export const PRICING_PLANS: PricingPlan[] = [
   },
 ];
 
-export const MUSIC_TRACKS: MusicTrack[] = [
-  {
-    id: "moonlight-serenade",
-    title: "Moonlight Serenade",
-    artist: "LoveLink Acoustic",
-    duration: "0:11 Loop",
-    mood: "Soft Piano & Strings",
-    url: "/audio/moonlight-serenade.mp3",
-  },
-  {
-    id: "forever-yours",
-    title: "Forever Yours",
-    artist: "Dreamy Chimes",
-    duration: "0:10 Loop",
-    mood: "Warm & Romantic",
-    url: "/audio/forever-yours.mp3",
-  },
-  {
-    id: "starlight-waltz",
-    title: "Starlight Waltz",
-    artist: "Velvet Keys",
-    duration: "0:10 Loop",
-    mood: "Cinematic Romance",
-    url: "/audio/starlight-waltz.mp3",
-  },
-  {
-    id: "birthday-sparkle",
-    title: "Birthday Sparkle",
-    artist: "Celebration Chimes",
-    duration: "0:08 Loop",
-    mood: "Joyful & Bright",
-    url: "/audio/birthday-sparkle.mp3",
-  },
-  {
-    id: "rainy-evening-chai",
-    title: "Rainy Evening With You",
-    artist: "Cozy Keys",
-    duration: "0:11 Loop",
-    mood: "Cozy & Nostalgic",
-    url: "/audio/rainy-evening-chai.mp3",
-  },
-];
-
-const DEMO_PHOTOS = [
+export const DEMO_PHOTOS = [
   "/images/template-timeline.jpg",
   "/images/template-reasons.jpg",
   "/images/template-gallery.jpg",
@@ -300,7 +257,7 @@ export const TESTIMONIALS = [
   {
     name: "Sakshi",
     city: "Bengaluru",
-    text: "Sent the Birthday Surprise link on WhatsApp at 12 AM. Lighting the 5 wish lanterns + our photos + music felt so personal and premium.",
+    text: "Sent the Birthday Surprise link on WhatsApp at 12 AM. Lighting the 5 wish lanterns + our photos felt so personal and premium.",
     template: "Birthday Surprise",
   },
   {

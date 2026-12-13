@@ -13,7 +13,6 @@ import {
   Maximize2,
   MessageCircle,
   Moon,
-  Music,
   Pause,
   PenLine,
   Play,
@@ -22,7 +21,6 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { MUSIC_TRACKS } from "@/lib/constants";
 import { formatSpecialDate } from "@/lib/date";
 import { WebsiteData } from "@/types/website";
 
@@ -51,8 +49,6 @@ interface StoryHeroProps {
   subtitle?: string;
   nightMode: boolean;
   onToggleNightMode: () => void;
-  isPlayingMusic: boolean;
-  onToggleMusic: () => void;
 }
 
 const HERO_BG_BY_TEMPLATE: Record<string, string> = {
@@ -69,11 +65,7 @@ export function StoryHero({
   subtitle = "Two hearts... One beautiful story ♡",
   nightMode,
   onToggleNightMode,
-  isPlayingMusic,
-  onToggleMusic,
 }: StoryHeroProps) {
-  const track =
-    MUSIC_TRACKS.find((t) => t.id === website.music) || MUSIC_TRACKS[0];
   const heroBg =
     HERO_BG_BY_TEMPLATE[website.template] ||
     "/images/dreamy-sunset-love-story.png";
@@ -122,29 +114,6 @@ export function StoryHero({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleMusic}
-            aria-label={isPlayingMusic ? `Pause ${track.title}` : `Play ${track.title}`}
-            className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
-          >
-            <Music className="h-3.5 w-3.5 text-rose-200" />
-            <span className="hidden sm:inline">
-              {isPlayingMusic ? "Playing" : "Play Music"}
-            </span>
-            <span
-              className={`flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                isPlayingMusic ? "bg-rose-500" : "bg-white/30"
-              }`}
-            >
-              <span
-                className={`h-3 w-3 rounded-full bg-white transition-transform ${
-                  isPlayingMusic ? "translate-x-3" : "translate-x-0"
-                }`}
-              />
-            </span>
-          </button>
-
           <button
             type="button"
             onClick={onToggleNightMode}
