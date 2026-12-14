@@ -86,6 +86,23 @@ export const TEMPLATES: TemplateMeta[] = [
       "Up to 20 high-res photos",
     ],
   },
+  {
+    id: "wedding",
+    name: "Royal Wedding Invite",
+    tagline: "Shubh Vivah crest, ceremony schedule & RSVP",
+    description:
+      "A luxury Indian wedding invitation website featuring a gold-foil kalash crest, live wedding countdown, Haldi/Sangeet/Pheras schedule, Google Maps venue card, WhatsApp RSVP, and downloadable keepsake card.",
+    badge: "Royal Edition",
+    gradient: "from-amber-600 via-rose-700 to-red-900",
+    accentColor: "#9E2A3B",
+    demoSlug: "demo-wedding",
+    previewImage: "/images/wedding/wedding-invite.webp",
+    features: [
+      "Sacred kalash crest & live countdown",
+      "Haldi, Mehendi, Sangeet & Pheras schedule",
+      "Google Maps venue & 1-tap WhatsApp RSVP",
+    ],
+  },
 ];
 
 export const PRICING_PLANS: PricingPlan[] = [
@@ -273,6 +290,74 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     paymentId: "pay_demo_gallery",
     orderId: "order_demo_gallery",
     paymentStatus: "paid",
+  },
+  "demo-wedding": {
+    slug: "demo-wedding",
+    template: "wedding",
+    names: { sender: "Arjun", partner: "Kavya" },
+    message:
+      "Two families, one sacred promise, and a lifetime of togetherness. With joy in our hearts and the blessings of our elders, we warmly invite you to grace our wedding celebrations with your presence.",
+    specialDate: "2027-02-18",
+    photos: [
+      "/images/wedding/wedding-cartoon-couple.webp",
+      "/images/wedding/wedding-couple.webp",
+      "/images/wedding/wedding-mandap.webp",
+      "/images/wedding/wedding-invite.webp",
+      "/images/demo/couple-roses.webp",
+    ],
+    music: "none",
+    password: null,
+    createdAt: "2026-02-01T10:00:00.000Z",
+    views: 1420,
+    isPremium: true,
+    plan: "royal",
+    amount: 199,
+    paymentId: "pay_demo_wedding",
+    orderId: "order_demo_wedding",
+    paymentStatus: "paid",
+    extraData: {
+      weddingVenue: "The Taj Lake Palace Courtyard",
+      weddingCity: "Udaipur, Rajasthan",
+      weddingAddress:
+        "Pichola, Udaipur, Rajasthan 313001 (Lake Pichola Boat Jetty)",
+      weddingBlessing:
+        "|| श्री गणेशाय नमः || With the blessings of our elders",
+      groomParents: "S/o Smt. Sunita & Shri Rajeshwar Sharma",
+      brideParents: "D/o Smt. Meenakshi & Shri Vikramaditya Mehta",
+      travelNote:
+        "Maharana Pratap Airport (UDR) is 35 mins away • Udaipur City Railway Station is 15 mins away • Chauffeur pickup available from Bansi Ghat Jetty.",
+      rsvpPhone: "919511779317",
+      weddingEvents: [
+        {
+          title: "Haldi & Chooda",
+          date: "17 Feb 2027 • Morning",
+          time: "10:30 AM – 1:30 PM",
+          venue: "Lily Pond Courtyard",
+          dressCode: "Shades of Marigold & Ivory",
+        },
+        {
+          title: "Mehendi & Sangeet Night",
+          date: "17 Feb 2027 • Evening",
+          time: "7:00 PM Onwards",
+          venue: "Durbar Royal Ballroom",
+          dressCode: "Indo-Western & Emerald Green",
+        },
+        {
+          title: "Baraat & Shubh Pheras",
+          date: "18 Feb 2027 • Auspicious Muhurat",
+          time: "4:30 PM Baraat • 6:15 PM Pheras",
+          venue: "Lotus Mandap, Lakefront",
+          dressCode: "Traditional Crimson, Gold & Pastels",
+        },
+        {
+          title: "Grand Royal Reception",
+          date: "18 Feb 2027 • Night",
+          time: "8:30 PM Onwards",
+          venue: "Mewar Imperial Hall",
+          dressCode: "Evening Silk & Sherwani",
+        },
+      ],
+    },
   },
 };
 

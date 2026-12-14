@@ -96,6 +96,7 @@ export async function POST(req: NextRequest) {
     const hasPassword = Boolean(password);
 
     const pricing = calculateOrderPricing({
+      template: String(websiteInput?.template || "proposal"),
       hasCustomSlug,
       hasPassword,
       photoCount: photos.length,

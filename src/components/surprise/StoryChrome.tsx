@@ -57,6 +57,7 @@ const HERO_BG_BY_TEMPLATE: Record<string, string> = {
   birthday: "/images/romantic-lakeside-birthday.webp",
   reasons: "/images/template-reasons.webp",
   gallery: "/images/template-gallery.webp",
+  wedding: "/images/wedding/wedding-mandap.webp",
 };
 
 export function StoryHero({

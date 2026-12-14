@@ -44,6 +44,7 @@ import {
   EXTRA_PHOTOS_PACK_SIZE,
   FREE_PHOTOS_LIMIT,
   PASSWORD_LOCK_FEE,
+  WEDDING_BASE_PRICE,
 } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
 import { PlanId, TemplateId, WebsiteData } from "@/types/website";
@@ -195,6 +196,26 @@ export function CreateWizard({
     "Every late-night conversation where time just disappears.",
     "Because life is simply better with you in it.",
   ]);
+  const [weddingVenue, setWeddingVenue] = useState(
+    "The Taj Lake Palace Courtyard"
+  );
+  const [weddingCity, setWeddingCity] = useState("Udaipur, Rajasthan");
+  const [weddingAddress, setWeddingAddress] = useState(
+    "Pichola, Udaipur, Rajasthan 313001"
+  );
+  const [weddingBlessing, setWeddingBlessing] = useState(
+    "|| श्री गणेशाय नमः || With the blessings of our elders"
+  );
+  const [groomParents, setGroomParents] = useState(
+    "S/o Smt. Sunita & Shri Rajeshwar Sharma"
+  );
+  const [brideParents, setBrideParents] = useState(
+    "D/o Smt. Meenakshi & Shri Vikramaditya Mehta"
+  );
+  const [travelNote, setTravelNote] = useState(
+    "Nearest Airport: 35 mins • Railway Station: 15 mins"
+  );
+  const [rsvpPhone, setRsvpPhone] = useState("");
 
   // UI & upload state
   const [uploadingCount, setUploadingCount] = useState(0);
@@ -217,6 +238,7 @@ export function CreateWizard({
   const hasValidCustomSlug = useCustomSlug && cleanCustomSlug.length >= 3;
   const hasPassword = Boolean(password.trim());
   const pricing = calculateOrderPricing({
+    template,
     hasCustomSlug: hasValidCustomSlug,
     hasPassword,
     photoCount: photos.length,
@@ -687,6 +709,18 @@ export function CreateWizard({
             ...(template === "timeline"
               ? { milestones: milestones.filter((m) => m.title.trim()) }
               : {}),
+            ...(template === "wedding"
+              ? {
+                  weddingVenue: weddingVenue.trim(),
+                  weddingCity: weddingCity.trim(),
+                  weddingAddress: weddingAddress.trim(),
+                  weddingBlessing: weddingBlessing.trim(),
+                  groomParents: groomParents.trim(),
+                  brideParents: brideParents.trim(),
+                  travelNote: travelNote.trim(),
+                  rsvpPhone: rsvpPhone.trim(),
+                }
+              : {}),
             ...(template === "reasons"
               ? { reasons: reasons.map((r) => r.trim()).filter(Boolean) }
               : {}),
@@ -775,6 +809,18 @@ export function CreateWizard({
           ...(template === "timeline"
             ? { milestones: milestones.filter((m) => m.title.trim()) }
             : {}),
+          ...(template === "wedding"
+            ? {
+                weddingVenue: weddingVenue.trim(),
+                weddingCity: weddingCity.trim(),
+                weddingAddress: weddingAddress.trim(),
+                weddingBlessing: weddingBlessing.trim(),
+                groomParents: groomParents.trim(),
+                brideParents: brideParents.trim(),
+                travelNote: travelNote.trim(),
+                rsvpPhone: rsvpPhone.trim(),
+              }
+            : {}),
           ...(template === "reasons"
             ? { reasons: reasons.map((r) => r.trim()).filter(Boolean) }
             : {}),
@@ -850,6 +896,7 @@ export function CreateWizard({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          template,
           customSlug: hasValidCustomSlug ? cleanCustomSlug : "",
           hasPassword,
           photoCount: photos.length,
@@ -1395,6 +1442,150 @@ export function CreateWizard({
                 </div>
 
                 {/* Template-Specific Fields */}
+                {template === "wedding" && (
+                  <div className="space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50/40 p-4">
+                    <p className="text-sm font-bold text-[#4E1818]">
+                      Royal Wedding Invitation Details
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="wedding-venue"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Wedding Venue
+                        </label>
+                        <input
+                          id="wedding-venue"
+                          type="text"
+                          value={weddingVenue}
+                          onChange={(e) => setWeddingVenue(e.target.value)}
+                          placeholder="e.g. The Taj Lake Palace"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="wedding-city"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          City / State
+                        </label>
+                        <input
+                          id="wedding-city"
+                          type="text"
+                          value={weddingCity}
+                          onChange={(e) => setWeddingCity(e.target.value)}
+                          placeholder="e.g. Udaipur, Rajasthan"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="wedding-blessing"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Family Blessing Line
+                        </label>
+                        <input
+                          id="wedding-blessing"
+                          type="text"
+                          value={weddingBlessing}
+                          onChange={(e) => setWeddingBlessing(e.target.value)}
+                          placeholder="With the blessings of our elders"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="wedding-rsvp"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          WhatsApp RSVP Number (Optional)
+                        </label>
+                        <input
+                          id="wedding-rsvp"
+                          type="text"
+                          value={rsvpPhone}
+                          onChange={(e) => setRsvpPhone(e.target.value)}
+                          placeholder="e.g. 919876543210"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="groom-parents"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Groom&apos;s Parents
+                        </label>
+                        <input
+                          id="groom-parents"
+                          type="text"
+                          value={groomParents}
+                          onChange={(e) => setGroomParents(e.target.value)}
+                          placeholder="S/o Smt. & Shri ..."
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="bride-parents"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Bride&apos;s Parents
+                        </label>
+                        <input
+                          id="bride-parents"
+                          type="text"
+                          value={brideParents}
+                          onChange={(e) => setBrideParents(e.target.value)}
+                          placeholder="D/o Smt. & Shri ..."
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="wedding-address"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Full Venue Address (For Map)
+                        </label>
+                        <input
+                          id="wedding-address"
+                          type="text"
+                          value={weddingAddress}
+                          onChange={(e) => setWeddingAddress(e.target.value)}
+                          placeholder="Full street address & landmark"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="wedding-travel"
+                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                        >
+                          Travel / Airport / Station Note
+                        </label>
+                        <input
+                          id="wedding-travel"
+                          type="text"
+                          value={travelNote}
+                          onChange={(e) => setTravelNote(e.target.value)}
+                          placeholder="Nearest airport & railway station"
+                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {template === "proposal" && (
                   <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-4">
                     <label
@@ -2128,11 +2319,12 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                Step 5: Review &amp; Pay (Starts at ₹{BASE_PRICE})
+                Step 5: Review &amp; Pay (Starts at ₹{pricing.basePrice})
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                Base surprise website is just ₹{BASE_PRICE}. Add optional ₹10
-                upgrades below.
+                {template === "wedding"
+                  ? `Royal Wedding Edition is ₹${WEDDING_BASE_PRICE} (includes crest, schedule, Maps & RSVP).`
+                  : `Base surprise website is just ₹${BASE_PRICE}. Add optional ₹10 upgrades below.`}
               </p>
 
               {/* Customer Email at Top for Live Link & Edit/Delete Link */}
@@ -2163,21 +2355,25 @@ export function CreateWizard({
               <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-[#7A1830] bg-[#FAF6F0] p-4 shadow-sm">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
-                    Base LoveLink Website
+                    {template === "wedding"
+                      ? "Royal Wedding Invite Edition"
+                      : "Base LoveLink Website"}
                   </span>
                   <p className="mt-0.5 text-xs text-rose-950/70">
-                    All 5 templates • Up to 20 photos • Instant link
+                    {template === "wedding"
+                      ? "Shubh Vivah crest • Ceremony schedule • WhatsApp RSVP & QR card"
+                      : "All templates • Up to 20 photos • Instant link"}
                   </p>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm font-semibold text-rose-950/45 line-through">
-                    ₹99
+                    {template === "wedding" ? "₹499" : "₹99"}
                   </span>
                   <span className="text-2xl font-extrabold text-rose-950">
-                    ₹{BASE_PRICE}
+                    ₹{pricing.basePrice}
                   </span>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    50% OFF
+                    {template === "wedding" ? "60% OFF" : "50% OFF"}
                   </span>
                 </div>
               </div>
@@ -2343,11 +2539,13 @@ export function CreateWizard({
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-rose-950/65">
-                      Base LoveLink (includes {FREE_PHOTOS_LIMIT} photos)
+                      {template === "wedding"
+                        ? `Royal Wedding Invite (includes ${FREE_PHOTOS_LIMIT} photos)`
+                        : `Base LoveLink (includes ${FREE_PHOTOS_LIMIT} photos)`}
                     </dt>
                     <dd className="flex items-center gap-1.5 font-semibold text-rose-950">
                       <span className="text-xs text-rose-950/45 line-through">
-                        ₹99
+                        {template === "wedding" ? "₹499" : "₹99"}
                       </span>
                       <span>₹{pricing.basePrice}</span>
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
@@ -2621,6 +2819,18 @@ export function CreateWizard({
                       ...(template === "reasons"
                         ? {
                             reasons: reasons.filter((r) => r.trim()),
+                          }
+                        : {}),
+                      ...(template === "wedding"
+                        ? {
+                            weddingVenue: weddingVenue.trim(),
+                            weddingCity: weddingCity.trim(),
+                            weddingAddress: weddingAddress.trim(),
+                            weddingBlessing: weddingBlessing.trim(),
+                            groomParents: groomParents.trim(),
+                            brideParents: brideParents.trim(),
+                            travelNote: travelNote.trim(),
+                            rsvpPhone: rsvpPhone.trim(),
                           }
                         : {}),
                     },

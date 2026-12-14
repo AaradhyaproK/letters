@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
     const hasCustomSlug = customSlug.length >= 3;
     const hasPassword = Boolean(body?.hasPassword);
     const photoCount = Math.max(0, Math.min(20, Number(body?.photoCount || 0)));
+    const template = String(body?.template || "proposal");
 
     if (hasCustomSlug) {
       if (DEMO_WEBSITES[customSlug] || customSlug.startsWith("demo-")) {
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
     }
 
     const pricing = calculateOrderPricing({
+      template,
       hasCustomSlug,
       hasPassword,
       photoCount,

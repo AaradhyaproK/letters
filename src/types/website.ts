@@ -3,7 +3,8 @@ export type TemplateId =
   | "birthday"
   | "timeline"
   | "reasons"
-  | "gallery";
+  | "gallery"
+  | "wedding";
 
 export type PlanId = "basic" | "premium" | "royal";
 
@@ -21,6 +22,22 @@ export interface WebsiteExtraData {
   milestones?: { title: string; subtitle: string }[];
   reasons?: string[];
   photoNotes?: string[];
+  weddingVenue?: string;
+  weddingCity?: string;
+  weddingAddress?: string;
+  weddingMapUrl?: string;
+  weddingBlessing?: string;
+  groomParents?: string;
+  brideParents?: string;
+  travelNote?: string;
+  rsvpPhone?: string;
+  weddingEvents?: {
+    title: string;
+    date: string;
+    time: string;
+    venue: string;
+    dressCode?: string;
+  }[];
 }
 
 export interface WebsiteData {

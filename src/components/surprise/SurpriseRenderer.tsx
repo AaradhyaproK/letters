@@ -11,6 +11,7 @@ import { BirthdayTemplate } from "@/components/surprise/templates/BirthdayTempla
 import { TimelineTemplate } from "@/components/surprise/templates/TimelineTemplate";
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
+import { WeddingTemplate } from "@/components/surprise/templates/WeddingTemplate";
 import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
 import { QrCardsTrioPreview } from "@/components/create/KeepsakeQrCard";
 import { TEMPLATES } from "@/lib/constants";
@@ -221,16 +222,19 @@ export function SurpriseRenderer({
   }
 
   const templateMeta = TEMPLATES.find((t) => t.id === website.template);
+  const isWedding = website.template === "wedding";
   const noteBadgeLabel =
-    website.template === "proposal"
-      ? "A PROPOSAL NOTE FOR YOU"
-      : website.template === "birthday"
-        ? "A BIRTHDAY NOTE FOR YOU"
-        : website.template === "timeline"
-          ? "OUR LOVE STORY FOR YOU"
-          : website.template === "reasons"
-            ? "REASONS I LOVE YOU"
-            : "A NOTE FOR YOU";
+    website.template === "wedding"
+      ? "SHUBH VIVAH INVITATION"
+      : website.template === "proposal"
+        ? "A PROPOSAL NOTE FOR YOU"
+        : website.template === "birthday"
+          ? "A BIRTHDAY NOTE FOR YOU"
+          : website.template === "timeline"
+            ? "OUR LOVE STORY FOR YOU"
+            : website.template === "reasons"
+              ? "REASONS I LOVE YOU"
+              : "A NOTE FOR YOU";
 
   return (
     <div
@@ -251,7 +255,11 @@ export function SurpriseRenderer({
             {/* Deep Burgundy Velvet, Roses & Candlelight Backdrop */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/editorial/romantic-letter-backdrop.webp"
+              src={
+                isWedding
+                  ? "/images/wedding/wedding-mandap.webp"
+                  : "/images/editorial/romantic-letter-backdrop.webp"
+              }
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -282,7 +290,11 @@ export function SurpriseRenderer({
                 onClick={() => {
                   if (!isUnfolded) setIsUnfolded(true);
                 }}
-                className={`relative overflow-hidden rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${!isUnfolded
+                className={`relative overflow-hidden rounded-2xl px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${
+                  isWedding
+                    ? "border-2 border-[#D4AF37]/75 bg-[#FCF8F0]"
+                    : "border border-[#E5D7C6] bg-[#F8F2E7]"
+                } ${!isUnfolded
                   ? "cursor-pointer transition-transform hover:scale-[1.015]"
                   : ""
                   }`}
@@ -290,17 +302,70 @@ export function SurpriseRenderer({
                 {/* Delicate Inner Stationery Frame */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 rounded-xl border border-[#C9B39B]/45"
+                  className={`pointer-events-none absolute inset-3 rounded-xl border ${
+                    isWedding ? "border-[#D4AF37]/45" : "border-[#C9B39B]/45"
+                  }`}
                 />
 
                 <div className="relative z-10">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#7A1830]/75">
+                  <p
+                    className={`text-[10px] font-semibold uppercase tracking-[0.26em] ${
+                      isWedding ? "text-[#8A5A2B]" : "text-[#7A1830]/75"
+                    }`}
+                  >
                     {noteBadgeLabel}
                   </p>
 
-                  <h1 className="mt-3.5 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#3D101A] sm:text-5xl">
-                    Hey {website.names.partner},
-                  </h1>
+                  {isWedding ? (
+                    <div className="mt-3.5 flex flex-col items-center">
+                      <h1 className="flex flex-wrap items-baseline justify-center gap-x-2 font-serif text-3xl font-bold leading-[1.12] tracking-tight text-[#3D101A] sm:text-4xl">
+                        <motion.span
+                          initial={{ clipPath: "inset(0 100% 0 0)" }}
+                          animate={{ clipPath: "inset(0 0% 0 0)" }}
+                          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                          className="inline-block"
+                        >
+                          {website.names.sender}
+                        </motion.span>
+                        <motion.span
+                          initial={{ scale: 0.7, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.5, delay: 0.75 }}
+                          className="font-script text-3xl text-[#9E2A3B]"
+                        >
+                          weds
+                        </motion.span>
+                        <motion.span
+                          initial={{ clipPath: "inset(0 100% 0 0)" }}
+                          animate={{ clipPath: "inset(0 0% 0 0)" }}
+                          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.95 }}
+                          className="inline-block"
+                        >
+                          {website.names.partner}
+                        </motion.span>
+                      </h1>
+                      <svg
+                        viewBox="0 0 180 14"
+                        className="mt-1.5 h-3 w-36"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <motion.path
+                          d="M6 8 C48 2, 72 13, 90 7 C108 2, 132 13, 174 7"
+                          stroke="#D4AF37"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          initial={{ pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 1.0, delay: 1.2 }}
+                        />
+                      </svg>
+                    </div>
+                  ) : (
+                    <h1 className="mt-3.5 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[#3D101A] sm:text-5xl">
+                      Hey {website.names.partner},
+                    </h1>
+                  )}
 
                   {!isUnfolded ? (
                     <motion.div
@@ -326,7 +391,9 @@ export function SurpriseRenderer({
                       </div>
 
                       <p className="mt-6 font-serif text-xs italic text-[#3D101A]/70">
-                        Sealed with love by {website.names.sender}
+                        {isWedding
+                          ? "With divine blessings & family warmth"
+                          : `Sealed with love by ${website.names.sender}`}
                       </p>
 
                       <button
@@ -334,7 +401,7 @@ export function SurpriseRenderer({
                         onClick={() => setIsUnfolded(true)}
                         className="mt-4 inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#4E1818] px-8 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-lg transition-transform hover:scale-[1.03] hover:bg-[#6E162B] active:scale-[0.98]"
                       >
-                        Unfold Letter
+                        {isWedding ? "Unfold Royal Invite" : "Unfold Letter"}
                       </button>
                     </motion.div>
                   ) : (
@@ -352,8 +419,9 @@ export function SurpriseRenderer({
                       </div>
 
                       <p className="mt-4 max-w-[265px] text-sm leading-relaxed text-[#3D101A]/80">
-                        {website.names.sender} sent you a personalized surprise
-                        — crafted with memories and love just for you.
+                        {isWedding
+                          ? "You are warmly invited to join our wedding celebrations, rituals, and joyful moments."
+                          : `${website.names.sender} sent you a personalized surprise — crafted with memories and love just for you.`}
                       </p>
 
                       <button
@@ -361,7 +429,7 @@ export function SurpriseRenderer({
                         onClick={handleOpenEnvelope}
                         className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#4E1818] px-8 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#6E162B] active:scale-[0.98]"
                       >
-                        Go Inside
+                        {isWedding ? "Enter Celebration" : "Go Inside"}
                       </button>
 
                       <button
@@ -433,7 +501,11 @@ export function SurpriseRenderer({
               {website.template === "gallery" && (
                 <GalleryTemplate website={website} nightMode={nightMode} />
               )}
-              {(previewMode || slug.startsWith("demo-")) && (
+              {website.template === "wedding" && (
+                <WeddingTemplate website={website} nightMode={nightMode} />
+              )}
+              {(previewMode || slug.startsWith("demo-")) &&
+                website.template !== "wedding" && (
                 <QrCardsTrioPreview
                   slug={slug}
                   partnerName={website.names.partner}
