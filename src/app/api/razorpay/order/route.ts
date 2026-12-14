@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { DEMO_WEBSITES } from "@/lib/constants";
+import { validateAndPriceCoupon } from "@/lib/coupons";
 import { getAdminFirestore } from "@/lib/firebase-admin";
 import { calculateOrderPricing } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
@@ -15,6 +16,7 @@ export async function POST(req: NextRequest) {
     const hasPassword = Boolean(body?.hasPassword);
     const photoCount = Math.max(0, Math.min(20, Number(body?.photoCount || 0)));
     const template = String(body?.template || "proposal");
+    const couponCode = String(body?.couponCode || "").trim();
 
     if (hasCustomSlug) {
       if (DEMO_WEBSITES[customSlug] || customSlug.startsWith("demo-")) {
@@ -51,6 +53,32 @@ export async function POST(req: NextRequest) {
       photoCount,
     });
 
+    let finalTotal = pricing.total;
+    let discountAmount = 0;
+    let appliedCode = "";
+
+    if (couponCode) {
+      const couponRes = await validateAndPriceCoupon(couponCode, pricing.total);
+      if (!couponRes.valid) {
+        return NextResponse.json({ error: couponRes.error }, { status: 400 });
+      }
+      finalTotal = couponRes.finalTotal;
+      discountAmount = couponRes.discountAmount;
+      appliedCode = couponRes.coupon.code;
+    }
+
+    if (finalTotal === 0) {
+      return NextResponse.json({
+        freeOrder: true,
+        mockMode: false,
+        orderId: `free_${Date.now()}`,
+        amount: 0,
+        currency: "INR",
+        appliedCode,
+        discountAmount,
+      });
+    }
+
     const keyId = (
       process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
     )?.trim();
@@ -61,7 +89,7 @@ export async function POST(req: NextRequest) {
       !keyId.includes("xxxxxxxx") &&
       !keySecret.startsWith("your_");
 
-    const amountPaise = pricing.total * 100;
+    const amountPaise = finalTotal * 100;
     if (amountPaise < 100) {
       return NextResponse.json(
         { error: "Minimum order amount is 100 paise (₹1)." },

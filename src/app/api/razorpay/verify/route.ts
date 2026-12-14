@@ -2,6 +2,10 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { PRICING_PLANS, TEMPLATES } from "@/lib/constants";
+import {
+  incrementCouponRedemption,
+  validateAndPriceCoupon,
+} from "@/lib/coupons";
 import { createEditToken } from "@/lib/edit-token";
 import { sendOrderLinksEmail } from "@/lib/email";
 import { getAdminFirestore } from "@/lib/firebase-admin";
@@ -19,6 +23,8 @@ export async function POST(req: NextRequest) {
       razorpay_payment_id,
       razorpay_signature,
       mockMode,
+      freeOrder,
+      couponCode,
       websiteInput,
     } = body;
 
@@ -57,9 +63,41 @@ export async function POST(req: NextRequest) {
       ? String(websiteInput.password).trim().slice(0, 50)
       : null;
 
-    // Verify Razorpay signature when not in local mock mode
+    const customSlugInput = sanitizeCustomSlug(
+      String(websiteInput?.customSlug || "")
+    );
+    const hasCustomSlug = customSlugInput.length >= 3;
+    const hasPassword = Boolean(password);
+
+    const pricing = calculateOrderPricing({
+      template: String(websiteInput?.template || "proposal"),
+      hasCustomSlug,
+      hasPassword,
+      photoCount: photos.length,
+    });
+
+    let finalTotal = pricing.total;
+    let discountAmount = 0;
+    let appliedCode = "";
+
+    if (couponCode && String(couponCode).trim()) {
+      const couponRes = await validateAndPriceCoupon(
+        String(couponCode),
+        pricing.total
+      );
+      if (!couponRes.valid) {
+        return NextResponse.json({ error: couponRes.error }, { status: 400 });
+      }
+      finalTotal = couponRes.finalTotal;
+      discountAmount = couponRes.discountAmount;
+      appliedCode = couponRes.coupon.code;
+    }
+
+    const isFreeOrder = Boolean(freeOrder) && finalTotal === 0;
+
+    // Verify Razorpay signature when not in local mock mode or verified ₹0 coupon order
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!mockMode) {
+    if (!mockMode && !isFreeOrder) {
       if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         return NextResponse.json(
           { error: "Missing required Razorpay verification fields." },
@@ -88,19 +126,6 @@ export async function POST(req: NextRequest) {
         );
       }
     }
-
-    const customSlugInput = sanitizeCustomSlug(
-      String(websiteInput?.customSlug || "")
-    );
-    const hasCustomSlug = customSlugInput.length >= 3;
-    const hasPassword = Boolean(password);
-
-    const pricing = calculateOrderPricing({
-      template: String(websiteInput?.template || "proposal"),
-      hasCustomSlug,
-      hasPassword,
-      photoCount: photos.length,
-    });
 
     const adminDb = getAdminFirestore();
     let slug = hasCustomSlug
@@ -149,10 +174,17 @@ export async function POST(req: NextRequest) {
       views: 0,
       isPremium: hasCustomSlug || hasPassword,
       plan: hasCustomSlug && hasPassword ? "royal" : hasCustomSlug || hasPassword ? "premium" : "basic",
-      amount: pricing.total,
-      paymentId: String(razorpay_payment_id || `pay_test_${Date.now()}`),
-      orderId: String(razorpay_order_id || `order_test_${Date.now()}`),
+      amount: finalTotal,
+      paymentId: String(
+        razorpay_payment_id ||
+          (isFreeOrder ? `free_coupon_${Date.now()}` : `pay_test_${Date.now()}`)
+      ),
+      orderId: String(
+        razorpay_order_id ||
+          (isFreeOrder ? `free_order_${Date.now()}` : `order_test_${Date.now()}`)
+      ),
       paymentStatus: "paid",
+      ...(appliedCode ? { couponCode: appliedCode, discountAmount } : {}),
       ...(customerEmail ? { ownerEmail: customerEmail } : {}),
       ...(websiteInput?.extraData && typeof websiteInput.extraData === "object"
         ? { extraData: websiteInput.extraData }
@@ -161,6 +193,10 @@ export async function POST(req: NextRequest) {
 
     if (adminDb) {
       await adminDb.collection("websites").doc(slug).set(websiteData);
+    }
+
+    if (appliedCode) {
+      await incrementCouponRedemption(appliedCode);
     }
 
     const editToken = createEditToken(slug);
@@ -177,6 +213,7 @@ export async function POST(req: NextRequest) {
     const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     if (
       !mockMode &&
+      !isFreeOrder &&
       keyId &&
       keySecret &&
       !keyId.includes("xxxxxxxx") &&

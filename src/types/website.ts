@@ -60,6 +60,8 @@ export interface WebsiteData {
   orderId: string;
   paymentStatus: "paid" | "pending" | "failed";
   ownerEmail?: string;
+  couponCode?: string | null;
+  discountAmount?: number;
   extraData?: WebsiteExtraData;
 }
 

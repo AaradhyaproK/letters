@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   Square,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
@@ -306,6 +307,108 @@ export function CreateWizard({
     hasPassword,
     photoCount: photos.length,
   });
+
+  // Coupon state
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    label: string;
+    discountAmount: number;
+    finalTotal: number;
+  } | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  const finalTotal = appliedCoupon
+    ? Math.max(0, pricing.total - appliedCoupon.discountAmount)
+    : pricing.total;
+
+  // Keep applied coupon discount in sync if user toggles add-ons after applying
+  useEffect(() => {
+    if (!appliedCoupon) return;
+    let active = true;
+    const syncCoupon = async () => {
+      try {
+        const res = await fetch("/api/coupons/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: appliedCoupon.code,
+            template,
+            hasCustomSlug: hasValidCustomSlug,
+            hasPassword,
+            photoCount: photos.length,
+          }),
+        });
+        const data = await safeJson(res);
+        if (!active) return;
+        if (!res.ok || !data.valid) {
+          setAppliedCoupon(null);
+          setCouponError(data.error || "Coupon is no longer valid for this order.");
+        } else {
+          setAppliedCoupon({
+            code: data.code,
+            label: data.label,
+            discountAmount: Number(data.discountAmount) || 0,
+            finalTotal: Number(data.finalTotal) ?? pricing.total,
+          });
+        }
+      } catch {
+        // Keep current state if transient network issue
+      }
+    };
+    syncCoupon();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pricing.total]);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Please enter a coupon code.");
+      return;
+    }
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          template,
+          hasCustomSlug: hasValidCustomSlug,
+          hasPassword,
+          photoCount: photos.length,
+        }),
+      });
+      const data = await safeJson(res);
+      if (!res.ok || !data.valid) {
+        setAppliedCoupon(null);
+        setCouponError(data.error || "Invalid coupon code.");
+        return;
+      }
+      setAppliedCoupon({
+        code: data.code,
+        label: data.label,
+        discountAmount: Number(data.discountAmount) || 0,
+        finalTotal: Number(data.finalTotal) ?? pricing.total,
+      });
+      setCouponInput(data.code);
+    } catch {
+      setCouponError("Could not validate coupon right now. Please try again.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponInput("");
+  };
 
   // Live custom slug availability check
   useEffect(() => {
@@ -750,6 +853,7 @@ export function CreateWizard({
     razorpay_payment_id: string;
     razorpay_signature: string;
     mockMode: boolean;
+    freeOrder?: boolean;
   }) => {
     const { uploadedPhotos, uploadedVoiceUrl, uploadedPortraitUrl } =
       await uploadPendingAssetsInParallel();
@@ -759,6 +863,8 @@ export function CreateWizard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...paymentPayload,
+        couponCode: appliedCoupon?.code || undefined,
+        freeOrder: Boolean(paymentPayload.freeOrder),
         websiteInput: {
           template,
           plan,
@@ -994,6 +1100,7 @@ export function CreateWizard({
           customSlug: hasValidCustomSlug ? cleanCustomSlug : "",
           hasPassword,
           photoCount: photos.length,
+          couponCode: appliedCoupon?.code || undefined,
         }),
       });
 
@@ -1002,13 +1109,18 @@ export function CreateWizard({
         throw new Error(orderData.error || "Could not create payment order.");
       }
 
-      if (orderData.mockMode) {
-        // Test mode when Razorpay keys are not yet configured
+      if (orderData.freeOrder || orderData.mockMode) {
+        // 100% discount coupon (₹0) or test mode when Razorpay keys are not configured
         await finalizeWebsiteCreation({
           razorpay_order_id: orderData.orderId,
-          razorpay_payment_id: `pay_test_${Date.now()}`,
-          razorpay_signature: "test_signature",
-          mockMode: true,
+          razorpay_payment_id: orderData.freeOrder
+            ? `pay_free_${Date.now()}`
+            : `pay_test_${Date.now()}`,
+          razorpay_signature: orderData.freeOrder
+            ? "free_coupon_signature"
+            : "test_signature",
+          mockMode: Boolean(orderData.mockMode),
+          freeOrder: Boolean(orderData.freeOrder),
         });
         setIsPaying(false);
         return;
@@ -2872,6 +2984,74 @@ export function CreateWizard({
                 )}
               </div>
 
+              {/* Coupon Code */}
+              <div className="mt-6 rounded-2xl border border-rose-100 bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="coupon-code-input"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-rose-950"
+                  >
+                    <Tag className="h-4 w-4 text-rose-500" />
+                    Have a Coupon Code?
+                  </label>
+                  {appliedCoupon && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                      <Check className="h-3 w-3" />
+                      {appliedCoupon.code} applied
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-2.5 flex gap-2">
+                  <input
+                    id="coupon-code-input"
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value.toUpperCase());
+                      if (couponError) setCouponError(null);
+                    }}
+                    disabled={Boolean(appliedCoupon) || couponLoading}
+                    placeholder="Enter coupon code (e.g. LOVE10)"
+                    className="w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 py-2.5 text-sm font-medium uppercase tracking-wider text-rose-950 placeholder:normal-case placeholder:tracking-normal placeholder:text-rose-400 focus:border-rose-400 focus:outline-none disabled:opacity-70"
+                  />
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      disabled={couponLoading || !couponInput.trim()}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-rose-900 disabled:opacity-50"
+                    >
+                      {couponLoading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        "Apply"
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {couponError && (
+                  <p className="mt-2 text-xs font-medium text-red-600">
+                    {couponError}
+                  </p>
+                )}
+                {appliedCoupon && (
+                  <p className="mt-2 text-xs font-medium text-emerald-700">
+                    {appliedCoupon.label} applied — you save ₹{appliedCoupon.discountAmount}!
+                  </p>
+                )}
+              </div>
+
               {/* Order Summary */}
               <div className="mt-6 rounded-2xl border border-rose-100 bg-rose-50/40 p-5">
                 <h2 className="text-sm font-bold text-rose-950">
@@ -2931,9 +3111,17 @@ export function CreateWizard({
                       <dd className="font-semibold">+₹{pricing.passwordFee}</dd>
                     </div>
                   )}
+                  {appliedCoupon && (
+                    <div className="flex justify-between text-emerald-700">
+                      <dt>Coupon ({appliedCoupon.code})</dt>
+                      <dd className="font-semibold">
+                        −₹{appliedCoupon.discountAmount}
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-rose-200/70 pt-2 text-base font-bold text-rose-950">
                     <dt>Total Payable</dt>
-                    <dd>₹{pricing.total}</dd>
+                    <dd>₹{finalTotal}</dd>
                   </div>
                 </dl>
               </div>
@@ -3020,12 +3208,20 @@ export function CreateWizard({
                     <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                     Processing...
                   </>
+                ) : finalTotal === 0 ? (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="sm:hidden">Create Free (₹0)</span>
+                    <span className="hidden sm:inline">
+                      Create Free (₹0) &amp; Generate Link
+                    </span>
+                  </>
                 ) : (
                   <>
                     <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="sm:hidden">Pay ₹{pricing.total}</span>
+                    <span className="sm:hidden">Pay ₹{finalTotal}</span>
                     <span className="hidden sm:inline">
-                      Pay ₹{pricing.total} &amp; Generate Link
+                      Pay ₹{finalTotal} &amp; Generate Link
                     </span>
                   </>
                 )}
