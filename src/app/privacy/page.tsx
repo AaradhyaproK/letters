@@ -10,18 +10,18 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+    <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
       <Navbar />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-10">
-          <h1 className="font-serif text-3xl font-bold text-rose-950">
+        <div className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-xl shadow-[#4E1818]/5 sm:p-10">
+          <h1 className="font-serif text-3xl font-bold text-[#2A1118]">
             Privacy Policy
           </h1>
-          <p className="mt-2 text-xs text-rose-950/55">
+          <p className="mt-2 text-xs text-[#2A1118]/55">
             Effective Date: December 2026 • Platform: LoveLink (lovelink.in)
           </p>
 
-          <div className="mt-6 space-y-6 text-sm leading-relaxed text-rose-950/80">
+          <div className="mt-6 space-y-6 text-sm leading-relaxed text-[#2A1118]/80">
             <section>
               <h2 className="font-serif text-lg font-bold text-rose-950">
                 1. Information We Collect
@@ -47,11 +47,11 @@ export default function PrivacyPage() {
                 <li>To generate and host your personalized `/s/...` webpage.</li>
                 <li>
                   To email your live link, private edit link, and payment
-                  receipt via Resend (`aaradhya@usefeekit.com`).
+                  receipt via Resend (aaradhya@usefeekit.com).
                 </li>
                 <li>
                   To let you edit or permanently delete your website and photos
-                  at `/manage`.
+                  at /manage.
                 </li>
                 <li>To provide customer support when you contact us.</li>
               </ul>

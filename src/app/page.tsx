@@ -40,15 +40,15 @@ export default function HomePage() {
         "@type": "Product",
         name: "LoveLink Personalized Love Story & Romantic Gift Website",
         description:
-          "Unique personalized gift for girlfriend, wife, boyfriend, or husband for Valentine's Day, birthdays, proposals, and anniversaries. Includes a 60s recorded voice note, flip-page photo album, wax-sealed letter reveal, and downloadable QR keepsake cards.",
-        category: "Personalized Digital Gifts",
+          "Personalized digital keepsakes and royal wedding invitations for couples and families in India. Includes a 60s recorded voice note, flip-page photo album, wax-sealed letter reveal, ceremony schedules, Google Maps, WhatsApp RSVP, and downloadable QR keepsake cards.",
+        category: "Personalized Digital Gifts & Wedding Invitations",
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "INR",
           lowPrice: "49",
-          highPrice: "69",
-          offerCount: "3",
+          highPrice: "219",
+          offerCount: "4",
           availability: "https://schema.org/InStock",
         },
       },
@@ -223,7 +223,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* All 5 Template Previews */}
+          {/* All 6 Template Previews */}
           <div className="mx-auto mt-16 max-w-6xl">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
@@ -231,7 +231,7 @@ export default function HomePage() {
                   Choose 1 Design Per Purchase
                 </p>
                 <h2 className="mt-1 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                  All 5 Interactive Gift Templates
+                  All 6 Interactive Gift &amp; Wedding Templates
                 </h2>
               </div>
               <Link
@@ -440,14 +440,14 @@ export default function HomePage() {
                   href: "/create?template=birthday",
                 },
                 {
-                  title: "Anniversary Love Story Timeline",
-                  desc: "Relive your first meet, first chat, and favourite trips together in an animated chapter-by-chapter story.",
-                  href: "/create?template=timeline",
+                  title: "Royal Indian Wedding Invitation",
+                  desc: "Shubh Vivah crest, Haldi/Mehendi/Sangeet/Pheras schedule, Google Maps directions, WhatsApp RSVP & printable QR card.",
+                  href: "/create?template=wedding",
                 },
                 {
-                  title: "Gift for Boyfriend & Long-Distance",
-                  desc: "Share one private WhatsApp link anywhere in the world — protected by your own secret password lock.",
-                  href: "/create",
+                  title: "Anniversary & Long-Distance Story",
+                  desc: "Relive your first meet, first chat, and favourite trips together in a private password-locked chapter timeline.",
+                  href: "/create?template=timeline",
                 },
               ].map((occ) => (
                 <Link

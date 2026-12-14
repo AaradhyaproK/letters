@@ -21,7 +21,7 @@ export default function TemplatesPage() {
         <div className="mx-auto max-w-2xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
-            5 Interactive Gift Experiences
+            6 Interactive Gift &amp; Wedding Experiences
           </div>
           <h1 className="font-serif text-3xl font-bold text-[#2A1118] sm:text-5xl">
             Every{" "}

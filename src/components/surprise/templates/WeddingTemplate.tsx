@@ -24,6 +24,90 @@ import { WebsiteData } from "@/types/website";
 import { formatSpecialDate } from "@/lib/date";
 import { MemorySlideshow } from "@/components/surprise/StoryChrome";
 
+async function loadImg(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawCuspedArchCard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const cx = x + w / 2;
+  const topCrown = 72;
+  const botDip = 52;
+  const archTopY = y + topCrown;
+  const archBotY = y + h - botDip;
+
+  ctx.beginPath();
+  // Top cusped Mughal/Temple Jharokha arch
+  ctx.moveTo(x, archTopY);
+  ctx.bezierCurveTo(x, y + 42, x + w * 0.08, y + 36, x + w * 0.14, y + 30);
+  ctx.bezierCurveTo(x + w * 0.24, y + 30, x + w * 0.32, y + 18, x + w * 0.4, y + 12);
+  ctx.bezierCurveTo(x + w * 0.45, y + 7, cx - 14, y + 2, cx, y);
+  ctx.bezierCurveTo(cx + 14, y + 2, x + w * 0.55, y + 7, x + w * 0.6, y + 12);
+  ctx.bezierCurveTo(x + w * 0.68, y + 18, x + w * 0.76, y + 30, x + w * 0.86, y + 30);
+  ctx.bezierCurveTo(x + w * 0.92, y + 36, x + w, y + 42, x + w, archTopY);
+
+  // Right side
+  ctx.lineTo(x + w, archBotY);
+
+  // Bottom cusped arch
+  ctx.bezierCurveTo(x + w, y + h - 26, x + w * 0.92, y + h - 22, x + w * 0.86, y + h - 18);
+  ctx.bezierCurveTo(x + w * 0.76, y + h - 18, x + w * 0.68, y + h - 10, x + w * 0.6, y + h - 6);
+  ctx.bezierCurveTo(x + w * 0.55, y + h - 3, cx + 14, y + h - 1, cx, y + h);
+  ctx.bezierCurveTo(cx - 14, y + h - 1, x + w * 0.45, y + h - 3, x + w * 0.4, y + h - 6);
+  ctx.bezierCurveTo(x + w * 0.32, y + h - 10, x + w * 0.24, y + h - 18, x + w * 0.14, y + h - 18);
+  ctx.bezierCurveTo(x + w * 0.08, y + h - 22, x, y + h - 26, x, archBotY);
+
+  ctx.closePath();
+}
+
+function drawGoldLeafSprig(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  dir: 1 | -1
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(dir, 1);
+  ctx.strokeStyle = "#C99E32";
+  ctx.fillStyle = "rgba(201, 158, 50, 0.68)";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(0, 12);
+  ctx.bezierCurveTo(28, 8, 56, 0, 86, -12);
+  ctx.stroke();
+
+  const leaves = [
+    { x: 24, y: 6, rx: 14, ry: 6, rot: -0.6 },
+    { x: 48, y: 0, rx: 14, ry: 6, rot: -0.55 },
+    { x: 70, y: -8, rx: 12, ry: 5, rot: -0.45 },
+    { x: 32, y: 12, rx: 13, ry: 5, rot: 0.55 },
+    { x: 56, y: 6, rx: 12, ry: 5, rot: 0.5 },
+  ];
+  for (const lf of leaves) {
+    ctx.save();
+    ctx.translate(lf.x, lf.y);
+    ctx.rotate(lf.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, lf.rx, lf.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 async function downloadRoyalWeddingInvitePng({
   shareUrl,
   sender,
@@ -47,154 +131,248 @@ async function downloadRoyalWeddingInvitePng({
   cityName: string;
   events: { title: string; date: string; time: string; venue: string }[];
 }) {
-  const W = 1080;
-  const H = 1540;
+  if (typeof document !== "undefined" && "fonts" in document) {
+    await document.fonts.ready;
+  }
+
+  const W = 1600;
+  const H = 2050;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // Ivory parchment background
-  ctx.fillStyle = "#FCF8F0";
+  // 1. Deep Burgundy Base + Lush Floral/Lantern Backdrop
+  ctx.fillStyle = "#2A060E";
   ctx.fillRect(0, 0, W, H);
 
-  // Outer & Inner Gold/Maroon Royal Borders
-  ctx.strokeStyle = "#4E1818";
-  ctx.lineWidth = 14;
-  ctx.strokeRect(24, 24, W - 48, H - 48);
+  const [bgImg, coupleImg] = await Promise.all([
+    loadImg("/images/wedding/wedding-card-backdrop.webp"),
+    loadImg("/images/wedding/wedding-cartoon-couple.webp"),
+  ]);
 
-  ctx.strokeStyle = "#D4AF37";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(46, 46, W - 92, H - 92);
+  if (bgImg) {
+    const scale = Math.max(W / bgImg.width, H / bgImg.height);
+    const dw = bgImg.width * scale;
+    const dh = bgImg.height * scale;
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.restore();
+  }
 
-  // Header band
-  ctx.fillStyle = "#4E1818";
-  ctx.fillRect(48, 48, W - 96, 118);
+  // Soft dark vignette for crisp contrast
+  const vig = ctx.createLinearGradient(0, 0, 0, H);
+  vig.addColorStop(0, "rgba(26, 4, 9, 0.58)");
+  vig.addColorStop(0.5, "rgba(42, 7, 15, 0.35)");
+  vig.addColorStop(1, "rgba(22, 3, 7, 0.82)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#FCD34D";
+  // 2. Top Royal Title Above Arch
   ctx.textAlign = "center";
-  ctx.font = "bold 24px Georgia, serif";
-  ctx.fillText(blessing.slice(0, 56), W / 2, 98);
-  ctx.font = "italic 22px Georgia, serif";
   ctx.fillStyle = "#FAF6F0";
-  ctx.fillText("ROYAL WEDDING INVITATION", W / 2, 138);
+  ctx.font = "bold 46px 'Playfair Display', Georgia, serif";
+  ctx.fillText("Official Royal Wedding QR Card", W / 2, 118);
 
-  // Couple Cartoon Illustration
-  try {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject();
-      img.src = "/images/wedding/wedding-cartoon-couple.webp";
-    });
-    const imgSize = 310;
-    const imgX = (W - imgSize) / 2;
-    const imgY = 196;
+  ctx.fillStyle = "rgba(255, 228, 230, 0.88)";
+  ctx.font = "24px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(
+    "Includes all ceremony timings, venue details, and a scannable QR code",
+    W / 2,
+    164
+  );
+
+  // 3. Cusped Temple Jharokha Arch Card
+  const cardX = 210;
+  const cardY = 215;
+  const cardW = W - 420;
+  const cardH = 1715;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+  ctx.shadowBlur = 55;
+  ctx.shadowOffsetY = 22;
+  drawCuspedArchCard(ctx, cardX, cardY, cardW, cardH);
+  const ivoryGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
+  ivoryGrad.addColorStop(0, "#FCF7EC");
+  ivoryGrad.addColorStop(0.5, "#FBF4E5");
+  ivoryGrad.addColorStop(1, "#F7ECDA");
+  ctx.fillStyle = ivoryGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // Outer & Inner Gold Arch Borders
+  drawCuspedArchCard(ctx, cardX, cardY, cardW, cardH);
+  ctx.strokeStyle = "#D4AF37";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  drawCuspedArchCard(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40);
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.5)";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Top jewel dot
+  ctx.fillStyle = "#D4AF37";
+  ctx.beginPath();
+  ctx.arc(W / 2, cardY + 46, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Blessing Line
+  ctx.fillStyle = "#7A4B24";
+  ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(blessing.toUpperCase().slice(0, 60), W / 2, cardY + 115);
+
+  // 4. Couple Illustration + Flanking Gold Leaf Sprigs
+  const imgR = 115;
+  const imgCY = cardY + 275;
+  drawGoldLeafSprig(ctx, W / 2 - 145, imgCY + 4, -1);
+  drawGoldLeafSprig(ctx, W / 2 + 145, imgCY + 4, 1);
+
+  if (coupleImg) {
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(imgX, imgY, imgSize, imgSize, 28);
+    ctx.arc(W / 2, imgCY, imgR, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(img, imgX, imgY, imgSize, imgSize);
+    ctx.drawImage(coupleImg, W / 2 - imgR, imgCY - imgR, imgR * 2, imgR * 2);
     ctx.restore();
 
     ctx.strokeStyle = "#D4AF37";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.roundRect(imgX, imgY, imgSize, imgSize, 28);
+    ctx.arc(W / 2, imgCY, imgR, 0, Math.PI * 2);
     ctx.stroke();
-  } catch {
-    // ignore if image fails to load
   }
 
-  // Couple Names
-  ctx.fillStyle = "#3D101A";
-  ctx.font = "bold 56px Georgia, serif";
-  ctx.fillText(`${sender}  weds  ${partner}`, W / 2, 575);
+  // 5. Calligraphic Couple Names + Parents
+  ctx.fillStyle = "#5E1423";
+  ctx.font = "bold 92px 'Dancing Script', Georgia, cursive";
+  ctx.fillText(`${sender}  weds  ${partner}`, W / 2, cardY + 490);
 
   ctx.fillStyle = "#6E4A35";
-  ctx.font = "22px sans-serif";
-  ctx.fillText(`${groomParents}  •  ${brideParents}`.slice(0, 78), W / 2, 616);
+  ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(`${groomParents}  •  ${brideParents}`.slice(0, 82), W / 2, cardY + 540);
 
-  // Date & Venue Pill
-  ctx.fillStyle = "#F3E8D6";
-  ctx.beginPath();
-  ctx.roundRect(120, 646, W - 240, 86, 20);
-  ctx.fill();
-  ctx.strokeStyle = "#D4AF37";
+  // 6. Side-by-Side Date | Venue Bar
+  const barY = cardY + 575;
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
   ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cardX + 70, barY);
+  ctx.lineTo(cardX + cardW - 70, barY);
+  ctx.moveTo(cardX + 70, barY + 86);
+  ctx.lineTo(cardX + cardW - 70, barY + 86);
+  ctx.moveTo(W / 2, barY + 16);
+  ctx.lineTo(W / 2, barY + 70);
   ctx.stroke();
 
   ctx.fillStyle = "#4E1818";
-  ctx.font = "bold 26px Georgia, serif";
-  ctx.fillText(displayDate, W / 2, 682);
-  ctx.fillStyle = "#7A1830";
-  ctx.font = "600 22px sans-serif";
-  ctx.fillText(`${venueName}, ${cityName}`.slice(0, 62), W / 2, 714);
+  ctx.font = "bold 24px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(displayDate, W / 2 - cardW * 0.22, barY + 50);
+  ctx.fillText(`${venueName}, ${cityName}`.slice(0, 34), W / 2 + cardW * 0.22, barY + 50);
 
-  // Ceremonies Schedule
-  ctx.fillStyle = "#8A5A2B";
-  ctx.font = "bold 20px sans-serif";
-  ctx.fillText("CELEBRATION ITINERARY", W / 2, 782);
+  // 7. Ceremony Schedule Box with Ritual Badges
+  const boxX = cardX + 70;
+  const boxY = barY + 116;
+  const boxW = cardW - 140;
+  const rowH = 112;
+  const list = events.slice(0, 4);
+  const boxH = list.length * rowH + 24;
 
-  let y = 812;
-  events.slice(0, 4).forEach((ev) => {
-    ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 26);
+  ctx.fill();
+  ctx.strokeStyle = "#E2CFAF";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  list.forEach((ev, idx) => {
+    const ry = boxY + 14 + idx * rowH;
+    if (idx > 0) {
+      ctx.strokeStyle = "#F3E8D6";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(boxX + 26, ry);
+      ctx.lineTo(boxX + boxW - 26, ry);
+      ctx.stroke();
+    }
+
+    // Circular badge icon
+    ctx.fillStyle = "rgba(78, 24, 24, 0.1)";
     ctx.beginPath();
-    ctx.roundRect(110, y, W - 220, 84, 16);
+    ctx.arc(boxX + 54, ry + rowH / 2, 24, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#E5D3B3";
-    ctx.lineWidth = 2;
-    ctx.stroke();
 
+    ctx.fillStyle = "#7A1830";
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px Georgia, serif";
+    ctx.fillText(`0${idx + 1}`, boxX + 54, ry + rowH / 2 + 7);
+
+    // Title & Venue
     ctx.textAlign = "left";
     ctx.fillStyle = "#4E1818";
-    ctx.font = "bold 24px Georgia, serif";
-    ctx.fillText(ev.title, 140, y + 34);
+    ctx.font = "bold 28px 'Playfair Display', Georgia, serif";
+    ctx.fillText(ev.title, boxX + 96, ry + 45);
 
-    ctx.fillStyle = "#6E4A35";
-    ctx.font = "20px sans-serif";
-    ctx.fillText(`${ev.date}  •  ${ev.venue}`.slice(0, 48), 140, y + 64);
+    ctx.fillStyle = "#7D5A44";
+    ctx.font = "21px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(`${ev.date}  •  ${ev.venue}`.slice(0, 48), boxX + 96, ry + 80);
 
+    // Time
     ctx.textAlign = "right";
-    ctx.fillStyle = "#8A5A2B";
-    ctx.font = "bold 20px sans-serif";
-    ctx.fillText(ev.time, W - 140, y + 48);
-
-    y += 98;
+    ctx.fillStyle = "#7A4B24";
+    ctx.font = "bold 24px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(ev.time, boxX + boxW - 34, ry + 62);
   });
 
-  // Scannable QR Code at Bottom
+  // 8. Gold-Framed Scannable QR Code + Flourishes
   const qrDataUrl = await QRCode.toDataURL(shareUrl, {
-    width: 240,
+    width: 340,
     margin: 1,
     color: { dark: "#3D101A", light: "#FFFFFF" },
   });
-  const qrImg = new Image();
-  await new Promise<void>((resolve) => {
-    qrImg.onload = () => resolve();
-    qrImg.src = qrDataUrl;
-  });
+  const qrImg = await loadImg(qrDataUrl);
+  const qrSize = 248;
+  const qrY = boxY + boxH + 46;
 
-  const qrBoxY = 1222;
+  // Flanking gold lines
+  ctx.strokeStyle = "#D4AF37";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 260, qrY + qrSize / 2);
+  ctx.lineTo(W / 2 - 155, qrY + qrSize / 2);
+  ctx.moveTo(W / 2 + 155, qrY + qrSize / 2);
+  ctx.lineTo(W / 2 + 260, qrY + qrSize / 2);
+  ctx.stroke();
+
   ctx.fillStyle = "#FFFFFF";
   ctx.beginPath();
-  ctx.roundRect(W / 2 - 105, qrBoxY, 210, 210, 20);
+  ctx.roundRect(W / 2 - qrSize / 2 - 14, qrY - 14, qrSize + 28, qrSize + 28, 22);
   ctx.fill();
   ctx.strokeStyle = "#D4AF37";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
   ctx.stroke();
-  ctx.drawImage(qrImg, W / 2 - 92, qrBoxY + 13, 184, 184);
+
+  if (qrImg) {
+    ctx.drawImage(qrImg, W / 2 - qrSize / 2, qrY, qrSize, qrSize);
+  }
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#4E1818";
-  ctx.font = "bold 21px sans-serif";
-  ctx.fillText("Scan QR for Full Invite, Map & RSVP", W / 2, 1464);
+  ctx.fillStyle = "#7A4B24";
+  ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText("SCAN FOR FULL INVITE, MAP & RSVP", W / 2, qrY + qrSize + 58);
+
+  // Footer Brand
+  ctx.fillStyle = "rgba(252, 211, 77, 0.78)";
+  ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText("lovelink.in", W / 2, H - 54);
 
   const link = document.createElement("a");
   link.download = `Shubh-Vivah-${sender}-${partner}-QR.png`.replace(/\s+/g, "-");
-  link.href = canvas.toDataURL("image/png");
+  link.href = canvas.toDataURL("image/png", 1.0);
   link.click();
 }
 
@@ -475,13 +653,32 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
           </svg>
         </div>
 
-        <div className="relative z-10 px-6 pb-10 pt-5 text-center sm:px-12">
-          {/* Sacred Temple Jharokha Arch + Vector Gold Kalash & Lotus Emblem (No Image Cutout) */}
+        <div className="relative z-10 overflow-hidden px-6 pb-10 pt-5 text-center sm:px-12">
+          {/* Royal Floral & Temple-Arch Parchment Background */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/wedding/wedding-parchment-bg.webp"
+            alt=""
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover ${
+              nightMode ? "opacity-15 mix-blend-soft-light" : "opacity-80"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 -z-10 ${
+              nightMode
+                ? "bg-gradient-to-b from-[#260912]/70 via-transparent to-[#19050B]/80"
+                : "bg-gradient-to-b from-[#FCF8F0]/45 via-[#FCF8F0]/25 to-[#F7EFE1]/45"
+            }`}
+          />
+
+          {/* Sacred Temple Jharokha Arch + Real Golden Kalash */}
           <div className="mx-auto mb-5 flex flex-col items-center">
-            <div className="relative flex h-32 w-44 items-center justify-center">
+            <div className="relative flex h-36 w-48 items-center justify-center">
               <svg
                 viewBox="0 0 180 130"
-                className="h-full w-full drop-shadow-sm"
+                className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-sm"
                 fill="none"
                 aria-hidden="true"
               >
@@ -490,7 +687,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                   d="M18 124 V66 C18 46, 36 38, 48 34 C56 20, 74 12, 90 6 C106 12, 124 20, 132 34 C144 38, 162 46, 162 66 V124"
                   stroke="#D4AF37"
                   strokeWidth="2.2"
-                  fill={nightMode ? "rgba(212,175,55,0.06)" : "rgba(212,175,55,0.08)"}
+                  fill={nightMode ? "rgba(212,175,55,0.06)" : "rgba(252,248,240,0.55)"}
                 />
                 <path
                   d="M26 124 V68 C26 52, 40 44, 52 40 C60 28, 76 20, 90 14 C104 20, 120 28, 128 40 C140 44, 154 52, 154 68 V124"
@@ -498,34 +695,19 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                   strokeOpacity="0.45"
                   strokeWidth="1.2"
                 />
-                {/* Temple Pillars Base */}
                 <line x1="12" y1="124" x2="168" y2="124" stroke="#D4AF37" strokeWidth="2" />
-                {/* Sacred Kalash Motif */}
-                <path
-                  d="M72 86 C72 72, 108 72, 108 86 C108 102, 99 112, 90 112 C81 112, 72 102, 72 86 Z"
-                  fill="#D4AF37"
-                  fillOpacity="0.22"
-                  stroke="#B8860B"
-                  strokeWidth="1.8"
-                />
-                <path
-                  d="M81 74 H99 L96 66 H84 Z"
-                  fill="#D4AF37"
-                  fillOpacity="0.3"
-                  stroke="#B8860B"
-                  strokeWidth="1.5"
-                />
-                {/* Coconut & Mango Leaves */}
-                <circle cx="90" cy="60" r="6" fill="#9E2A3B" stroke="#D4AF37" strokeWidth="1.3" />
-                <path
-                  d="M76 66 Q82 54 90 64 Q98 54 104 66"
-                  stroke="#8A5A2B"
-                  strokeWidth="1.6"
-                  fill="none"
-                />
-                {/* Top Temple Shikhara Finial */}
-                <circle cx="90" cy="30" r="3" fill="#D4AF37" />
+                <circle cx="90" cy="24" r="3" fill="#D4AF37" />
               </svg>
+
+              {/* Real Photorealistic Golden Kalash */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/wedding/wedding-kalash.webp"
+                alt="Sacred Indian wedding Kalash"
+                className={`relative z-10 mt-5 h-20 w-20 object-contain sm:h-22 sm:w-22 ${
+                  nightMode ? "rounded-full bg-[#FCF8F0]/90 p-1" : "mix-blend-multiply"
+                }`}
+              />
             </div>
 
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#4E1818]/5 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-[#8A5A2B]">
@@ -677,27 +859,37 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
             </div>
           )}
 
-          {/* Cute Royal Storybook Bride & Groom Illustration */}
+          {/* Cute Royal Storybook Bride & Groom Medallion (Centered cleanly in card) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.6 }}
-            className="mx-auto mt-8 max-w-sm"
+            className="mx-auto mt-8 flex flex-col items-center pb-2"
           >
-            <div className="overflow-hidden rounded-[1.75rem] border-2 border-[#D4AF37]/55 bg-[#FAF3E6] p-2 shadow-xl">
-              <div className="overflow-hidden rounded-[1.25rem]">
+            <div className="relative flex items-center justify-center gap-3">
+              <svg viewBox="0 0 60 28" className="hidden h-7 w-14 text-[#C99E32] sm:block" fill="none" aria-hidden="true">
+                <path d="M56 20 C42 18, 28 14, 10 8" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M40 16 C36 8, 28 8, 30 14 Z M26 12 C22 5, 14 6, 17 11 Z M46 18 C48 24, 38 25, 38 19 Z" fill="currentColor" fillOpacity="0.65" />
+              </svg>
+
+              <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#FAF3E6] p-1.5 shadow-xl sm:h-60 sm:w-60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/wedding/wedding-cartoon-couple.webp"
                   alt={`${website.names.sender} and ${website.names.partner} cute wedding illustration`}
-                  className="aspect-square w-full object-cover"
+                  className="h-full w-full rounded-full object-cover"
                 />
               </div>
-              <p className="py-2.5 font-script text-lg text-[#7A1830]">
-                Save the Date • {website.names.sender} &amp; {website.names.partner} ♡
-              </p>
+
+              <svg viewBox="0 0 60 28" className="hidden h-7 w-14 scale-x-[-1] text-[#C99E32] sm:block" fill="none" aria-hidden="true">
+                <path d="M56 20 C42 18, 28 14, 10 8" stroke="currentColor" strokeWidth="1.4" />
+                <path d="M40 16 C36 8, 28 8, 30 14 Z M26 12 C22 5, 14 6, 17 11 Z M46 18 C48 24, 38 25, 38 19 Z" fill="currentColor" fillOpacity="0.65" />
+              </svg>
             </div>
+            <p className="mt-3 font-script text-xl text-[#7A1830]">
+              Save the Date • {website.names.sender} &amp; {website.names.partner} ♡
+            </p>
           </motion.div>
         </div>
       </motion.section>
@@ -988,139 +1180,221 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        className="relative overflow-hidden rounded-[2.25rem] border-2 border-[#D4AF37]/60 bg-[#3B0C16] px-5 py-10 text-[#FAF6F0] shadow-2xl sm:px-10 sm:py-12"
+        className="relative overflow-hidden rounded-[2.25rem] border-2 border-[#D4AF37]/65 bg-[#2A060E] px-4 py-12 text-[#FAF6F0] shadow-2xl sm:px-8 sm:py-14"
       >
+        {/* Lush Floral, Lantern & Palace Backdrop */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/wedding/wedding-invite.webp"
-          alt="Royal wedding invitation flatlay"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+          src="/images/wedding/wedding-card-backdrop.webp"
+          alt="Royal wedding floral and lantern backdrop"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2B0710]/85 via-[#3D0D18]/80 to-[#24050C]/95"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1E040A]/55 via-[#2B0710]/35 to-[#1A0308]/80"
         />
 
-        <div className="relative z-10 mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-200">
-            Save, Print &amp; Forward on WhatsApp
-          </p>
-          <h3 className="mt-1.5 font-serif text-2xl font-bold sm:text-3xl">
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
+          <div className="mx-auto mb-2 flex items-center justify-center gap-1 text-[#FCD34D]">
+            <Heart className="h-4 w-4" />
+            <Heart className="-ml-2 h-4 w-4" />
+          </div>
+          <h3 className="font-serif text-2xl font-bold tracking-tight text-[#FAF6F0] drop-shadow sm:text-4xl">
             Official Royal Wedding QR Card
           </h3>
-          <p className="mt-2 text-xs text-rose-100/80 sm:text-sm">
+          <p className="mx-auto mt-2 max-w-lg text-xs text-rose-100/85 sm:text-sm">
             Includes all ceremony timings, venue details, and a scannable QR
             code so guests can open the full invite, map &amp; RSVP in 1 tap.
           </p>
 
-          {/* Live Preview of the Full Royal Wedding Invitation QR Card */}
-          <div className="mx-auto mt-7 max-w-md overflow-hidden rounded-3xl border-4 border-[#D4AF37]/80 bg-[#FCF8F0] p-4 text-center text-[#2A1118] shadow-2xl sm:p-5">
-            <div className="relative rounded-2xl border border-[#D4AF37]/50 p-4 sm:p-5">
-              {/* Ornamental Gold Corner Stars */}
-              <span aria-hidden="true" className="absolute left-2.5 top-2 text-xs text-[#D4AF37]">✦</span>
-              <span aria-hidden="true" className="absolute right-2.5 top-2 text-xs text-[#D4AF37]">✦</span>
-              <span aria-hidden="true" className="absolute bottom-2 left-2.5 text-xs text-[#D4AF37]">✦</span>
-              <span aria-hidden="true" className="absolute bottom-2 right-2.5 text-xs text-[#D4AF37]">✦</span>
-
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8A5A2B]">
-                {blessing}
-              </p>
-
-              <div className="mx-auto mt-3 h-24 w-24 overflow-hidden rounded-2xl border-2 border-[#D4AF37]/60 shadow-md">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/wedding/wedding-cartoon-couple.webp"
-                  alt="Couple illustration"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              <h4 className="mt-3.5 font-serif text-3xl font-bold tracking-tight">
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(90deg, #3D101A 0%, #8A1C33 55%, #A67428 100%)",
-                  }}
-                >
-                  {website.names.sender}
-                </span>{" "}
-                <span className="font-script text-3xl text-[#A82039]">weds</span>{" "}
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(90deg, #A67428 0%, #8A1C33 50%, #3D101A 100%)",
-                  }}
-                >
-                  {website.names.partner}
-                </span>
-              </h4>
-
-              {/* Delicate Gold Divider */}
-              <div className="mx-auto my-2 flex w-36 items-center justify-center gap-2 text-[#D4AF37]">
-                <span className="h-px flex-1 bg-[#D4AF37]/60" />
-                <span className="text-[10px]">✦</span>
-                <span className="h-px flex-1 bg-[#D4AF37]/60" />
-              </div>
-
-              {/* Parents' Lineage */}
-              <p className="text-[10px] font-medium leading-relaxed text-[#5C3A21]">
-                {groomParents}
+          <div className="relative mt-8 flex items-center justify-center gap-6">
+            {/* Left Desktop Editorial Flourish */}
+            <div className="hidden w-36 flex-col items-center text-center lg:flex">
+              <p className="font-script text-xl leading-snug text-amber-100/90">
+                Two Hearts...
                 <br />
-                {brideParents}
+                One Beautiful Journey...
               </p>
-
-              {/* Date, Venue & Address */}
-              <div className="mt-3 rounded-xl border border-[#E5D3B3] bg-[#F5EBDC]/60 px-3 py-2">
-                <p className="text-xs font-bold text-[#4E1818]">{displayDate}</p>
-                <p className="mt-0.5 text-[11px] font-semibold text-[#7A1830]">
-                  {venueName}, {cityName}
-                </p>
-                <p className="mt-0.5 text-[10px] text-[#6E4A35]">
-                  {fullAddress}
-                </p>
+              <div className="mt-2 flex w-24 items-center gap-1.5 text-[#D4AF37]">
+                <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                <Heart className="h-3 w-3 text-amber-200" />
+                <span className="h-px flex-1 bg-[#D4AF37]/60" />
               </div>
+            </div>
 
-              {/* All Ceremonies Summary with Dates & Venues */}
-              <div className="mt-3.5 space-y-2 rounded-xl border border-[#E5D3B3] bg-white p-3 text-left text-[11px]">
-                {events.slice(0, 4).map((ev, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start justify-between gap-2 border-b border-[#F3E8D6] pb-1.5 last:border-b-0 last:pb-0"
-                  >
-                    <div>
-                      <p className="font-bold text-[#4E1818]">{ev.title}</p>
-                      <p className="text-[10px] text-[#6E4A35]">
-                        {ev.date} • {ev.venue}
-                      </p>
+            {/* Cusped Mughal / Temple Jharokha Arch Ivory Invitation Card */}
+            <div className="relative w-full max-w-[460px]">
+              {/* Top Cusped Temple Arch Crown */}
+              <svg
+                viewBox="0 0 460 54"
+                className="block w-full drop-shadow-md"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 54 C20 34, 48 30, 68 24 C110 24, 145 14, 180 10 C205 6, 222 2, 230 0 C238 2, 255 6, 280 10 C315 14, 350 24, 392 24 C412 30, 440 34, 440 54 Z"
+                  fill="#FCF7EC"
+                  stroke="#D4AF37"
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="M32 54 C32 39, 56 35, 76 30 C115 30, 150 20, 184 16 C206 13, 222 9, 230 7 C238 9, 254 13, 276 16 C310 20, 345 30, 384 30 C404 35, 428 39, 428 54"
+                  stroke="#D4AF37"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.2"
+                />
+                <circle cx="230" cy="18" r="3" fill="#D4AF37" />
+              </svg>
+
+              {/* Main Ivory Parchment Body */}
+              <div className="mx-[4.35%] -mt-[1px] overflow-hidden border-x-[2.5px] border-[#D4AF37] bg-gradient-to-b from-[#FCF7EC] via-[#FBF4E5] to-[#F7ECDA] px-2.5 pb-5 pt-1 text-center text-[#2A1118] shadow-[0_24px_60px_rgba(0,0,0,0.6)] sm:px-6">
+                <div className="border-x border-[#D4AF37]/45 px-2.5 py-2 sm:px-4">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A4B24]">
+                    {blessing}
+                  </p>
+
+                  {/* Cute Couple Illustration Flanked by Gold Botanical Sprigs */}
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    <svg viewBox="0 0 60 28" className="h-6 w-12 text-[#C99E32]" fill="none" aria-hidden="true">
+                      <path d="M56 20 C42 18, 28 14, 10 8" stroke="currentColor" strokeWidth="1.4" />
+                      <path d="M40 16 C36 8, 28 8, 30 14 Z M26 12 C22 5, 14 6, 17 11 Z M46 18 C48 24, 38 25, 38 19 Z" fill="currentColor" fillOpacity="0.65" />
+                    </svg>
+
+                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/75 bg-[#FAF3E6] shadow-md">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/images/wedding/wedding-cartoon-couple.webp"
+                        alt="Couple illustration"
+                        className="h-full w-full object-cover"
+                      />
                     </div>
-                    <span className="shrink-0 text-right font-semibold text-[#8A5A2B]">
-                      {ev.time}
-                    </span>
+
+                    <svg viewBox="0 0 60 28" className="h-6 w-12 scale-x-[-1] text-[#C99E32]" fill="none" aria-hidden="true">
+                      <path d="M56 20 C42 18, 28 14, 10 8" stroke="currentColor" strokeWidth="1.4" />
+                      <path d="M40 16 C36 8, 28 8, 30 14 Z M26 12 C22 5, 14 6, 17 11 Z M46 18 C48 24, 38 25, 38 19 Z" fill="currentColor" fillOpacity="0.65" />
+                    </svg>
                   </div>
-                ))}
+
+                  {/* Calligraphic Couple Names */}
+                  <h4 className="mt-2.5 font-script text-4xl font-bold tracking-tight text-[#5E1423] sm:text-5xl">
+                    {website.names.sender}{" "}
+                    <span className="font-serif text-xl italic text-[#B07D2B] sm:text-2xl">
+                      weds
+                    </span>{" "}
+                    {website.names.partner}
+                  </h4>
+
+                  <p className="mt-1 text-[10px] font-medium leading-relaxed text-[#6E4A35]">
+                    {groomParents} • {brideParents}
+                  </p>
+
+                  {/* Side-by-Side Date & Venue Bar */}
+                  <div className="mt-3 grid grid-cols-1 gap-1.5 border-y border-[#D4AF37]/35 py-2 text-[11px] sm:grid-cols-2 sm:gap-2">
+                    <div className="flex items-center justify-center gap-1.5 font-semibold text-[#4E1818] sm:border-r sm:border-[#D4AF37]/35 sm:pr-2">
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-[#8A5A2B]" />
+                      <span>{displayDate}</span>
+                    </div>
+                    <div className="flex min-w-0 items-center justify-center gap-1.5 font-semibold text-[#4E1818]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8A5A2B]" />
+                      <span className="truncate">
+                        {venueName}, {cityName}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* All Ceremonies with Ritual Icons */}
+                  <div className="mt-3.5 space-y-2.5 rounded-2xl border border-[#E2CFAF] bg-white/90 p-2.5 text-left text-[11px] shadow-inner sm:p-3">
+                    {events.slice(0, 4).map((ev, i) => {
+                      const EventIcon =
+                        i === 0
+                          ? Sparkles
+                          : i === 1
+                            ? Users
+                            : i === 2
+                              ? Heart
+                              : Clock;
+                      return (
+                        <div
+                          key={i}
+                          className="flex flex-col gap-1 border-b border-[#F3E8D6] pb-2 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+                        >
+                          <div className="flex min-w-0 items-start gap-2 sm:items-center">
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4E1818]/10 text-[#7A1830] sm:mt-0">
+                              <EventIcon className="h-3 w-3" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-bold leading-snug text-[#4E1818]">
+                                {ev.title}
+                              </p>
+                              <p className="text-[9.5px] leading-snug text-[#7D5A44]">
+                                {ev.date} • {ev.venue}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="pl-8 text-[10px] font-semibold text-[#7A4B24] sm:shrink-0 sm:pl-0 sm:text-right sm:text-[11px]">
+                            {ev.time}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Gold-Framed QR Code Flanked by Flourishes */}
+                  <div className="mt-4 flex flex-col items-center">
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="hidden h-px w-10 bg-gradient-to-r from-transparent to-[#D4AF37] sm:inline-block" />
+                      <div className="rounded-xl border-2 border-[#D4AF37]/75 bg-white p-1.5 shadow-sm">
+                        {qrDataUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={qrDataUrl}
+                            alt="Wedding invitation QR code"
+                            className="h-24 w-24"
+                          />
+                        ) : (
+                          <div className="flex h-24 w-24 items-center justify-center text-[#8A5A2B]">
+                            <QrIcon className="h-9 w-9" />
+                          </div>
+                        )}
+                      </div>
+                      <span className="hidden h-px w-10 bg-gradient-to-l from-transparent to-[#D4AF37] sm:inline-block" />
+                    </div>
+                    <div className="mt-2 flex w-full items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-[#7A4B24]">
+                      <span className="h-px w-8 bg-[#D4AF37]/50" />
+                      <span>Scan for Full Invite, Map &amp; RSVP</span>
+                      <span className="h-px w-8 bg-[#D4AF37]/50" />
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              {/* Scannable QR Code */}
-              <div className="mt-4 flex flex-col items-center">
-                <div className="rounded-2xl border-2 border-[#D4AF37]/60 bg-white p-2 shadow-sm">
-                  {qrDataUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={qrDataUrl}
-                      alt="Wedding invitation QR code"
-                      className="h-28 w-28"
-                    />
-                  ) : (
-                    <div className="flex h-28 w-28 items-center justify-center text-[#8A5A2B]">
-                      <QrIcon className="h-10 w-10" />
-                    </div>
-                  )}
-                </div>
-                <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[#8A5A2B]">
-                  Scan for Full Invite, Map &amp; RSVP
-                </p>
+              {/* Bottom Cusped Temple Arch Base */}
+              <svg
+                viewBox="0 0 460 36"
+                className="-mt-[1px] block w-full drop-shadow-md"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 0 C20 14, 48 16, 68 20 C110 20, 145 26, 180 28 C205 31, 222 34, 230 36 C238 34, 255 31, 280 28 C315 26, 350 20, 392 20 C412 16, 440 14, 440 0 Z"
+                  fill="#F7ECDA"
+                  stroke="#D4AF37"
+                  strokeWidth="2.5"
+                />
+              </svg>
+            </div>
+
+            {/* Right Desktop Editorial Flourish */}
+            <div className="hidden w-36 flex-col items-center text-center lg:flex">
+              <p className="font-script text-xl leading-snug text-amber-100/90">
+                Join us in
+                <br />
+                celebrating love!
+              </p>
+              <div className="mt-2 flex w-24 items-center gap-1.5 text-[#D4AF37]">
+                <span className="h-px flex-1 bg-[#D4AF37]/60" />
+                <Heart className="h-3 w-3 text-amber-200" />
+                <span className="h-px flex-1 bg-[#D4AF37]/60" />
               </div>
             </div>
           </div>
@@ -1151,7 +1425,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                   setDownloadingCard(false);
                 }
               }}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-amber-200/45 bg-[#FAF6F0] px-6 py-2.5 text-xs font-bold text-[#4E1818] shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:text-sm"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#D4AF37]/80 bg-[#FCF7EC] px-6 py-2.5 text-xs font-bold text-[#4E1818] shadow-xl transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:text-sm"
             >
               {downloadedCard ? (
                 <>
@@ -1174,9 +1448,9 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] sm:w-auto sm:text-sm"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#D4AF37]/60 bg-gradient-to-r from-[#5E1423] to-[#3B0C16] px-6 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl transition-transform hover:scale-[1.03] sm:w-auto sm:text-sm"
             >
-              <Share2 className="h-4 w-4" />
+              <Share2 className="h-4 w-4 text-[#FCD34D]" />
               Share Invite on WhatsApp
             </a>
           </div>

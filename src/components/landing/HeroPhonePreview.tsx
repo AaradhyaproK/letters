@@ -5,7 +5,13 @@ import Link from "next/link";
 import { ExternalLink, Heart, RotateCcw, Wifi } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
-type SimTab = "proposal" | "birthday" | "gallery" | "reasons" | "timeline";
+type SimTab =
+  | "proposal"
+  | "birthday"
+  | "gallery"
+  | "reasons"
+  | "timeline"
+  | "wedding";
 
 const SIM_TABS: {
   id: SimTab;
@@ -43,6 +49,12 @@ const SIM_TABS: {
     demoSlug: "demo-timeline",
     badge: "OUR LOVE STORY",
   },
+  {
+    id: "wedding",
+    label: "Wedding",
+    demoSlug: "demo-wedding",
+    badge: "SHUBH VIVAH INVITATION",
+  },
 ];
 
 export function HeroPhonePreview() {
@@ -60,8 +72,8 @@ export function HeroPhonePreview() {
 
   return (
     <div className="mx-auto flex w-full max-w-[380px] flex-col items-center">
-      {/* Side-by-Side Template Pills (Single Clean Row) */}
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5 sm:flex-nowrap">
+      {/* Side-by-Side Template Pills */}
+      <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5">
         {SIM_TABS.map((tab) => (
           <button
             key={tab.id}

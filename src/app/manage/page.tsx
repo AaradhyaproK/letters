@@ -111,20 +111,20 @@ export default function ManageWebsitePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+    <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-500/5 sm:p-9">
+        <div className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-xl shadow-[#4E1818]/5 sm:p-9">
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3.5 py-1 text-xs font-bold text-rose-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4E1818]/10 px-3.5 py-1 text-xs font-bold text-[#7A1830]">
               <Mail className="h-3.5 w-3.5" />
               Manage Your LoveLink
             </span>
-            <h1 className="mt-3 font-serif text-3xl font-bold text-rose-950">
+            <h1 className="mt-3 font-serif text-3xl font-bold text-[#2A1118]">
               Edit or Permanently Delete Your Site
             </h1>
-            <p className="mt-2 text-sm text-rose-950/70">
+            <p className="mt-2 text-sm text-[#2A1118]/70">
               Enter the email address you used while creating your template to
               edit details or permanently delete the page and all uploaded
               photos.

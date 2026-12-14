@@ -10,24 +10,24 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fff9fb]">
+    <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
       <Navbar />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm sm:p-10">
-          <h1 className="font-serif text-3xl font-bold text-rose-950">
+        <div className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-xl shadow-[#4E1818]/5 sm:p-10">
+          <h1 className="font-serif text-3xl font-bold text-[#2A1118]">
             Terms &amp; Conditions
           </h1>
-          <p className="mt-2 text-xs text-rose-950/55">
+          <p className="mt-2 text-xs text-[#2A1118]/55">
             Effective Date: December 2026 • Platform: LoveLink (lovelink.in)
           </p>
 
-          <div className="mt-6 space-y-6 text-sm leading-relaxed text-rose-950/80">
+          <div className="mt-6 space-y-6 text-sm leading-relaxed text-[#2A1118]/80">
             <section>
               <h2 className="font-serif text-lg font-bold text-rose-950">
                 1. Service Overview
               </h2>
               <p className="mt-1.5">
-                LoveLink (`https://www.lovelink.in`) is an online digital
+                LoveLink (https://www.lovelink.in) is an online digital
                 gifting platform that allows users to create personalized,
                 shareable webpages using our interactive templates, uploaded
                 photos, optional voice notes, and romantic themes.
@@ -39,11 +39,12 @@ export default function TermsPage() {
                 2. Pricing &amp; Payments
               </h2>
               <p className="mt-1.5">
-                All prices are listed in Indian Rupees (INR). The base LoveLink
-                package starts at ₹49 (including 1-year hosting and up to 5
-                photos), with optional add-ons of ₹10 each for a Custom URL,
-                Secret Password Lock, and every additional 5 photos (up to 20
-                photos). Payments are processed securely via Razorpay.
+                All prices are listed in Indian Rupees (INR). Personal keepsake
+                templates start at ₹49 (and Royal Wedding Invite at ₹199),
+                including 1-year hosting and up to 5 photos, with optional
+                add-ons of ₹10 each for a Custom URL, Secret Password Lock, and
+                every additional 5 photos (up to 20 photos). Payments are
+                processed securely via Razorpay.
               </p>
             </section>
 

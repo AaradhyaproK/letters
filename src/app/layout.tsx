@@ -50,6 +50,10 @@ export const metadata: Metadata = {
     "romantic digital gift india",
     "unique gift under 100",
     "will you marry me proposal website",
+    "digital wedding invitation card india",
+    "online shubh vivah invitation website",
+    "wedding qr code invitation card",
+    "indian wedding invite with rsvp and map",
     "lovelink",
   ],
   metadataBase: new URL(
