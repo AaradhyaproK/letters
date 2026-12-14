@@ -35,7 +35,7 @@ export function SurpriseRenderer({
   const [unlocked, setUnlocked] = useState(!initialWebsite?.password);
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState(false);
-  const [nightMode, setNightMode] = useState(false);
+  const nightMode = false;
 
   // LocalStorage fallback for local preview without Firebase Admin keys
   useEffect(() => {
@@ -223,9 +223,12 @@ export function SurpriseRenderer({
 
   const templateMeta = TEMPLATES.find((t) => t.id === website.template);
   const isWedding = website.template === "wedding";
+  const weddingOccasion = (
+    website.specialDate?.split("|")[1] || "Royal Wedding"
+  ).trim();
   const noteBadgeLabel =
     website.template === "wedding"
-      ? "SHUBH VIVAH INVITATION"
+      ? `${weddingOccasion.toUpperCase()} INVITATION`
       : website.template === "proposal"
         ? "A PROPOSAL NOTE FOR YOU"
         : website.template === "birthday"
@@ -459,14 +462,18 @@ export function SurpriseRenderer({
           >
             <StoryHero
               website={website}
-              badgeText={templateMeta?.name || "Our Love Story"}
-              subtitle={
-                templateMeta?.tagline
-                  ? `${templateMeta.tagline} ♡`
-                  : "Two hearts... One beautiful story ♡"
+              badgeText={
+                isWedding
+                  ? `${weddingOccasion} Invitation`
+                  : templateMeta?.name || "Our Love Story"
               }
-              nightMode={nightMode}
-              onToggleNightMode={() => setNightMode((v) => !v)}
+              subtitle={
+                isWedding
+                  ? "Two hearts... One forever promise ♡"
+                  : templateMeta?.tagline
+                    ? `${templateMeta.tagline} ♡`
+                    : "Two hearts... One beautiful story ♡"
+              }
             />
 
             <main

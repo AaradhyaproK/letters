@@ -437,7 +437,7 @@ export default function HomePage() {
                 },
                 {
                   title: "Royal Indian Wedding Invitation",
-                  desc: "Shubh Vivah crest, Haldi/Mehendi/Sangeet/Pheras schedule, Google Maps directions, WhatsApp RSVP & printable QR card.",
+                  desc: "Royal wedding card, ceremony schedule, Google Maps directions, WhatsApp RSVP & printable QR card.",
                   href: "/create?template=wedding",
                 },
                 {

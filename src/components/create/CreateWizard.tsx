@@ -203,8 +203,10 @@ export function CreateWizard({
   const [weddingAddress, setWeddingAddress] = useState(
     "Pichola, Udaipur, Rajasthan 313001"
   );
+  const [weddingMapUrl, setWeddingMapUrl] = useState("");
+  const [weddingTime, setWeddingTime] = useState("18:15");
   const [weddingBlessing, setWeddingBlessing] = useState(
-    "|| श्री गणेशाय नमः || With the blessings of our elders"
+    "With the blessings of our parents & elders"
   );
   const [groomParents, setGroomParents] = useState(
     "S/o Smt. Sunita & Shri Rajeshwar Sharma"
@@ -216,6 +218,67 @@ export function CreateWizard({
     "Nearest Airport: 35 mins • Railway Station: 15 mins"
   );
   const [rsvpPhone, setRsvpPhone] = useState("");
+  const [weddingPortrait, setWeddingPortrait] = useState("");
+  const pendingPortraitFileRef = useRef<File | null>(null);
+  const [weddingEvents, setWeddingEvents] = useState([
+    {
+      title: "Haldi & Chooda",
+      date: "Day 1 • Morning",
+      time: "10:30",
+      venue: "Lily Pond Courtyard",
+      dressCode: "Shades of Marigold & Ivory",
+    },
+    {
+      title: "Mehendi & Sangeet Night",
+      date: "Day 1 • Evening",
+      time: "19:00",
+      venue: "Durbar Royal Ballroom",
+      dressCode: "Indo-Western & Emerald",
+    },
+    {
+      title: "Baraat & Shubh Pheras",
+      date: "Wedding Day • Muhurat",
+      time: "16:30",
+      venue: "Lotus Mandap, Lakefront",
+      dressCode: "Traditional Crimson & Gold",
+    },
+    {
+      title: "Grand Royal Reception",
+      date: "Wedding Night",
+      time: "20:30",
+      venue: "Mewar Imperial Hall",
+      dressCode: "Evening Silk & Sherwani",
+    },
+  ]);
+
+  useEffect(() => {
+    if (
+      template === "wedding" &&
+      (specialDayType === "Our Anniversary" || specialDayType === "Her Birthday")
+    ) {
+      setSpecialDayType("Shubh Vivah");
+    }
+  }, [template, specialDayType]);
+
+  const handlePortraitUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const webpFile = await convertImageToWebp(file);
+      const previewUrl = URL.createObjectURL(webpFile);
+      if (weddingPortrait.startsWith("blob:")) {
+        URL.revokeObjectURL(weddingPortrait);
+      }
+      pendingPortraitFileRef.current = webpFile;
+      setWeddingPortrait(previewUrl);
+    } catch {
+      setError("Could not process portrait image. Please try another photo.");
+    } finally {
+      e.target.value = "";
+    }
+  };
 
   // UI & upload state
   const [uploadingCount, setUploadingCount] = useState(0);
@@ -608,13 +671,18 @@ export function CreateWizard({
   const uploadPendingAssetsInParallel = async (): Promise<{
     uploadedPhotos: string[];
     uploadedVoiceUrl: string;
+    uploadedPortraitUrl: string;
   }> => {
     const hasPendingPhotos = photos.some((u) =>
       pendingPhotoFilesRef.current.has(u)
     );
     const hasPendingVoice = Boolean(confirmedVoiceBlobRef.current);
+    const hasPendingPortrait = Boolean(pendingPortraitFileRef.current);
 
-    if ((hasPendingPhotos || hasPendingVoice) && !isCloudinaryConfigured()) {
+    if (
+      (hasPendingPhotos || hasPendingVoice || hasPendingPortrait) &&
+      !isCloudinaryConfigured()
+    ) {
       throw new Error(
         "Cloudinary is not configured in .env.local. Configure NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET."
       );
@@ -640,15 +708,29 @@ export function CreateWizard({
       return res.url;
     })();
 
-    const [uploadedPhotos, uploadedVoiceUrl] = await Promise.all([
-      Promise.all(photoPromises),
-      voicePromise,
-    ]);
+    const portraitPromise = (async () => {
+      const pendingFile = pendingPortraitFileRef.current;
+      if (!pendingFile) return weddingPortrait.trim();
+      const res = await uploadToCloudinary(pendingFile);
+      if (weddingPortrait.startsWith("blob:")) {
+        URL.revokeObjectURL(weddingPortrait);
+      }
+      pendingPortraitFileRef.current = null;
+      return res.url;
+    })();
+
+    const [uploadedPhotos, uploadedVoiceUrl, uploadedPortraitUrl] =
+      await Promise.all([
+        Promise.all(photoPromises),
+        voicePromise,
+        portraitPromise,
+      ]);
 
     setPhotos(uploadedPhotos);
     setVoiceNoteUrl(uploadedVoiceUrl);
+    setWeddingPortrait(uploadedPortraitUrl);
 
-    return { uploadedPhotos, uploadedVoiceUrl };
+    return { uploadedPhotos, uploadedVoiceUrl, uploadedPortraitUrl };
   };
 
   const addSamplePhotos = () => {
@@ -669,7 +751,7 @@ export function CreateWizard({
     razorpay_signature: string;
     mockMode: boolean;
   }) => {
-    const { uploadedPhotos, uploadedVoiceUrl } =
+    const { uploadedPhotos, uploadedVoiceUrl, uploadedPortraitUrl } =
       await uploadPendingAssetsInParallel();
 
     const verifyRes = await fetch("/api/razorpay/verify", {
@@ -714,11 +796,17 @@ export function CreateWizard({
                   weddingVenue: weddingVenue.trim(),
                   weddingCity: weddingCity.trim(),
                   weddingAddress: weddingAddress.trim(),
+                  weddingMapUrl: weddingMapUrl.trim(),
+                  weddingTime: weddingTime.trim(),
                   weddingBlessing: weddingBlessing.trim(),
+                  ...(uploadedPortraitUrl
+                    ? { weddingPortrait: uploadedPortraitUrl }
+                    : {}),
                   groomParents: groomParents.trim(),
                   brideParents: brideParents.trim(),
                   travelNote: travelNote.trim(),
                   rsvpPhone: rsvpPhone.trim(),
+                  weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
                 }
               : {}),
             ...(template === "reasons"
@@ -774,7 +862,7 @@ export function CreateWizard({
     setIsSavingEdit(true);
 
     try {
-      const { uploadedPhotos, uploadedVoiceUrl } =
+      const { uploadedPhotos, uploadedVoiceUrl, uploadedPortraitUrl } =
         await uploadPendingAssetsInParallel();
 
       const payload = {
@@ -814,11 +902,17 @@ export function CreateWizard({
                 weddingVenue: weddingVenue.trim(),
                 weddingCity: weddingCity.trim(),
                 weddingAddress: weddingAddress.trim(),
+                weddingMapUrl: weddingMapUrl.trim(),
+                weddingTime: weddingTime.trim(),
                 weddingBlessing: weddingBlessing.trim(),
+                ...(uploadedPortraitUrl
+                  ? { weddingPortrait: uploadedPortraitUrl }
+                  : {}),
                 groomParents: groomParents.trim(),
                 brideParents: brideParents.trim(),
                 travelNote: travelNote.trim(),
                 rsvpPhone: rsvpPhone.trim(),
+                weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
               }
             : {}),
           ...(template === "reasons"
@@ -1318,10 +1412,14 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                Step 2: Personalize Your Message
+                {template === "wedding"
+                  ? "Step 2: Royal Wedding Details"
+                  : "Step 2: Personalize Your Message"}
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                Tell us who this surprise is for and write from the heart.
+                {template === "wedding"
+                  ? "Enter bride & groom names, wedding date, and family invitation details."
+                  : "Tell us who this surprise is for and write from the heart."}
               </p>
 
               <div className="mt-6 space-y-5">
@@ -1331,7 +1429,8 @@ export function CreateWizard({
                       htmlFor="sender-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      Your Name <span className="text-rose-500">*</span>
+                      {template === "wedding" ? "Groom's Name" : "Your Name"}{" "}
+                      <span className="text-rose-500">*</span>
                     </label>
                     <input
                       id="sender-name"
@@ -1340,7 +1439,7 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="e.g. Aarav"
+                      placeholder={template === "wedding" ? "e.g. Arjun" : "e.g. Aarav"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
@@ -1350,7 +1449,8 @@ export function CreateWizard({
                       htmlFor="partner-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      Partner&apos;s Name <span className="text-rose-500">*</span>
+                      {template === "wedding" ? "Bride's Name" : "Partner's Name"}{" "}
+                      <span className="text-rose-500">*</span>
                     </label>
                     <input
                       id="partner-name"
@@ -1359,19 +1459,23 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={partnerName}
                       onChange={(e) => setPartnerName(e.target.value)}
-                      placeholder="e.g. Priya"
+                      placeholder={template === "wedding" ? "e.g. Kavya" : "e.g. Priya"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div
+                  className={`grid gap-4 ${
+                    template === "wedding" ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                  }`}
+                >
                   <div className="min-w-0">
                     <label
                       htmlFor="special-date"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      Special Date
+                      {template === "wedding" ? "Wedding Date" : "Special Date"}
                     </label>
                     <input
                       id="special-date"
@@ -1382,39 +1486,74 @@ export function CreateWizard({
                     />
                   </div>
 
+                  {template === "wedding" && (
+                    <div className="min-w-0">
+                      <label
+                        htmlFor="wedding-time"
+                        className="mb-1.5 block text-sm font-semibold text-rose-950"
+                      >
+                        Wedding Time (Muhurat)
+                      </label>
+                      <input
+                        id="wedding-time"
+                        type="time"
+                        value={weddingTime}
+                        onChange={(e) => setWeddingTime(e.target.value)}
+                        className="block min-h-[48px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 sm:px-4"
+                      />
+                    </div>
+                  )}
+
                   <div className="min-w-0">
                     <label
                       htmlFor="special-day-type"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      Which Day Is This?
+                      {template === "wedding"
+                        ? "Ceremony Occasion"
+                        : "Which Day Is This?"}
                     </label>
                     <input
                       id="special-day-type"
                       type="text"
                       value={specialDayType}
                       onChange={(e) => setSpecialDayType(e.target.value)}
-                      placeholder="e.g. Our Anniversary, First Met, Birthday"
+                      placeholder={
+                        template === "wedding"
+                          ? "e.g. Shubh Vivah, Nikah, Reception"
+                          : "e.g. Our Anniversary, First Met, Birthday"
+                      }
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {[
-                    "Our Anniversary",
-                    "First Met",
-                    "Her Birthday",
-                    "Proposal Day",
-                    "First Date",
-                  ].map((tag) => (
+                  {(template === "wedding"
+                    ? [
+                        "Shubh Vivah",
+                        "Wedding Ceremony",
+                        "Nikah",
+                        "Engagement",
+                        "Grand Reception",
+                      ]
+                    : [
+                        "Our Anniversary",
+                        "First Met",
+                        "Her Birthday",
+                        "Proposal Day",
+                        "First Date",
+                      ]
+                  ).map((tag) => (
                     <button
                       key={tag}
                       type="button"
                       onClick={() => setSpecialDayType(tag)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         specialDayType === tag
-                          ? "bg-rose-500 text-white"
+                          ? template === "wedding"
+                            ? "bg-[#4E1818] text-[#FAF6F0]"
+                            : "bg-rose-500 text-white"
                           : "border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100"
                       }`}
                     >
@@ -1428,7 +1567,10 @@ export function CreateWizard({
                     htmlFor="love-message"
                     className="mb-1.5 block text-sm font-semibold text-rose-950"
                   >
-                    Your Love Message <span className="text-rose-500">*</span>
+                    {template === "wedding"
+                      ? "Wedding Invitation Note"
+                      : "Your Love Message"}{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     id="love-message"
@@ -1436,7 +1578,11 @@ export function CreateWizard({
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Write something unforgettable..."
+                    placeholder={
+                      template === "wedding"
+                        ? "With joy in our hearts and the blessings of our elders, we warmly invite you to grace our wedding celebrations..."
+                        : "Write something unforgettable..."
+                    }
                     className="w-full rounded-xl border border-rose-200 bg-rose-50/30 p-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                   />
                 </div>
@@ -1582,6 +1728,213 @@ export function CreateWizard({
                           className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                         />
                       </div>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="wedding-map-url"
+                        className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                      >
+                        Google Maps Exact Link (Optional)
+                      </label>
+                      <input
+                        id="wedding-map-url"
+                        type="url"
+                        value={weddingMapUrl}
+                        onChange={(e) => setWeddingMapUrl(e.target.value)}
+                        placeholder="Paste Google Maps share link (e.g. https://maps.app.goo.gl/...)"
+                        className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                      />
+                    </div>
+
+                    {/* Bride & Groom Portrait Upload (For Main Invite & QR Card) */}
+                    <div className="rounded-xl border border-amber-200 bg-white p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={
+                              weddingPortrait ||
+                              "/images/wedding/wedding-cartoon-couple.webp"
+                            }
+                            alt="Bride and Groom portrait preview"
+                            className="h-14 w-14 rounded-full border-2 border-[#D4AF37]/70 object-cover"
+                          />
+                          <div>
+                            <p className="text-xs font-bold text-[#4E1818]">
+                              Bride &amp; Groom Portrait Photo
+                            </p>
+                            <p className="text-[11px] text-[#2A1118]/65">
+                              Shown in the invitation medallion &amp; QR card.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <label className="cursor-pointer rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-bold text-[#4E1818] hover:bg-[#F1E6DB]">
+                            {weddingPortrait ? "Change Photo" : "Upload Photo"}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handlePortraitUpload}
+                              className="hidden"
+                            />
+                          </label>
+                          {weddingPortrait && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (weddingPortrait.startsWith("blob:")) {
+                                  URL.revokeObjectURL(weddingPortrait);
+                                }
+                                pendingPortraitFileRef.current = null;
+                                setWeddingPortrait("");
+                              }}
+                              className="text-[11px] font-semibold text-rose-700 underline"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Editable Ceremonies & Muhurat Schedule (Haldi, Mehendi, Sangeet, Pheras, Reception) */}
+                    <div className="space-y-2.5 pt-1">
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-bold text-[#4E1818]">
+                          Ceremonies &amp; Muhurat Schedule (Haldi, Mehendi, Pheras, etc.)
+                        </p>
+                        {weddingEvents.length < 6 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWeddingEvents((prev) => [
+                                ...prev,
+                                {
+                                  title: "",
+                                  date: "",
+                                  time: "",
+                                  venue: "",
+                                  dressCode: "",
+                                },
+                              ])
+                            }
+                            className="rounded-full bg-[#4E1818] px-3 py-1 text-[11px] font-semibold text-[#FAF6F0] hover:bg-[#6E162B]"
+                          >
+                            + Add Ceremony
+                          </button>
+                        )}
+                      </div>
+
+                      {weddingEvents.map((ev, idx) => (
+                        <div
+                          key={idx}
+                          className="space-y-2 rounded-xl border border-amber-200 bg-white p-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A2B]">
+                              Function #{idx + 1}
+                            </span>
+                            {weddingEvents.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setWeddingEvents((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="text-[11px] font-semibold text-rose-700 hover:underline"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid gap-2.5 sm:grid-cols-2">
+                            <div>
+                              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#7D5A44]">
+                                Ceremony Name
+                              </span>
+                              <input
+                                type="text"
+                                value={ev.title}
+                                onChange={(e) => {
+                                  const next = [...weddingEvents];
+                                  next[idx] = { ...next[idx], title: e.target.value };
+                                  setWeddingEvents(next);
+                                }}
+                                placeholder="e.g. Haldi & Chooda"
+                                className="min-h-[40px] w-full rounded-lg border border-amber-200 bg-[#FAF6F0]/40 px-3 text-xs text-[#2A1118] outline-none focus:border-[#7A1830]"
+                              />
+                            </div>
+                            <div>
+                              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#7D5A44]">
+                                Date
+                              </span>
+                              <input
+                                type="text"
+                                value={ev.date}
+                                onChange={(e) => {
+                                  const next = [...weddingEvents];
+                                  next[idx] = { ...next[idx], date: e.target.value };
+                                  setWeddingEvents(next);
+                                }}
+                                placeholder="e.g. 17 Feb 2027 • Morning"
+                                className="min-h-[40px] w-full rounded-lg border border-amber-200 bg-[#FAF6F0]/40 px-3 text-xs text-[#2A1118] outline-none focus:border-[#7A1830]"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#7D5A44]">
+                                Time / Muhurat
+                              </span>
+                              <input
+                                type="time"
+                                value={ev.time}
+                                onChange={(e) => {
+                                  const next = [...weddingEvents];
+                                  next[idx] = { ...next[idx], time: e.target.value };
+                                  setWeddingEvents(next);
+                                }}
+                                className="block min-h-[40px] w-full min-w-0 max-w-full appearance-none rounded-lg border border-amber-200 bg-[#FAF6F0]/40 px-3 text-xs text-[#2A1118] outline-none focus:border-[#7A1830]"
+                              />
+                            </div>
+                            <div>
+                              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#7D5A44]">
+                                Hall / Lawn
+                              </span>
+                              <input
+                                type="text"
+                                value={ev.venue}
+                                onChange={(e) => {
+                                  const next = [...weddingEvents];
+                                  next[idx] = { ...next[idx], venue: e.target.value };
+                                  setWeddingEvents(next);
+                                }}
+                                placeholder="e.g. Lily Pond Courtyard"
+                                className="min-h-[40px] w-full rounded-lg border border-amber-200 bg-[#FAF6F0]/40 px-3 text-xs text-[#2A1118] outline-none focus:border-[#7A1830]"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#7D5A44]">
+                              Dress Code (Optional)
+                            </span>
+                            <input
+                              type="text"
+                              value={ev.dressCode || ""}
+                              onChange={(e) => {
+                                const next = [...weddingEvents];
+                                next[idx] = {
+                                  ...next[idx],
+                                  dressCode: e.target.value,
+                                };
+                                setWeddingEvents(next);
+                              }}
+                              placeholder="e.g. Shades of Marigold & Ivory"
+                              className="min-h-[38px] w-full rounded-lg border border-amber-200 bg-[#FAF6F0]/40 px-3 text-xs text-[#2A1118] outline-none focus:border-[#7A1830]"
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -2361,7 +2714,7 @@ export function CreateWizard({
                   </span>
                   <p className="mt-0.5 text-xs text-rose-950/70">
                     {template === "wedding"
-                      ? "Shubh Vivah crest • Ceremony schedule • WhatsApp RSVP & QR card"
+                      ? "Royal wedding card • Ceremony schedule • WhatsApp RSVP & QR card"
                       : "All templates • Up to 20 photos • Instant link"}
                   </p>
                 </div>
@@ -2829,11 +3182,19 @@ export function CreateWizard({
                             weddingVenue: weddingVenue.trim(),
                             weddingCity: weddingCity.trim(),
                             weddingAddress: weddingAddress.trim(),
+                            weddingMapUrl: weddingMapUrl.trim(),
+                            weddingTime: weddingTime.trim(),
                             weddingBlessing: weddingBlessing.trim(),
+                            ...(weddingPortrait.trim()
+                              ? { weddingPortrait: weddingPortrait.trim() }
+                              : {}),
                             groomParents: groomParents.trim(),
                             brideParents: brideParents.trim(),
                             travelNote: travelNote.trim(),
                             rsvpPhone: rsvpPhone.trim(),
+                            weddingEvents: weddingEvents.filter((ev) =>
+                              ev.title.trim()
+                            ),
                           }
                         : {}),
                     },

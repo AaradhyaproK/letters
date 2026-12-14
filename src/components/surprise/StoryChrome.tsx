@@ -12,13 +12,11 @@ import {
   Infinity as InfinityIcon,
   Maximize2,
   MessageCircle,
-  Moon,
   Pause,
   PenLine,
   Play,
   Smile,
   Sparkles,
-  Sun,
   X,
 } from "lucide-react";
 import { formatSpecialDate } from "@/lib/date";
@@ -47,8 +45,8 @@ interface StoryHeroProps {
   website: WebsiteData;
   badgeText?: string;
   subtitle?: string;
-  nightMode: boolean;
-  onToggleNightMode: () => void;
+  nightMode?: boolean;
+  onToggleNightMode?: () => void;
 }
 
 const HERO_BG_BY_TEMPLATE: Record<string, string> = {
@@ -64,8 +62,6 @@ export function StoryHero({
   website,
   badgeText = "Our Love Story",
   subtitle = "Two hearts... One beautiful story ♡",
-  nightMode,
-  onToggleNightMode,
 }: StoryHeroProps) {
   const heroBg =
     HERO_BG_BY_TEMPLATE[website.template] ||
@@ -112,21 +108,6 @@ export function StoryHero({
         <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md">
           <Heart className="h-3.5 w-3.5 fill-rose-400 text-rose-400" />
           <span>{badgeText}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleNightMode}
-            aria-label={nightMode ? "Switch to blush theme" : "Switch to twilight theme"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
-          >
-            {nightMode ? (
-              <Sun className="h-4 w-4 text-amber-200" />
-            ) : (
-              <Moon className="h-4 w-4 text-rose-100" />
-            )}
-          </button>
         </div>
       </div>
 
@@ -201,9 +182,7 @@ export function StoryHero({
       >
         <svg
           viewBox="0 0 1440 70"
-          className={`h-8 w-full sm:h-12 ${
-            nightMode ? "fill-[#1b0c18]" : "fill-[#fff1f4]"
-          }`}
+          className="h-8 w-full fill-[#fff1f4] sm:h-12"
           preserveAspectRatio="none"
         >
           <path d="M0,35 C360,75 1080,0 1440,35 L1440,70 L0,70 Z" />

@@ -116,7 +116,7 @@ const RULES: KnowledgeRule[] = [
     weight: 2,
     buildReply: () => ({
       reply:
-        "LoveLink has simple, one-time pricing with no subscriptions:\n\n• Base Website — ₹49: 1 interactive template, up to 5 photos (+₹10 per 5 extra), personal voice note, instant shareable link, and 3 downloadable QR keepsake cards.\n• Royal Wedding Invite — ₹199: Shubh Vivah crest, ceremony schedule, Google Maps, WhatsApp RSVP & QR card.\n• Custom Link (e.g. /s/aarav-loves-priya) — +₹10.\n• Secret Password Lock — +₹10.\n\nYou can pay securely via UPI, Cards, or Netbanking through Razorpay.",
+        "LoveLink has simple, one-time pricing with no subscriptions:\n\n• Base Website — ₹49: 1 interactive template, up to 5 photos (+₹10 per 5 extra), personal voice note, instant shareable link, and 3 downloadable QR keepsake cards.\n• Royal Wedding Invite — ₹199: Royal wedding card, ceremony schedule, Google Maps, WhatsApp RSVP & QR card.\n• Custom Link (e.g. /s/aarav-loves-priya) — +₹10.\n• Secret Password Lock — +₹10.\n\nYou can pay securely via UPI, Cards, or Netbanking through Razorpay.",
       links: [
         { label: "Create Now (₹49)", href: "/create" },
         { label: "View Pricing Section", href: "/#pricing" },

@@ -89,7 +89,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "wedding",
     name: "Royal Wedding Invite",
-    tagline: "Shubh Vivah crest, ceremony schedule & RSVP",
+    tagline: "Royal wedding card, ceremony schedule & RSVP",
     description:
       "A luxury Indian wedding invitation website featuring a gold-foil kalash crest, live wedding countdown, Haldi/Sangeet/Pheras schedule, Google Maps venue card, WhatsApp RSVP, and downloadable keepsake card.",
     badge: "Royal Edition",
@@ -321,7 +321,7 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
       weddingAddress:
         "Pichola, Udaipur, Rajasthan 313001 (Lake Pichola Boat Jetty)",
       weddingBlessing:
-        "|| श्री गणेशाय नमः || With the blessings of our elders",
+        "With the blessings of our parents & elders",
       groomParents: "S/o Smt. Sunita & Shri Rajeshwar Sharma",
       brideParents: "D/o Smt. Meenakshi & Shri Vikramaditya Mehta",
       travelNote:

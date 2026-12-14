@@ -26,7 +26,9 @@ export interface WebsiteExtraData {
   weddingCity?: string;
   weddingAddress?: string;
   weddingMapUrl?: string;
+  weddingTime?: string;
   weddingBlessing?: string;
+  weddingPortrait?: string;
   groomParents?: string;
   brideParents?: string;
   travelNote?: string;

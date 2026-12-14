@@ -119,6 +119,8 @@ async function downloadRoyalWeddingInvitePng({
   venueName,
   cityName,
   events,
+  portraitUrl,
+  occasionLabel = "Wedding",
 }: {
   shareUrl: string;
   sender: string;
@@ -130,6 +132,8 @@ async function downloadRoyalWeddingInvitePng({
   venueName: string;
   cityName: string;
   events: { title: string; date: string; time: string; venue: string }[];
+  portraitUrl?: string;
+  occasionLabel?: string;
 }) {
   if (typeof document !== "undefined" && "fonts" in document) {
     await document.fonts.ready;
@@ -149,7 +153,7 @@ async function downloadRoyalWeddingInvitePng({
 
   const [bgImg, coupleImg] = await Promise.all([
     loadImg("/images/wedding/wedding-card-backdrop.webp"),
-    loadImg("/images/wedding/wedding-cartoon-couple.webp"),
+    loadImg(portraitUrl || "/images/wedding/wedding-cartoon-couple.webp"),
   ]);
 
   if (bgImg) {
@@ -174,7 +178,7 @@ async function downloadRoyalWeddingInvitePng({
   ctx.textAlign = "center";
   ctx.fillStyle = "#FAF6F0";
   ctx.font = "bold 46px 'Playfair Display', Georgia, serif";
-  ctx.fillText("Official Royal Wedding QR Card", W / 2, 118);
+  ctx.fillText(`Official ${occasionLabel} QR Card`, W / 2, 118);
 
   ctx.fillStyle = "rgba(255, 228, 230, 0.88)";
   ctx.font = "24px 'Plus Jakarta Sans', sans-serif";
@@ -371,7 +375,7 @@ async function downloadRoyalWeddingInvitePng({
   ctx.fillText("lovelink.in", W / 2, H - 54);
 
   const link = document.createElement("a");
-  link.download = `Shubh-Vivah-${sender}-${partner}-QR.png`.replace(/\s+/g, "-");
+  link.download = `${occasionLabel}-${sender}-${partner}-QR.png`.replace(/\s+/g, "-");
   link.href = canvas.toDataURL("image/png", 1.0);
   link.click();
 }
@@ -412,7 +416,38 @@ const DEFAULT_EVENTS = [
   },
 ];
 
-function useWeddingCountdown(targetDateStr: string) {
+function formatWeddingTime(raw?: string): string {
+  const val = (raw || "").trim();
+  if (!val) return "";
+  const match24 = val.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match24) return val;
+  const h24 = Number(match24[1]);
+  const mins = match24[2];
+  if (Number.isNaN(h24) || h24 < 0 || h24 > 23) return val;
+  const period = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${mins} ${period}`;
+}
+
+function to24HourTime(raw?: string): string {
+  const val = (raw || "").trim();
+  const match24 = val.match(/^(\d{1,2}):(\d{2})$/);
+  if (match24) {
+    return `${match24[1].padStart(2, "0")}:${match24[2]}`;
+  }
+  const match12 = val.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (match12) {
+    let h = Number(match12[1]);
+    const mins = match12[2];
+    const period = match12[3].toUpperCase();
+    if (period === "PM" && h < 12) h += 12;
+    if (period === "AM" && h === 12) h = 0;
+    return `${String(h).padStart(2, "0")}:${mins}`;
+  }
+  return "17:00";
+}
+
+function useWeddingCountdown(targetDateStr: string, targetTimeStr?: string) {
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -422,8 +457,11 @@ function useWeddingCountdown(targetDateStr: string) {
   });
 
   useEffect(() => {
+    const dateOnly = (targetDateStr || "").split("|")[0].trim();
+    const hhmm = to24HourTime(targetTimeStr);
     const compute = () => {
-      const target = new Date(`${targetDateStr}T17:00:00`).getTime();
+      if (!dateOnly) return;
+      const target = new Date(`${dateOnly}T${hhmm}:00`).getTime();
       if (Number.isNaN(target)) return;
       const diff = target - Date.now();
       if (diff <= 0) {
@@ -442,7 +480,7 @@ function useWeddingCountdown(targetDateStr: string) {
     compute();
     const timer = setInterval(compute, 1000);
     return () => clearInterval(timer);
-  }, [targetDateStr]);
+  }, [targetDateStr, targetTimeStr]);
 
   return timeLeft;
 }
@@ -468,7 +506,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
     website.extraData?.weddingAddress?.trim() || `${venueName}, ${cityName}`;
   const blessing =
     website.extraData?.weddingBlessing?.trim() ||
-    "|| श्री गणेशाय नमः || With the blessings of our elders";
+    "With the blessings of our parents & elders";
   const groomParents =
     website.extraData?.groomParents?.trim() ||
     "S/o Smt. & Shri Sharma Family";
@@ -479,20 +517,38 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
     website.extraData?.travelNote?.trim() ||
     "Nearest airport & railway station transfers are easily available via cab or hotel shuttle.";
 
-  const events =
+  const rawEvents =
     website.extraData?.weddingEvents && website.extraData.weddingEvents.length > 0
       ? website.extraData.weddingEvents
       : DEFAULT_EVENTS;
+  const events = rawEvents.map((ev) => ({
+    ...ev,
+    time: formatWeddingTime(ev.time),
+  }));
 
+  const rawMapUrl = website.extraData?.weddingMapUrl?.trim() || "";
   const mapQuery = encodeURIComponent(`${venueName}, ${cityName}`);
   const mapUrl =
-    website.extraData?.weddingMapUrl?.trim() ||
-    `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
-  const embedMapUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+    rawMapUrl || `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+  const coordsMatch = rawMapUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  const embedQuery = coordsMatch
+    ? `${coordsMatch[1]},${coordsMatch[2]}`
+    : mapQuery;
+  const embedMapUrl = `https://maps.google.com/maps?q=${embedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
   const parsedDate = formatSpecialDate(website.specialDate);
-  const displayDate = parsedDate?.formattedDate || website.specialDate;
-  const countdown = useWeddingCountdown(website.specialDate);
+  const rawDisplayDate = parsedDate?.formattedDate || website.specialDate;
+  const occasionLabel = parsedDate?.occasion && parsedDate.occasion !== "Special Day"
+    ? parsedDate.occasion
+    : "Wedding";
+  const weddingTime = formatWeddingTime(website.extraData?.weddingTime);
+  const displayDate = weddingTime
+    ? `${rawDisplayDate} • ${weddingTime}`
+    : rawDisplayDate;
+  const countdown = useWeddingCountdown(
+    website.specialDate,
+    website.extraData?.weddingTime
+  );
 
   useEffect(() => {
     const resolvedUrl =
@@ -517,6 +573,9 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
           "/images/wedding/wedding-mandap.webp",
           "/images/wedding/wedding-invite.webp",
         ];
+  const couplePortrait =
+    website.extraData?.weddingPortrait?.trim() ||
+    "/images/wedding/wedding-cartoon-couple.webp";
 
   const handleCopyAddress = async () => {
     try {
@@ -673,47 +732,14 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
             }`}
           />
 
-          {/* Sacred Temple Jharokha Arch + Real Golden Kalash */}
-          <div className="mx-auto mb-5 flex flex-col items-center">
-            <div className="relative flex h-36 w-48 items-center justify-center">
-              <svg
-                viewBox="0 0 180 130"
-                className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-sm"
-                fill="none"
-                aria-hidden="true"
-              >
-                {/* Cusped Rajput / Temple Jharokha Arch */}
-                <path
-                  d="M18 124 V66 C18 46, 36 38, 48 34 C56 20, 74 12, 90 6 C106 12, 124 20, 132 34 C144 38, 162 46, 162 66 V124"
-                  stroke="#D4AF37"
-                  strokeWidth="2.2"
-                  fill={nightMode ? "rgba(212,175,55,0.06)" : "rgba(252,248,240,0.55)"}
-                />
-                <path
-                  d="M26 124 V68 C26 52, 40 44, 52 40 C60 28, 76 20, 90 14 C104 20, 120 28, 128 40 C140 44, 154 52, 154 68 V124"
-                  stroke="#D4AF37"
-                  strokeOpacity="0.45"
-                  strokeWidth="1.2"
-                />
-                <line x1="12" y1="124" x2="168" y2="124" stroke="#D4AF37" strokeWidth="2" />
-                <circle cx="90" cy="24" r="3" fill="#D4AF37" />
-              </svg>
-
-              {/* Real Photorealistic Golden Kalash */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/wedding/wedding-kalash.webp"
-                alt="Sacred Indian wedding Kalash"
-                className={`relative z-10 mt-5 h-20 w-20 object-contain sm:h-22 sm:w-22 ${
-                  nightMode ? "rounded-full bg-[#FCF8F0]/90 p-1" : "mix-blend-multiply"
-                }`}
-              />
-            </div>
-
-            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#4E1818]/5 px-4 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-[#8A5A2B]">
-              <Sparkles className="h-3 w-3 text-[#D4AF37]" />
-              Royal Wedding Invitation
-            </span>
+          {/* Delicate Top Gold Ornamental Flourish */}
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 mt-2 flex w-40 items-center justify-center gap-2 text-[#D4AF37]"
+          >
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]" />
           </div>
 
           <motion.p
@@ -876,8 +902,8 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
               <div className="h-52 w-52 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#FAF3E6] p-1.5 shadow-xl sm:h-60 sm:w-60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/wedding/wedding-cartoon-couple.webp"
-                  alt={`${website.names.sender} and ${website.names.partner} cute wedding illustration`}
+                  src={couplePortrait}
+                  alt={`${website.names.sender} and ${website.names.partner} wedding portrait`}
                   className="h-full w-full rounded-full object-cover"
                 />
               </div>
@@ -1200,7 +1226,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
             <Heart className="-ml-2 h-4 w-4" />
           </div>
           <h3 className="font-serif text-2xl font-bold tracking-tight text-[#FAF6F0] drop-shadow sm:text-4xl">
-            Official Royal Wedding QR Card
+            Official {occasionLabel} QR Card
           </h3>
           <p className="mx-auto mt-2 max-w-lg text-xs text-rose-100/85 sm:text-sm">
             Includes all ceremony timings, venue details, and a scannable QR
@@ -1263,8 +1289,8 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                     <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/75 bg-[#FAF3E6] shadow-md">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/images/wedding/wedding-cartoon-couple.webp"
-                        alt="Couple illustration"
+                        src={couplePortrait}
+                        alt="Couple portrait"
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -1418,6 +1444,8 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                     venueName,
                     cityName,
                     events,
+                    portraitUrl: couplePortrait,
+                    occasionLabel,
                   });
                   setDownloadedCard(true);
                   setTimeout(() => setDownloadedCard(false), 2500);
@@ -1444,7 +1472,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
 
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                `✨ *Shubh Vivah Invitation* ✨\n\nWith the blessings of our families, *${website.names.sender} & ${website.names.partner}* warmly invite you to join our wedding celebrations on *${displayDate}* at *${venueName}, ${cityName}*.\n\nOpen our royal digital invite, ceremony schedule, Google Maps directions & RSVP here:\n${shareUrl}`
+                `✨ *${occasionLabel} Invitation* ✨\n\nWith the blessings of our families, *${website.names.sender} & ${website.names.partner}* warmly invite you to join our celebrations on *${displayDate}* at *${venueName}, ${cityName}*.\n\nOpen our royal digital invite, ceremony schedule, Google Maps directions & RSVP here:\n${shareUrl}`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
