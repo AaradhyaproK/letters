@@ -161,9 +161,6 @@ export function FloatingWhatsApp() {
                   <p className="font-serif text-sm font-bold leading-tight">
                     LoveLink AI Assistant
                   </p>
-                  <p className="text-[11px] text-rose-100/80">
-                    Instant answers • Templates, ₹49 pricing &amp; notes
-                  </p>
                 </div>
               </div>
 
