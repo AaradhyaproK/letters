@@ -41,10 +41,9 @@ export default function TermsPage() {
               <p className="mt-1.5">
                 All prices are listed in Indian Rupees (INR). Personal keepsake
                 templates start at ₹49 (and Royal Wedding Invite at ₹199),
-                including 1-year hosting and up to 5 photos, with optional
-                add-ons of ₹10 each for a Custom URL, Secret Password Lock, and
-                every additional 5 photos (up to 20 photos). Payments are
-                processed securely via Razorpay.
+                including up to 5 photos, with optional add-ons of ₹10 each for
+                a Custom URL, Secret Password Lock, and every additional 5 photos
+                (up to 20 photos). Payments are processed securely via Razorpay.
               </p>
             </section>
 
@@ -64,23 +63,15 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="font-serif text-lg font-bold text-rose-950">
-                4. Hosting Duration, Renewal &amp; Expiry Deletion
+              <h2 className="font-serif text-lg font-bold text-[#2A1118]">
+                4. Managing, Editing &amp; Deleting Your Page
               </h2>
               <p className="mt-1.5">
-                Every purchased LoveLink page includes active hosting for{" "}
-                <strong>1 full year (365 days)</strong> from the date of
-                creation. Before your 1-year term expires, we will notify you at
-                your registered email address. If you wish to preserve your
-                website, photos, and voice note beyond 1 year, you may renew
-                hosting for <strong>₹29/year</strong>. If not renewed after our
-                reminder notice, the link and all associated photos, voice
-                notes, and text data will be permanently deleted and cannot be
-                recovered. You may also edit or permanently delete your page
-                anytime before expiry via{" "}
+                You may edit your message, photos, or permanently delete your
+                page and all associated media anytime via{" "}
                 <a
                   href="/manage"
-                  className="font-semibold text-rose-600 underline"
+                  className="font-semibold text-[#7A1830] underline"
                 >
                   /manage
                 </a>

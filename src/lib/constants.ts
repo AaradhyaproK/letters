@@ -111,15 +111,15 @@ export const PRICING_PLANS: PricingPlan[] = [
     name: "LoveLink Base",
     price: 49,
     originalPrice: 49,
-    tagline: "1 custom website • 1-year hosting included",
+    tagline: "1 custom website • instant delivery",
     isPremium: false,
     maxPhotos: 20,
     features: [
-      "Choose 1 of 5 Interactive Templates",
+      "Choose Your Interactive Template",
       "Up to 5 Photos Included (+₹10 per 5 extra)",
       "60s Personal Voice Note Included",
       "3 Downloadable QR Card PNGs",
-      "1-Year Hosting & Instant /s/ Link",
+      "Instant Shareable /s/ Link",
     ],
   },
   {
@@ -136,7 +136,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Custom Link (/s/your-name) (+₹10)",
       "OR Secret Password Lock (+₹10)",
       "Up to 5 Photos Included (+₹10 per 5 extra)",
-      "1-Year Hosting & Printable QR Cards",
+      "Printable QR Cards Included",
     ],
   },
   {
@@ -152,7 +152,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Custom Link (/s/your-name) (+₹10)",
       "Secret Password Lock (+₹10)",
       "60s Voice Note & Printable QR Cards",
-      "1-Year Hosting & /manage Control",
+      "Full /manage Edit & Delete Control",
     ],
   },
 ];
@@ -385,7 +385,7 @@ export const TESTIMONIALS = [
 export const FAQS = [
   {
     q: "What exactly do I get for ₹49?",
-    a: "You get one private, interactive gift website hosted for 1 full year using your choice of any 1 of our 5 templates, up to 5 photos (with optional +₹10 packs for up to 20 photos), a 60-second recorded voice note, an instant shareable link, and 3 downloadable PNG QR keepsake cards.",
+    a: "You get one private, interactive keepsake website using your choice of template, up to 5 photos (with optional +₹10 packs for up to 20 photos), a 60-second recorded voice note, an instant shareable link, and 3 downloadable PNG QR keepsake cards.",
   },
   {
     q: "Do you print or deliver the QR card to my address?",
@@ -400,7 +400,7 @@ export const FAQS = [
     a: "Each ₹49–₹69 purchase creates one website with one chosen template. You can edit your text, photos, and voice note (or permanently delete your page and media) anytime via your private edit link or /manage.",
   },
   {
-    q: "What happens after 1 year of hosting?",
-    a: "We send a reminder to your registered email before your 365-day hosting period ends. You can keep the site live by renewing for ₹29/year, or if not renewed, the link and all uploaded photos and voice notes are permanently deleted.",
+    q: "Can I add a personal voice note and downloadable QR card?",
+    a: "Yes! Every order includes a real-time recorded personal voice note that plays right inside your page, plus 3 high-resolution PNG QR keepsake cards you can download immediately after checkout.",
   },
 ];

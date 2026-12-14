@@ -320,9 +320,8 @@ export default function HomePage() {
                 Pay Once. No Subscriptions.
               </h2>
               <p className="mt-3 text-sm text-[#2A1118]/70 sm:text-base">
-                Every purchase creates one custom gift website hosted for 1 full
-                year (365 days), including your 60s voice note and downloadable
-                QR keepsake cards.
+                Every purchase creates one custom keepsake website, including
+                your 60s voice note and downloadable QR keepsake cards.
               </p>
             </div>
 
@@ -355,7 +354,7 @@ export default function HomePage() {
                         ₹{plan.price}
                       </span>
                       <span className="rounded-full bg-[#4E1818]/10 px-2.5 py-0.5 text-xs font-semibold text-[#4E1818]">
-                        One-time • 1-Year Hosting
+                        One-time payment
                       </span>
                     </div>
                   </div>
@@ -389,8 +388,6 @@ export default function HomePage() {
             <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-[#2A1118]/70">
               LoveLink is a 100% digital gift — QR keepsake cards are
               downloaded as high-resolution PNGs for sharing or local printing.
-              Before your 1-year hosting ends, we email you a reminder; you can
-              renew for ₹29/year or download your cards anytime before expiry.
             </p>
           </div>
         </section>

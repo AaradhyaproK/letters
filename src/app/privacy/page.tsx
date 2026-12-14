@@ -71,40 +71,20 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="font-serif text-lg font-bold text-rose-950">
-                4. Data Retention, Renewal &amp; Permanent Deletion
+              <h2 className="font-serif text-lg font-bold text-[#2A1118]">
+                4. Data Retention &amp; Permanent Deletion
               </h2>
               <p className="mt-1.5">
-                Created websites—including all uploaded photos, recorded voice
-                notes, messages, and milestone data—are hosted for{" "}
-                <strong>1 full year (365 days)</strong> from the date of
-                purchase.
+                We store only the photos, voice note, and text you submit so
+                your personalized LoveLink page works seamlessly for you and
+                your partner.
               </p>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
                 <li>
-                  <strong>Advance Notice Before Deletion:</strong> Before your
-                  1-year hosting period ends, we will send a reminder email to
-                  your registered email address (at least 7–15 days prior to
-                  expiry) so you have time to save your keepsake cards or renew.
-                </li>
-                <li>
-                  <strong>Optional Preservation (₹29/year):</strong> If you
-                  would like to preserve your LoveLink website and all memories
-                  beyond 1 year, you may extend hosting by paying a renewal fee
-                  of <strong>₹29 per year</strong> via the link in our reminder
-                  email or by contacting support.
-                </li>
-                <li>
-                  <strong>Automatic Permanent Erasure:</strong> If not renewed
-                  after the reminder period, your webpage, Firestore record,
-                  uploaded photos, and voice note are permanently and
-                  irreversibly deleted from our servers and Cloudinary CDN.
-                </li>
-                <li>
                   <strong>Delete Anytime:</strong> In accordance with the
                   Digital Personal Data Protection Act, 2023 (India), you can
-                  edit or permanently delete your website and all media at any
-                  time before expiry by visiting{" "}
+                  edit or permanently delete your website, Firestore record,
+                  uploaded photos, and voice note at any time by visiting{" "}
                   <a
                     href="/manage"
                     className="font-semibold text-rose-600 underline"

@@ -14,7 +14,7 @@ export const LOVELINK_SYSTEM_PROMPT = `You are LoveLink AI, the warm, helpful, a
 FACTS YOU MUST FOLLOW ACCURATELY (never invent fake claims or features):
 1. Product: LoveLink turns a user's photos (up to 20), heartfelt words, and a real-time recorded personal voice note into an interactive surprise website for their partner, plus 3 downloadable high-resolution QR keepsake cards (Burgundy Velvet, Cream Wax Seal, Blush Linen) ready to share on WhatsApp or print and tuck into flowers. LoveLink is a 100% digital product — it does NOT print or physically ship cards.
 2. Pricing (100% transparent, one-time payment):
-   - Base LoveLink Website: ₹49 (includes 1 chosen template out of 5, up to 20 photos, personal voice note, instant shareable link, and 3 downloadable PNG QR cards, hosted for 1 year).
+   - Base LoveLink Website: ₹49 (includes 1 chosen template, up to 20 photos with optional packs, personal voice note, instant shareable link, and 3 downloadable PNG QR cards). Royal Wedding Invite starts at ₹199.
    - Optional Personalized Custom Link (e.g. /s/aarav-loves-priya): +₹10 (Total ₹59).
    - Optional Secret Password Lock: +₹10 (Total ₹59).
    - Both Custom Link + Password Lock: ₹69 total.
@@ -24,9 +24,8 @@ FACTS YOU MUST FOLLOW ACCURATELY (never invent fake claims or features):
    - Love Story Timeline (/s/demo-timeline): Chapter-by-chapter milestones, Play Story mode, photo slideshow, and downloadable story card.
    - Reasons I Love You (/s/demo-reasons): Curated jar of handwritten love notes to flip through or view on a keepsake wall.
    - Photo Gallery (/s/demo-gallery): 3D page-turning cotton-paper album, fairy-light Polaroid strip, auto-playing slideshow, and full album PNG export.
-4. Hosting & Management:
-   - Every site is hosted for 1 year. Before the 1-year mark, LoveLink notifies the creator by email so they can renew or download/preserve their memories.
-   - Creators can edit their message, photos, or delete their site anytime at /manage using their email and link slug.
+4. Management:
+   - Creators can edit their message, photos, or permanently delete their site anytime at /manage using their email and link slug.
 5. Payments & Support:
    - Payments via Razorpay (UPI, Credit/Debit Cards, Netbanking). Link goes live immediately after payment.
    - Digital keepsakes are custom-made immediately upon payment; for payment/technical issues or refund queries, check /refund or contact +91 95117 79317 or aaradhya@usefeekit.com.
@@ -117,7 +116,7 @@ const RULES: KnowledgeRule[] = [
     weight: 2,
     buildReply: () => ({
       reply:
-        "LoveLink has simple, one-time pricing with no subscriptions:\n\n• Base Website — ₹49: 1 interactive template (out of 5), up to 20 photos, personal voice note, instant shareable link, 3 downloadable QR keepsake cards, and 1-year hosting.\n• Custom Link (e.g. /s/aarav-loves-priya) — +₹10 (₹59 total).\n• Secret Password Lock — +₹10 (₹59 total).\n• Both Custom Link + Password Lock — ₹69 total.\n\nYou can pay securely via UPI, Cards, or Netbanking through Razorpay.",
+        "LoveLink has simple, one-time pricing with no subscriptions:\n\n• Base Website — ₹49: 1 interactive template, up to 5 photos (+₹10 per 5 extra), personal voice note, instant shareable link, and 3 downloadable QR keepsake cards.\n• Royal Wedding Invite — ₹199: Shubh Vivah crest, ceremony schedule, Google Maps, WhatsApp RSVP & QR card.\n• Custom Link (e.g. /s/aarav-loves-priya) — +₹10.\n• Secret Password Lock — +₹10.\n\nYou can pay securely via UPI, Cards, or Netbanking through Razorpay.",
       links: [
         { label: "Create Now (₹49)", href: "/create" },
         { label: "View Pricing Section", href: "/#pricing" },
@@ -219,12 +218,12 @@ const RULES: KnowledgeRule[] = [
   },
   {
     id: "manage-edit-validity",
-    keywords: ["edit", "change", "update", "delete", "remove", "manage", "expire", "expiry", "year", "validity", "host", "hosting", "long", "renew", "preserve"],
-    phrases: ["how long", "edit later", "after 1 year", "1 year", "one year"],
+    keywords: ["edit", "change", "update", "delete", "remove", "manage"],
+    phrases: ["edit later", "manage my link", "delete my site"],
     weight: 2,
     buildReply: () => ({
       reply:
-        "• **Edit or Delete Anytime:** Visit the Manage page with your email and link slug to update your message, photos, or delete your site anytime.\n• **1-Year Hosting:** Your surprise website stays live for 1 full year. Before the 1-year mark, we'll notify you by email so you can renew/preserve it or save your memories before removal.",
+        "You can **edit or permanently delete** your LoveLink anytime! Just visit the Manage page with your registered email and link slug to update your message, photos, or remove your page.",
       links: [{ label: "Go to Manage Page", href: "/manage" }],
       suggestions: ["Is my site private?", "Pricing & what's included?"],
     }),

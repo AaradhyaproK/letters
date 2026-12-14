@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   {
     href: "/#faq",
     label: "FAQ",
-    subtitle: "Hosting, QR cards & privacy answers",
+    subtitle: "QR cards, templates & privacy answers",
     icon: HelpCircle,
   },
   {
