@@ -58,6 +58,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [
+      { url: "/favicon-love.gif", type: "image/gif" },
+      { url: "/images/logo.png", type: "image/png" },
+    ],
+    apple: "/images/logo.png",
+  },
   openGraph: {
     title:
       "LoveLink — Gift a Personalized Love Story, Valentine & Birthday Website",

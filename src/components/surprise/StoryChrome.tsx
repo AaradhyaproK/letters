@@ -519,7 +519,7 @@ export function PolaroidLoveNote({
 
 export function StoryFooter() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-gradient-to-b from-[#6e1234] to-[#3a071b] pb-12 pt-14 text-center text-white">
+    <footer className="relative mt-20 bg-gradient-to-b from-[#6e1234] to-[#3a071b] pb-12 pt-16 text-center text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-1 left-0 right-0 overflow-hidden leading-none"
@@ -531,6 +531,101 @@ export function StoryFooter() {
         >
           <path d="M0,0 C480,60 960,0 1440,45 L1440,0 L0,0 Z" />
         </svg>
+      </div>
+
+      {/* Animated Keepsake Envelope & Floating Hearts Centerpiece */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mx-auto -mt-28 mb-4 flex h-28 w-48 items-center justify-center"
+      >
+        {/* Warm Radial Glow */}
+        <motion.div
+          animate={{ scale: [1, 1.16, 1], opacity: [0.45, 0.75, 0.45] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute h-24 w-24 rounded-full bg-rose-400/35 blur-xl"
+        />
+
+        {/* Floating Rising Mini Hearts */}
+        {[
+          { left: "18%", delay: 0, size: "h-3.5 w-3.5", drift: -8 },
+          { left: "78%", delay: 0.9, size: "h-3 w-3", drift: 8 },
+          { left: "30%", delay: 1.6, size: "h-2.5 w-2.5", drift: -5 },
+          { left: "66%", delay: 2.2, size: "h-3.5 w-3.5", drift: 6 },
+        ].map((h, i) => (
+          <motion.div
+            key={i}
+            style={{ left: h.left }}
+            initial={{ y: 12, opacity: 0, scale: 0.6 }}
+            animate={{
+              y: [-4, -38],
+              x: [0, h.drift],
+              opacity: [0, 1, 0],
+              scale: [0.6, 1.1, 0.75],
+            }}
+            transition={{
+              duration: 2.8,
+              delay: h.delay,
+              repeat: Infinity,
+              ease: "easeOut",
+            }}
+            className="absolute bottom-8"
+          >
+            <Heart className={`${h.size} fill-rose-400 text-rose-300 drop-shadow`} />
+          </motion.div>
+        ))}
+
+        {/* Twinkling Sparkles */}
+        <motion.div
+          animate={{ rotate: [0, 18, 0], scale: [0.85, 1.2, 0.85], opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-9 top-3 text-amber-300"
+        >
+          <Sparkles className="h-4 w-4" />
+        </motion.div>
+        <motion.div
+          animate={{ rotate: [0, -18, 0], scale: [0.85, 1.2, 0.85], opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 2.6, delay: 0.7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute right-9 top-4 text-amber-200"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+        </motion.div>
+
+        {/* Central Bobbing Wax-Sealed Love Envelope */}
+        <motion.div
+          animate={{ y: [0, -6, 0], rotate: [-1.5, 1.5, -1.5] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+          className="relative flex h-20 w-28 items-center justify-center rounded-2xl border border-[#E5D7C6] bg-[#FAF6F0] shadow-2xl shadow-[#2A0510]/45"
+        >
+          {/* Envelope Flap Lines */}
+          <svg
+            viewBox="0 0 112 80"
+            className="absolute inset-0 h-full w-full"
+            fill="none"
+          >
+            <path
+              d="M4 6 L56 44 L108 6"
+              stroke="#DFCFC3"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M4 74 L42 42 M108 74 L70 42"
+              stroke="#EADFD5"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Pulsing Burgundy Wax Seal */}
+          <motion.div
+            animate={{ scale: [1, 1.12, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#881337] to-[#4E1818] shadow-md ring-2 ring-[#FAF6F0]"
+          >
+            <Heart className="h-4 w-4 fill-rose-200 text-rose-100" />
+          </motion.div>
+        </motion.div>
       </div>
 
       <div className="relative z-10 mx-auto max-w-xl px-4">
