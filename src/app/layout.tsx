@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import { AnimatedFavicon } from "@/components/AnimatedFavicon";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -62,10 +63,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [
-      { url: "/favicon-love.gif", type: "image/gif" },
-      { url: "/images/logo.png", type: "image/png" },
-    ],
+    icon: [{ url: "/favicon-love.gif", type: "image/gif" }],
+    shortcut: "/favicon-love.gif",
     apple: "/images/logo.png",
   },
   openGraph: {
@@ -105,6 +104,7 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${playfair.variable} ${dancingScript.variable}`}
     >
       <body className="min-h-screen bg-[#FAF6F0] text-[#2A1118] antialiased selection:bg-[#E8D0C9] selection:text-[#4E1818]">
+        <AnimatedFavicon />
         {children}
       </body>
     </html>
