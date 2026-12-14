@@ -27,11 +27,11 @@ const dancingScript = Dancing_Script({
 export const metadata: Metadata = {
   title: {
     default:
-      "Personalised Digital Gift for Your Partner (₹49) | LoveLink India",
+      "Say It Better Than Words Alone — Personalised Love Keepsake | LoveLink",
     template: "%s | LoveLink",
   },
   description:
-    "Turn your couple photos, a 60s voice note, and a heartfelt letter into a private gift website for your partner in 2 minutes. Instant WhatsApp link + printable QR card from ₹49.",
+    "LoveLink lets you turn a heartfelt letter, favourite photos, and a personal voice note into a private interactive keepsake for someone you love. Share with a private link or scannable QR card.",
   keywords: [
     "gift for girlfriend",
     "gift for wife",
@@ -67,9 +67,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title:
-      "LoveLink — Gift a Personalized Love Story, Valentine & Birthday Website",
+      "LoveLink — Say It Better Than Words Alone",
     description:
-      "Turn your couple photos and love letter into a heartfelt surprise website. Instant WhatsApp link starting at ₹49.",
+      "Turn your heartfelt letter, couple photos, and personal voice note into a private interactive keepsake — shared via private link or scannable QR card.",
     type: "website",
     siteName: "LoveLink",
     locale: "en_IN",
@@ -84,9 +84,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "LoveLink — Personalized Romantic Gift Websites Starting at ₹49",
+    title: "LoveLink — Say It Better Than Words Alone",
     description:
-      "Best Valentine's Day, Birthday & Anniversary surprise website for your partner in India.",
+      "Build a private, interactive keepsake with your heartfelt letter, favourite photos, and personal voice note for someone you love.",
     images: ["/images/dreamy-sunset-love-story.png"],
   },
 };

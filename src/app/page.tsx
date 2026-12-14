@@ -21,9 +21,10 @@ import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
 import { FAQS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Personalised Digital Gift for Your Partner (₹49) | LoveLink India",
+  title:
+    "Say It Better Than Words Alone — Personalised Love Keepsake | LoveLink",
   description:
-    "Turn your couple photos, a 60s voice note, and a heartfelt letter into a private gift website for your partner in 2 minutes. Instant WhatsApp link + printable QR card from ₹49.",
+    "LoveLink lets you turn a heartfelt letter, favourite photos, and a personal voice note into a private interactive keepsake for someone you love. Share with a private link or scannable QR card.",
   alternates: {
     canonical: "/",
   },
@@ -103,7 +104,7 @@ export default function HomePage() {
             <div className="text-center lg:col-span-7 lg:text-left">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
-                Personalised Digital Gift Website • ₹49 One-Time
+                Say It Better Than Words Alone
               </div>
 
               <h1 className="font-serif text-4xl font-bold leading-[1.18] tracking-tight text-[#2A1118] sm:text-5xl lg:text-6xl">
@@ -114,11 +115,12 @@ export default function HomePage() {
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#2A1118]/75 sm:text-lg lg:mx-0">
-                Some feelings are too real for a quick text. We simply give your
-                unspoken words, favourite photos, and 60-second voice note a
-                quiet, unforgettable home — a private gift website you can send
-                on WhatsApp or print as a QR card to tuck into flowers, starting
-                at ₹49.
+                Some feelings are too real for a quick text. LoveLink lets you
+                weave a heartfelt letter, favourite photos, and your personal
+                voice note into a private, interactive keepsake for someone you
+                love — no design skills or coding required. Share it with a
+                private link or a scannable QR card, and revisit the moment
+                anytime.
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row lg:justify-start">
@@ -126,7 +128,7 @@ export default function HomePage() {
                   href="/create"
                   className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-8 py-3.5 text-base font-semibold text-[#FAF6F0] shadow-xl shadow-[#4E1818]/25 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:w-auto"
                 >
-                  Create Your Gift Website — ₹49
+                  Craft Your Keepsake
                   <ArrowRight className="h-5 w-5" />
                 </Link>
                 <Link
@@ -141,15 +143,15 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[#2A1118]/75 sm:text-sm lg:justify-start">
                 <span className="inline-flex items-center gap-1.5">
                   <Mic className="h-4 w-4 text-[#7A1830]" />
-                  1 Website (1-Year Hosting) &amp; 60s Voice Note
+                  Heartfelt Letter &amp; Personal Voice Note
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <QrCode className="h-4 w-4 text-[#7A1830]" />
-                  Printable QR Card PNG Included
+                  Private Link &amp; Scannable QR Card
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-[#7A1830]" />
-                  Pay via UPI
+                  Revisit Anytime From Your Dashboard
                 </span>
               </div>
             </div>
@@ -408,10 +410,10 @@ export default function HomePage() {
                 Skip ordinary flowers and predictable chocolates. Whether you
                 are searching for a{" "}
                 <strong>unique gift for your girlfriend</strong>, a{" "}
-                <strong>heartfelt gift for your wife</strong>, or an
-                unforgettable <strong>Valentine&apos;s Day gift</strong> under
-                ₹100, LoveLink turns your photos, voice note, and love letter
-                into a private keepsake website and printable QR card in minutes.
+                <strong>heartfelt gift for your wife</strong>, or a deeply
+                personal <strong>Valentine&apos;s Day surprise</strong>,
+                LoveLink turns your photos, voice note, and unspoken thoughts
+                into a private keepsake they can open whenever they miss you.
               </p>
             </div>
 
@@ -444,7 +446,7 @@ export default function HomePage() {
                 },
                 {
                   title: "Gift for Boyfriend & Long-Distance",
-                  desc: "Share one private WhatsApp link anywhere in the world — with an optional secret password lock for just ₹10.",
+                  desc: "Share one private WhatsApp link anywhere in the world — protected by your own secret password lock.",
                   href: "/create",
                 },
               ].map((occ) => (
