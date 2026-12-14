@@ -1356,46 +1356,70 @@ export function CreateWizard({
   return (
     <div className="mx-auto max-w-3xl">
       {/* Progress Bar */}
-      <nav aria-label="Creation progress" className="mb-6 pt-3 sm:mb-8">
-        <ol className="grid grid-cols-5 gap-2">
-          {STEPS.map((label, idx) => {
-            const num = idx + 1;
-            const isCurrent = step === num;
-            const isDone = step > num;
-            return (
-              <li
-                key={label}
-                aria-current={isCurrent ? "step" : undefined}
-                className="flex flex-col items-center text-center"
-              >
-                <button
-                  type="button"
-                  onClick={() => (num < step || (isEditingCreated && num <= 4)) && goToStep(num)}
-                  disabled={!isEditingCreated && num > step}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all ${
-                    isCurrent
-                      ? "bg-gradient-romantic text-[#FAF6F0] shadow-md shadow-[#4E1818]/25 ring-4 ring-[#4E1818]/10"
-                      : isDone
-                      ? "bg-[#7A1830] text-[#FAF6F0]"
-                      : "border border-[#DFCFC3] bg-white text-[#4E1818]/45"
-                  }`}
+      <nav aria-label="Creation progress" className="mb-6 pt-2 sm:mb-8">
+        <div className="relative mx-auto max-w-2xl px-2">
+          {/* Background track connecting step 1 to step 5 */}
+          <div
+            aria-hidden="true"
+            className="absolute left-[10%] right-[10%] top-[18px] h-[2px] rounded-full bg-[#EADCD2]"
+          >
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#7A1830] via-[#9B2240] to-[#D4AF37] transition-all duration-500 ease-out"
+              style={{
+                width: `${((step - 1) / (STEPS.length - 1)) * 100}%`,
+              }}
+            />
+          </div>
+
+          <ol className="relative z-10 grid grid-cols-5 gap-1 sm:gap-2">
+            {STEPS.map((label, idx) => {
+              const num = idx + 1;
+              const isCurrent = step === num;
+              const isDone = step > num;
+              const canJump = num < step || (isEditingCreated && num <= 4);
+              return (
+                <li
+                  key={label}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className="flex flex-col items-center text-center"
                 >
-                  {isDone ? <Check className="h-4 w-4" /> : num}
-                </button>
-                <span
-                  className={`mt-1.5 hidden text-[11px] font-semibold sm:block ${
-                    isCurrent ? "text-[#7A1830]" : "text-[#2A1118]/50"
-                  }`}
-                >
-                  {label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-2.5 text-center text-xs font-bold text-[#7A1830] sm:hidden">
-          Step {step} of {STEPS.length}: {STEPS[step - 1]}
-        </p>
+                  <button
+                    type="button"
+                    onClick={() => canJump && goToStep(num)}
+                    disabled={!isEditingCreated && num > step}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${
+                      isCurrent
+                        ? "scale-105 border border-[#D4AF37]/70 bg-gradient-romantic text-[#FAF6F0] shadow-md shadow-[#4E1818]/25 ring-4 ring-[#D4AF37]/20"
+                        : isDone
+                        ? "bg-[#7A1830] text-[#FAF6F0] shadow-xs hover:scale-105 hover:ring-4 hover:ring-[#7A1830]/15"
+                        : "border border-[#DFCFC3] bg-[#FFFDF9] text-[#4E1818]/45"
+                    }`}
+                  >
+                    {isDone ? <Check className="h-4 w-4 stroke-[2.5]" /> : num}
+                  </button>
+                  <span
+                    className={`mt-2 hidden text-[11px] tracking-wide transition-colors sm:block ${
+                      isCurrent
+                        ? "font-bold text-[#7A1830]"
+                        : isDone
+                        ? "font-semibold text-[#4E1818]/80"
+                        : "font-medium text-[#2A1118]/45"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="mt-3 flex justify-center sm:hidden">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D3C5] bg-white/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-[#7A1830] shadow-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+            Step {step} of {STEPS.length} • {STEPS[step - 1]}
+          </span>
+        </div>
       </nav>
 
       {/* Wizard Card */}
@@ -1701,7 +1725,7 @@ export function CreateWizard({
 
                 {/* Template-Specific Fields */}
                 {template === "wedding" && (
-                  <div className="space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50/40 p-4">
+                  <div className="space-y-4 border-t border-rose-100 pt-5">
                     <p className="text-sm font-bold text-[#4E1818]">
                       Royal Wedding Invitation Details
                     </p>

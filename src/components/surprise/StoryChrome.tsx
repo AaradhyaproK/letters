@@ -226,29 +226,38 @@ export function MemorySlideshow({
 
   return (
     <>
-      <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-rose-950 shadow-xl shadow-rose-500/15">
+      <div className="group relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl bg-[#1F0B12] shadow-xl shadow-rose-500/15 sm:h-[480px]">
+        {/* Soft ambient blurred backdrop so portrait/square photos fill the frame naturally without cropping */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={currentPhoto}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+        />
+
         <AnimatePresence mode="wait">
           <motion.img
             key={currentPhoto}
             src={currentPhoto}
             alt={`Memory ${index + 1} with ${partnerName}`}
-            initial={{ opacity: 0.35, scale: 1.04 }}
+            initial={{ opacity: 0.35, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0.35 }}
-            transition={{ duration: 0.6 }}
-            className="h-full w-full object-cover"
+            transition={{ duration: 0.5 }}
+            className="relative z-10 h-full w-full object-contain"
           />
         </AnimatePresence>
 
         {/* Warm bokeh gradient */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-rose-950/50 via-transparent to-rose-900/20" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-rose-950/45 via-transparent to-rose-900/15" />
 
         {/* Center Play/Pause Slideshow Button */}
         <button
           type="button"
           onClick={() => setAutoPlay((v) => !v)}
           aria-label={autoPlay ? "Pause photo slideshow" : "Play photo slideshow"}
-          className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/80 bg-black/30 text-white backdrop-blur-md transition-transform hover:scale-110"
+          className="absolute left-1/2 top-1/2 z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/80 bg-black/30 text-white backdrop-blur-md transition-transform hover:scale-110"
         >
           {autoPlay ? (
             <Pause className="h-6 w-6" />
@@ -258,7 +267,7 @@ export function MemorySlideshow({
         </button>
 
         {/* Bottom Controls */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+        <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             {photos.slice(0, 8).map((_, i) => (
               <button

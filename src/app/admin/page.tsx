@@ -21,6 +21,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Tag,
@@ -57,6 +58,48 @@ export default function AdminDashboardPage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+  const [challenge, setChallenge] = useState<{
+    question: string;
+    token: string;
+  } | null>(null);
+  const [challengeAnswer, setChallengeAnswer] = useState("");
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(null);
+
+  const fetchLoginGuard = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/login-guard");
+      const data = await res.json();
+      if (data.challenge) {
+        setChallenge(data.challenge);
+        setChallengeAnswer("");
+      }
+      if (data.locked && data.retryAfterSeconds > 0) {
+        setLockoutSeconds(data.retryAfterSeconds);
+      } else {
+        setLockoutSeconds(0);
+      }
+      if (typeof data.attemptsRemaining === "number") {
+        setAttemptsRemaining(data.attemptsRemaining);
+      }
+    } catch {
+      // Ignore transient network errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authReady && !user) {
+      fetchLoginGuard();
+    }
+  }, [authReady, user, fetchLoginGuard]);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setLockoutSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutSeconds]);
 
   // Data state
   const [websites, setWebsites] = useState<WebsiteData[]>([]);
@@ -265,14 +308,116 @@ export default function AdminDashboardPage() {
       );
       return;
     }
+    if (lockoutSeconds > 0) {
+      setLoginError(
+        `Too many failed attempts. Please wait ${Math.ceil(
+          lockoutSeconds / 60
+        )} minute(s).`
+      );
+      return;
+    }
+    if (!challenge?.token || !challengeAnswer.trim()) {
+      setLoginError("Please complete the security verification first.");
+      return;
+    }
+
     setLoggingIn(true);
     setLoginError(null);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-    } catch (err) {
-      setLoginError(
-        err instanceof Error ? err.message : "Invalid admin credentials."
+      // 1. Server-side rate limit + human challenge verification
+      const guardRes = await fetch("/api/admin/login-guard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify_attempt",
+          email: email.trim(),
+          challengeToken: challenge.token,
+          challengeAnswer: challengeAnswer.trim(),
+        }),
+      });
+      const guardData = await guardRes.json();
+      if (!guardRes.ok || !guardData.allowed) {
+        if (guardData.challenge) {
+          setChallenge(guardData.challenge);
+          setChallengeAnswer("");
+        }
+        if (guardData.retryAfterSeconds > 0) {
+          setLockoutSeconds(guardData.retryAfterSeconds);
+        }
+        setLoginError(
+          guardData.error || "Security verification failed. Please try again."
+        );
+        return;
+      }
+
+      // 2. Firebase Auth sign-in
+      const cred = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
       );
+      const token = await cred.user.getIdToken();
+
+      // 3. Verify account is actually an admin & clear failure counters
+      const successRes = await fetch("/api/admin/login-guard", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: "record_success",
+          email: email.trim(),
+        }),
+      });
+
+      if (!successRes.ok) {
+        await signOut(auth);
+        await fetchLoginGuard();
+        setLoginError("This account does not have admin privileges.");
+        return;
+      }
+
+      setAttemptsRemaining(null);
+      setLockoutSeconds(0);
+    } catch {
+      // Record failed attempt on server and refresh challenge
+      try {
+        const failRes = await fetch("/api/admin/login-guard", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "record_failure",
+            email: email.trim(),
+          }),
+        });
+        const failData = await failRes.json();
+        if (failData.challenge) {
+          setChallenge(failData.challenge);
+          setChallengeAnswer("");
+        }
+        if (failData.retryAfterSeconds > 0) {
+          setLockoutSeconds(failData.retryAfterSeconds);
+          setLoginError(
+            `Too many failed attempts. Login locked for ${Math.ceil(
+              failData.retryAfterSeconds / 60
+            )} minute(s).`
+          );
+        } else {
+          const rem =
+            typeof failData.attemptsRemaining === "number"
+              ? failData.attemptsRemaining
+              : null;
+          setAttemptsRemaining(rem);
+          setLoginError(
+            rem !== null
+              ? `Invalid admin credentials. ${rem} attempt(s) remaining before temporary lockout.`
+              : "Invalid admin credentials."
+          );
+        }
+      } catch {
+        setLoginError("Invalid admin credentials.");
+      }
     } finally {
       setLoggingIn(false);
     }
@@ -485,14 +630,68 @@ export default function AdminDashboardPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-rose-200 px-4 text-rose-950 outline-none focus:border-rose-500"
+                  disabled={lockoutSeconds > 0}
+                  className="min-h-[48px] w-full rounded-xl border border-rose-200 px-4 text-rose-950 outline-none focus:border-rose-500 disabled:bg-stone-50"
                 />
               </div>
 
+              {/* Human Verification Challenge */}
+              <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="admin-challenge"
+                    className="flex items-center gap-1.5 text-xs font-bold text-rose-950"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    Security Verification
+                  </label>
+                  <button
+                    type="button"
+                    onClick={fetchLoginGuard}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 hover:text-rose-950"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    New check
+                  </button>
+                </div>
+
+                <div className="mt-2 flex items-center gap-2.5">
+                  <div className="shrink-0 rounded-xl border border-rose-200 bg-white px-3.5 py-2.5 font-mono text-sm font-extrabold text-rose-950">
+                    {challenge ? `${challenge.question} = ?` : "..."}
+                  </div>
+                  <input
+                    id="admin-challenge"
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    disabled={lockoutSeconds > 0}
+                    value={challengeAnswer}
+                    onChange={(e) => setChallengeAnswer(e.target.value)}
+                    placeholder="Enter answer"
+                    className="min-h-[42px] w-full rounded-xl border border-rose-200 bg-white px-3.5 text-sm font-semibold text-rose-950 outline-none focus:border-rose-500 disabled:bg-stone-50"
+                  />
+                </div>
+                {attemptsRemaining !== null &&
+                  attemptsRemaining > 0 &&
+                  attemptsRemaining < 5 && (
+                    <p className="mt-1.5 text-[11px] font-medium text-amber-700">
+                      {attemptsRemaining} attempt(s) remaining before temporary lockout.
+                    </p>
+                  )}
+              </div>
+
+              {lockoutSeconds > 0 && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-xs font-bold text-amber-900">
+                  Login temporarily locked. Try again in{" "}
+                  {Math.floor(lockoutSeconds / 60)}:
+                  {String(lockoutSeconds % 60).padStart(2, "0")}.
+                </div>
+              )}
+
               <button
                 type="submit"
-                disabled={loggingIn}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3 text-sm font-bold text-white shadow-lg"
+                disabled={loggingIn || lockoutSeconds > 0}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3 text-sm font-bold text-white shadow-lg disabled:opacity-50"
               >
                 {loggingIn ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
