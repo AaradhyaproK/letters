@@ -103,7 +103,7 @@ export function GalleryTemplate({
   return (
     <div className="space-y-8">
       <section
-        className={`rounded-[2rem] border p-5 shadow-2xl sm:p-8 ${
+        className={`overflow-hidden rounded-[2rem] border p-5 shadow-2xl sm:p-8 ${
           nightMode
             ? "border-rose-900/60 bg-[#2a1224]/95 text-rose-50"
             : "border-rose-100 bg-white/95 text-rose-950 shadow-rose-500/10"
@@ -188,9 +188,9 @@ export function GalleryTemplate({
           )}
         </div>
 
-        {/* Mode 0: Luxury Interactive Flip-Page Photo Album */}
+        {/* Mode 0: Luxury Interactive Flip-Page Photo Album (Edge-to-edge seamless) */}
         {viewMode === "album" && photos.length > 0 && (
-          <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#4F101A] via-[#6B1523] to-[#360911] px-4 py-8 text-[#FAF6F0] shadow-2xl sm:px-8 sm:py-10">
+          <div className="relative -mx-5 -mb-5 mt-5 overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-[#4F101A] via-[#6B1523] to-[#360911] px-4 py-8 text-[#FAF6F0] sm:-mx-8 sm:-mb-8 sm:mt-6 sm:px-8 sm:py-10">
             {/* Floating Golden Sparkles */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               {[
@@ -343,9 +343,9 @@ export function GalleryTemplate({
                 </div>
               </div>
 
-              {/* Album Navigation Controls */}
+              {/* Album Navigation Controls — Single Clean Row */}
               {photos.length > 1 && (
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-7 flex items-center justify-between gap-2 sm:justify-center sm:gap-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -355,13 +355,14 @@ export function GalleryTemplate({
                         (prev) => (prev - 1 + photos.length) % photos.length
                       );
                     }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-amber-200/45 bg-[#360911]/85 px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-colors hover:bg-[#360911]"
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-200/45 bg-[#360911]/85 px-3.5 py-2 text-xs font-bold text-[#FAF6F0] shadow-md outline-none transition-colors hover:bg-[#360911] focus-visible:ring-2 focus-visible:ring-amber-200 sm:min-h-[42px] sm:px-4"
                   >
-                    <ChevronLeft className="h-4 w-4" />
-                    Prev Page
+                    <ChevronLeft className="h-4 w-4 shrink-0" />
+                    <span>Prev</span>
+                    <span className="hidden sm:inline">Page</span>
                   </button>
 
-                  <div className="flex items-center gap-1.5 px-2">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 px-1">
                     {photos.map((_, i) => (
                       <button
                         key={i}
@@ -372,9 +373,9 @@ export function GalleryTemplate({
                           setAlbumPage(i);
                         }}
                         aria-label={`Open album page ${i + 1}`}
-                        className={`h-2 rounded-full transition-all ${
+                        className={`h-2 rounded-full outline-none transition-all ${
                           i === albumPage
-                            ? "w-6 bg-amber-200"
+                            ? "w-5 bg-amber-200 sm:w-6"
                             : "w-2 bg-white/35 hover:bg-white/65"
                         }`}
                       />
@@ -388,10 +389,10 @@ export function GalleryTemplate({
                       setFlipLeafKey((k) => k + 1);
                       setAlbumPage((prev) => (prev + 1) % photos.length);
                     }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#FAF6F0] px-5 py-2 text-xs font-bold text-[#4E1818] shadow-lg transition-transform hover:scale-[1.03] hover:bg-white active:scale-95"
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#FAF6F0] px-3.5 py-2 text-xs font-bold text-[#4E1818] shadow-lg outline-none transition-transform hover:scale-[1.03] hover:bg-white focus-visible:ring-2 focus-visible:ring-amber-200 active:scale-95 sm:min-h-[42px] sm:px-5"
                   >
-                    Turn Page
-                    <ChevronRight className="h-4 w-4" />
+                    <span>Turn Page</span>
+                    <ChevronRight className="h-4 w-4 shrink-0" />
                   </button>
                 </div>
               )}

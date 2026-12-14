@@ -2694,22 +2694,22 @@ export function CreateWizard({
       >
         <div className="flex h-full flex-col">
           {/* Sticky Preview Top Bar */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#2b0718] px-4 py-3 text-white sm:px-6">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-rose-200">
-                <Eye className="h-3.5 w-3.5" />
-                {previewDemoId ? "Template Demo" : "Your Live Build"}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#2b0718] px-3 py-2.5 text-white sm:gap-3 sm:px-6 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-rose-200">
+                <Eye className="h-3.5 w-3.5 shrink-0" />
+                {previewDemoId ? "Demo" : "Preview"}
               </span>
-              <span className="truncate text-xs text-white/75 sm:text-sm">
+              <span className="truncate text-xs font-medium text-white/85 sm:text-sm">
                 {previewDemoId
                   ? TEMPLATES.find((t) => t.id === previewDemoId)?.name
-                  : `${TEMPLATES.find((t) => t.id === template)?.name} • For ${
-                      partnerName.trim() || "Partner"
+                  : `${TEMPLATES.find((t) => t.id === template)?.name}${
+                      partnerName.trim() ? ` • ${partnerName.trim()}` : ""
                     }`}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {previewDemoId ? (
                 <button
                   type="button"
@@ -2719,17 +2719,17 @@ export function CreateWizard({
                     closeLivePreview();
                     goToStep(2);
                   }}
-                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                  className="whitespace-nowrap rounded-full bg-gradient-romantic px-3.5 py-2 text-xs font-bold text-[#FAF6F0] shadow-md outline-none transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
                 >
-                  Use This Template →
+                  Use Template →
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={closeLivePreview}
-                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
+                  className="whitespace-nowrap rounded-full bg-gradient-romantic px-3.5 py-2 text-xs font-bold text-[#FAF6F0] shadow-md outline-none transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
                 >
-                  {step === 5 ? "Looks Great — Back to Checkout" : "Back to Build"}
+                  {step === 5 ? "Checkout" : "Back to Build"}
                 </button>
               )}
               <button
