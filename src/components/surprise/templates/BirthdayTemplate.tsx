@@ -50,7 +50,7 @@ export function BirthdayTemplate({
   const litCount = litWishes.filter(Boolean).length;
   const allLit = litCount === wishes.length;
   const coverPhoto =
-    website.photos[0] || "/images/editorial/birthday-cake-editorial.jpg";
+    website.photos[0] || "/images/editorial/birthday-cake-editorial.webp";
 
   const handleBlowCandles = async () => {
     const next = !candlesBlown;
@@ -114,7 +114,7 @@ export function BirthdayTemplate({
         <div className="relative h-72 w-full overflow-hidden sm:h-80">
           {/* Slow cinematic Ken Burns breath on the cake scene */}
           <motion.img
-            src="/images/editorial/birthday-cake-editorial.jpg"
+            src="/images/editorial/birthday-cake-editorial.webp"
             alt="Candlelit birthday celebration"
             animate={{ scale: candlesBlown ? 1.06 : [1, 1.035, 1] }}
             transition={
@@ -317,7 +317,7 @@ export function BirthdayTemplate({
         {/* Generated Editorial Flat-Lay Backdrop */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/editorial/birthday-keepsake-card.jpg"
+          src="/images/editorial/birthday-keepsake-card.webp"
           alt="Birthday keepsake stationery backdrop"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
         />

@@ -91,7 +91,7 @@ export function ReasonsTemplate({
         {/* Luxury Candlelit Jar-of-Notes Banner */}
         <div className="relative h-64 w-full overflow-hidden sm:h-72">
           <motion.img
-            src="/images/editorial/reasons-love-jar.jpg"
+            src="/images/editorial/reasons-love-jar.webp"
             alt="Jar of handwritten love notes on burgundy velvet"
             animate={{ scale: [1, 1.04, 1] }}
             transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
@@ -163,7 +163,7 @@ export function ReasonsTemplate({
                   const cardPhoto =
                     website.photos.length > 0
                       ? website.photos[cardIdx % website.photos.length]
-                      : "/images/editorial/reasons-love-jar.jpg";
+                      : "/images/editorial/reasons-love-jar.webp";
 
                   return (
                     <div
@@ -343,7 +343,7 @@ export function ReasonsTemplate({
                   photos:
                     website.photos.length > 0
                       ? website.photos
-                      : ["/images/editorial/reasons-love-jar.jpg"],
+                      : ["/images/editorial/reasons-love-jar.webp"],
                   headingTop: "Reasons I Love You",
                 });
                 setDownloadedCard(true);

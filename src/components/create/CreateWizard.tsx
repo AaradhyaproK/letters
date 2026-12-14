@@ -630,9 +630,9 @@ export function CreateWizard({
 
   const addSamplePhotos = () => {
     const samples = [
-      "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
-      "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80",
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-roses.webp",
+      "/images/demo/couple-sunset.webp",
     ];
     setPhotos((prev) =>
       Array.from(new Set([...prev, ...samples])).slice(0, selectedPlan.maxPhotos)
@@ -2134,8 +2134,32 @@ export function CreateWizard({
                 upgrades below.
               </p>
 
+              {/* Customer Email at Top for Live Link & Edit/Delete Link */}
+              <div className="mt-6 rounded-2xl border border-[#DFCFC3] bg-[#FAF6F0]/70 p-4">
+                <label
+                  htmlFor="customer-email"
+                  className="block text-sm font-bold text-[#2A1118]"
+                >
+                  Your Email Address <span className="text-[#7A1830]">*</span>
+                </label>
+                <input
+                  id="customer-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="mt-2 min-h-[48px] w-full rounded-xl border border-[#DFCFC3] bg-white px-4 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                />
+                <p className="mt-1.5 text-xs text-[#2A1118]/65">
+                  Required to receive your Live Link and to edit or delete your
+                  site anytime at /manage.
+                </p>
+              </div>
+
               {/* Base Plan Banner */}
-              <div className="mt-6 flex items-center justify-between rounded-2xl border-2 border-rose-500 bg-rose-50/70 p-4 shadow-sm">
+              <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-[#7A1830] bg-[#FAF6F0] p-4 shadow-sm">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
                     Base LoveLink Website
@@ -2298,30 +2322,6 @@ export function CreateWizard({
                 )}
               </div>
 
-              {/* Customer Email for Live Link & Edit/Delete Link */}
-              <div className="mt-4 rounded-2xl border border-rose-200 bg-white p-4">
-                <label
-                  htmlFor="customer-email"
-                  className="block text-sm font-bold text-rose-950"
-                >
-                  Your Email Address <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  id="customer-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-2 min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-sm text-rose-950 outline-none focus:border-rose-500"
-                />
-                <p className="mt-1.5 text-xs text-rose-950/60">
-                  Required to receive your Live Link and to edit or delete your
-                  site anytime at /manage.
-                </p>
-              </div>
-
               {/* Order Summary */}
               <div className="mt-6 rounded-2xl border border-rose-100 bg-rose-50/40 p-5">
                 <h2 className="text-sm font-bold text-rose-950">
@@ -2386,35 +2386,7 @@ export function CreateWizard({
                 </dl>
               </div>
 
-              <button
-                type="button"
-                onClick={openLivePreview}
-                className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-6 py-3 text-sm font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
-              >
-                <Eye className="h-4 w-4" />
-                Preview Complete Live Website Before Paying
-              </button>
-
-              <button
-                type="button"
-                disabled={isPaying}
-                onClick={handleCheckout}
-                className="mt-3 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3.5 text-base font-bold text-white shadow-xl shadow-rose-500/30 transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
-              >
-                {isPaying ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Processing Payment...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-5 w-5" />
-                    Pay ₹{pricing.total} &amp; Generate Link
-                  </>
-                )}
-              </button>
-
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-rose-950/55">
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-rose-950/55">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
                 Secured by Razorpay • Instant link delivery
               </p>
@@ -2422,13 +2394,13 @@ export function CreateWizard({
           )}
         </AnimatePresence>
 
-        {/* Navigation Buttons */}
-        <div className="mt-10 flex items-center justify-between gap-4 border-t border-rose-100 pt-6">
+        {/* Sticky Bottom Navigation Bar */}
+        <div className="sticky bottom-3 z-30 mt-8 flex items-center justify-between gap-2.5 rounded-2xl border border-[#E8DAD0] bg-white/95 px-3.5 py-3 shadow-[0_12px_32px_rgba(42,17,24,0.12)] backdrop-blur-md sm:px-5">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => goToStep(step - 1)}
-              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-rose-200 px-5 py-2.5 text-sm font-semibold text-rose-900 hover:bg-rose-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-4 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:px-5 sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
@@ -2437,35 +2409,68 @@ export function CreateWizard({
             <div />
           )}
 
-          {isEditingCreated ? (
-            <button
-              type="button"
-              disabled={isSavingEdit}
-              onClick={handleSaveCreatedEdits}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-gradient-romantic px-6 py-2.5 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] disabled:opacity-60"
-            >
-              {isSavingEdit ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Check className="h-4 w-4" />
-                  Save Changes to /s/{createdSlug}
-                </>
-              )}
-            </button>
-          ) : step < 5 ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-rose-950 px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-transform hover:scale-[1.02]"
-            >
-              Continue
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          ) : null}
+          <div className="flex items-center gap-2">
+            {step >= 2 && (
+              <button
+                type="button"
+                onClick={openLivePreview}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-3.5 py-2 text-xs font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB] sm:min-h-[48px] sm:px-5 sm:text-sm"
+              >
+                <Eye className="h-4 w-4" />
+                <span className="hidden xs:inline sm:inline">Preview Your Build</span>
+                <span className="sm:hidden">Preview</span>
+              </button>
+            )}
+
+            {isEditingCreated ? (
+              <button
+                type="button"
+                disabled={isSavingEdit}
+                onClick={handleSaveCreatedEdits}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-romantic px-5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-[1.02] disabled:opacity-60 sm:min-h-[48px] sm:px-6 sm:text-sm"
+              >
+                {isSavingEdit ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Save Changes to /s/{createdSlug}
+                  </>
+                )}
+              </button>
+            ) : step < 5 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2 text-xs font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] hover:bg-[#6E162B] sm:min-h-[48px] sm:px-6 sm:text-sm"
+              >
+                Continue
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isPaying}
+                onClick={handleCheckout}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-lg shadow-[#4E1818]/25 transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 sm:min-h-[48px] sm:px-6 sm:text-sm"
+              >
+                {isPaying ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4" />
+                    Pay ₹{pricing.total} &amp; Generate Link
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -2485,7 +2490,7 @@ export function CreateWizard({
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-rose-200">
                 <Eye className="h-3.5 w-3.5" />
-                {previewDemoId ? "Template Demo" : "Live Preview"}
+                {previewDemoId ? "Template Demo" : "Your Live Build"}
               </span>
               <span className="truncate text-xs text-white/75 sm:text-sm">
                 {previewDemoId
@@ -2516,29 +2521,7 @@ export function CreateWizard({
                   onClick={closeLivePreview}
                   className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
                 >
-                  Looks Great — Back to Checkout
-                </button>
-              )}
-              {previewDemoId ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const chosen = previewDemoId;
-                    setTemplate(chosen);
-                    closeLivePreview();
-                    goToStep(2);
-                  }}
-                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
-                >
-                  Use This Template →
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={closeLivePreview}
-                  className="rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] sm:px-5 sm:text-sm"
-                >
-                  Looks Great — Back to Checkout
+                  {step === 5 ? "Looks Great — Back to Checkout" : "Back to Build"}
                 </button>
               )}
               <button
@@ -2598,7 +2581,7 @@ export function CreateWizard({
                         : [
                             TEMPLATES.find((t) => t.id === template)
                               ?.previewImage ||
-                              "/images/dreamy-sunset-love-story.png",
+                              "/images/dreamy-sunset-love-story.webp",
                           ],
                     music: "none",
                     password: null,

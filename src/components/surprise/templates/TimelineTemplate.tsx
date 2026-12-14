@@ -107,7 +107,7 @@ export function TimelineTemplate({
   };
 
   const coverPhoto =
-    website.photos[0] || "/images/dreamy-sunset-love-story.png";
+    website.photos[0] || "/images/dreamy-sunset-love-story.webp";
 
   return (
     <div className="space-y-8">
@@ -124,7 +124,7 @@ export function TimelineTemplate({
         {/* Top Romantic Storybook Banner */}
         <div className="relative h-60 w-full overflow-hidden sm:h-72">
           <motion.img
-            src="/images/dreamy-sunset-love-story.png"
+            src="/images/dreamy-sunset-love-story.webp"
             alt="Our love story sunset"
             animate={{ scale: [1, 1.04, 1] }}
             transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
@@ -296,7 +296,7 @@ export function TimelineTemplate({
         {/* Luxury Velvet & Candlelight Letter Flat-Lay Backdrop */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/editorial/birthday-keepsake-card.jpg"
+          src="/images/editorial/birthday-keepsake-card.webp"
           alt="Love story letter stationery backdrop"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
         />

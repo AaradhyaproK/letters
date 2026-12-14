@@ -52,11 +52,11 @@ interface StoryHeroProps {
 }
 
 const HERO_BG_BY_TEMPLATE: Record<string, string> = {
-  timeline: "/images/dreamy-sunset-love-story.png",
-  proposal: "/images/romantic-heartlit-rose-proposal.png",
-  birthday: "/images/romantic-lakeside-birthday.png",
-  reasons: "/images/template-reasons.jpg",
-  gallery: "/images/template-gallery.jpg",
+  timeline: "/images/dreamy-sunset-love-story.webp",
+  proposal: "/images/romantic-heartlit-rose-proposal.webp",
+  birthday: "/images/romantic-lakeside-birthday.webp",
+  reasons: "/images/template-reasons.webp",
+  gallery: "/images/template-gallery.webp",
 };
 
 export function StoryHero({
@@ -68,7 +68,7 @@ export function StoryHero({
 }: StoryHeroProps) {
   const heroBg =
     HERO_BG_BY_TEMPLATE[website.template] ||
-    "/images/dreamy-sunset-love-story.png";
+    "/images/dreamy-sunset-love-story.webp";
 
   return (
     <section className="relative overflow-hidden bg-[#2b102f] pb-24 pt-5 text-white sm:pb-32 sm:pt-7">

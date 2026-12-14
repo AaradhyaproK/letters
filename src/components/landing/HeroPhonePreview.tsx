@@ -145,7 +145,7 @@ export function HeroPhonePreview() {
                   <div className="relative flex h-full w-full flex-col items-center justify-center p-5 text-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/editorial/romantic-letter-backdrop.jpg"
+                      src="/images/editorial/romantic-letter-backdrop.webp"
                       alt="LoveLink wax-sealed letter preview"
                       fetchPriority="high"
                       className="pointer-events-none absolute inset-0 h-full w-full object-cover"

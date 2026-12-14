@@ -11,7 +11,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-rose-500 via-pink-500 to-red-500",
     accentColor: "#e11d48",
     demoSlug: "demo-proposal",
-    previewImage: "/images/editorial/envelope-note.png",
+    previewImage: "/images/editorial/envelope-note.webp",
     features: [
       "Runaway NO button on hover & touch",
       "Confetti explosion on YES",
@@ -28,7 +28,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-purple-500 via-pink-500 to-rose-500",
     accentColor: "#9333ea",
     demoSlug: "demo-birthday",
-    previewImage: "/images/editorial/birthday-cake-editorial.jpg",
+    previewImage: "/images/editorial/birthday-cake-editorial.webp",
     features: [
       "Interactive tap-to-blow cake candles",
       "Birthday wish celebration reveal",
@@ -45,7 +45,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-pink-500 via-rose-500 to-purple-600",
     accentColor: "#db2777",
     demoSlug: "demo-timeline",
-    previewImage: "/images/editorial/birthday-keepsake-card.jpg",
+    previewImage: "/images/editorial/birthday-keepsake-card.webp",
     features: [
       "Scroll-animated vertical timeline",
       "Milestone dates & chapter cards",
@@ -62,7 +62,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-red-500 via-rose-500 to-pink-500",
     accentColor: "#f43f5e",
     demoSlug: "demo-reasons",
-    previewImage: "/images/editorial/reasons-love-jar.jpg",
+    previewImage: "/images/editorial/reasons-love-jar.webp",
     features: [
       "Interactive tap-to-reveal love cards",
       "Progress heart meter",
@@ -79,7 +79,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-fuchsia-500 via-purple-500 to-rose-500",
     accentColor: "#c026d3",
     demoSlug: "demo-gallery",
-    previewImage: "/images/editorial/keepsake-spread.png",
+    previewImage: "/images/editorial/keepsake-spread.webp",
     features: [
       "Polaroid masonry layout",
       "Fullscreen photo lightbox",
@@ -141,12 +141,12 @@ export const PRICING_PLANS: PricingPlan[] = [
 ];
 
 export const DEMO_PHOTOS = [
-  "/images/template-timeline.jpg",
-  "/images/template-reasons.jpg",
-  "/images/template-gallery.jpg",
-  "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=900&q=80",
+  "/images/demo/couple-cafe.webp",
+  "/images/demo/couple-roses.webp",
+  "/images/demo/couple-sunset.webp",
+  "/images/demo/couple-birthday.webp",
+  "/images/editorial/keepsake-spread.webp",
+  "/images/editorial/envelope-note.webp",
 ];
 
 export const DEMO_WEBSITES: Record<string, WebsiteData> = {
@@ -157,8 +157,13 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     message:
       "From our first coffee in Bandra to every late-night call since, you have been my favourite person in the whole world. Every ordinary day feels magical with you. So I made this little corner of the internet just to ask you one question...",
     specialDate: "2023-02-14",
-    photos: DEMO_PHOTOS.slice(0, 4),
-    music: "moonlight-serenade",
+    photos: [
+      "/images/demo/couple-roses.webp",
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-sunset.webp",
+      "/images/editorial/keepsake-spread.webp",
+    ],
+    music: "none",
     password: null,
     createdAt: "2026-01-14T10:00:00.000Z",
     views: 1248,
@@ -176,8 +181,13 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     message:
       "Happy Birthday to the girl who lights up every room she walks into! May this year bring you endless laughter, midnight ice-cream runs, and every dream your heart wishes for. Blow out the candles and make a wish!",
     specialDate: "2026-08-19",
-    photos: DEMO_PHOTOS.slice(1, 5),
-    music: "birthday-sparkle",
+    photos: [
+      "/images/demo/couple-birthday.webp",
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-roses.webp",
+      "/images/editorial/birthday-cake-editorial.webp",
+    ],
+    music: "none",
     password: null,
     createdAt: "2026-01-15T10:00:00.000Z",
     views: 932,
@@ -195,8 +205,14 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     message:
       "Looking back at every mile, every laugh, and every little moment that brought us here. Our story is still my all-time favourite, and the best chapters are yet to come.",
     specialDate: "2022-11-20",
-    photos: DEMO_PHOTOS,
-    music: "forever-yours",
+    photos: [
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-sunset.webp",
+      "/images/demo/couple-roses.webp",
+      "/images/demo/couple-birthday.webp",
+      "/images/editorial/keepsake-spread.webp",
+    ],
+    music: "none",
     password: null,
     createdAt: "2026-01-16T10:00:00.000Z",
     views: 784,
@@ -214,8 +230,14 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     message:
       "Sometimes words aren't enough in a quick text, so I gathered a few of the million reasons why I fall for you a little more every single day.",
     specialDate: "2024-06-05",
-    photos: DEMO_PHOTOS.slice(0, 5),
-    music: "starlight-waltz",
+    photos: [
+      "/images/demo/couple-roses.webp",
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-sunset.webp",
+      "/images/editorial/reasons-love-jar.webp",
+      "/images/editorial/keepsake-spread.webp",
+    ],
+    music: "none",
     password: null,
     createdAt: "2026-01-17T10:00:00.000Z",
     views: 641,
@@ -233,8 +255,15 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     message:
       "Every picture here holds a memory I never want to forget. Thank you for making life look and feel this beautiful.",
     specialDate: "2025-01-01",
-    photos: DEMO_PHOTOS,
-    music: "rainy-evening-chai",
+    photos: [
+      "/images/demo/couple-sunset.webp",
+      "/images/demo/couple-cafe.webp",
+      "/images/demo/couple-roses.webp",
+      "/images/demo/couple-birthday.webp",
+      "/images/editorial/keepsake-spread.webp",
+      "/images/editorial/envelope-note.webp",
+    ],
+    music: "none",
     password: null,
     createdAt: "2026-01-18T10:00:00.000Z",
     views: 519,

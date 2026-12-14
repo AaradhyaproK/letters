@@ -212,7 +212,7 @@ export default function HomePage() {
                 <div className="w-full max-w-md overflow-hidden rounded-2xl shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/editorial/keepsake-spread.png"
+                    src="/images/editorial/keepsake-spread.webp"
                     alt="Personalised digital keepsake with photos and handwritten note"
                     className="aspect-square w-full object-cover"
                   />

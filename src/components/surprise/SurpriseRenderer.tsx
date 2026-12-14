@@ -156,7 +156,7 @@ export function SurpriseRenderer({
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#2A0710] px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/editorial/romantic-letter-backdrop.jpg"
+          src="/images/editorial/romantic-letter-backdrop.webp"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
@@ -251,7 +251,7 @@ export function SurpriseRenderer({
             {/* Deep Burgundy Velvet, Roses & Candlelight Backdrop */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/editorial/romantic-letter-backdrop.jpg"
+              src="/images/editorial/romantic-letter-backdrop.webp"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -283,8 +283,8 @@ export function SurpriseRenderer({
                   if (!isUnfolded) setIsUnfolded(true);
                 }}
                 className={`relative overflow-hidden rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-7 py-9 text-center text-[#3D101A] shadow-[0_32px_80px_rgba(0,0,0,0.6)] sm:px-10 sm:py-11 ${!isUnfolded
-                    ? "cursor-pointer transition-transform hover:scale-[1.015]"
-                    : ""
+                  ? "cursor-pointer transition-transform hover:scale-[1.015]"
+                  : ""
                   }`}
               >
                 {/* Delicate Inner Stationery Frame */}
