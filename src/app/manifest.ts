@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LoveLink — Personalized Love Story & Gift Websites",
+    name: "LoveLink — Say It Better Than Words Alone",
     short_name: "LoveLink",
     description:
-      "Create personalized Valentine's Day, Birthday, Anniversary & Proposal surprise websites in 2 minutes.",
+      "Turn your heartfelt letter, favourite couple photos, and personal voice note into a private interactive keepsake for someone you love.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fff9fb",
-    theme_color: "#e11d48",
+    background_color: "#FAF6F0",
+    theme_color: "#4E1818",
     icons: [
       {
         src: "/images/logo.png",

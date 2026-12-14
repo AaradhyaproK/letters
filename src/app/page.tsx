@@ -21,10 +21,9 @@ import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
 import { FAQS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title:
-    "Say It Better Than Words Alone — Personalised Love Keepsake | LoveLink",
+  title: "LoveLink — Turn Your Words & Photos Into a Gift",
   description:
-    "LoveLink lets you turn a heartfelt letter, favourite photos, and a personal voice note into a private interactive keepsake for someone you love. Share with a private link or scannable QR card.",
+    "Some feelings deserve more than a text. Turn your heartfelt words, favourite photos, and real voice note into a private gift website & QR card they'll keep forever.",
   alternates: {
     canonical: "/",
   },

@@ -252,7 +252,7 @@ export function Navbar() {
                       Craft Your Gift Website
                     </p>
                     <p className="mt-1 text-xs text-rose-100/85">
-                      Photos, voice note &amp; 3 luxury QR cards ready in minutes.
+                      Heartfelt words, photos, voice note &amp; 3 luxury QR cards.
                     </p>
                   </Link>
                 </motion.div>

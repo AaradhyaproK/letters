@@ -26,12 +26,11 @@ const dancingScript = Dancing_Script({
 
 export const metadata: Metadata = {
   title: {
-    default:
-      "Say It Better Than Words Alone — Personalised Love Keepsake | LoveLink",
+    default: "LoveLink — Turn Your Words & Photos Into a Gift",
     template: "%s | LoveLink",
   },
   description:
-    "LoveLink lets you turn a heartfelt letter, favourite photos, and a personal voice note into a private interactive keepsake for someone you love. Share with a private link or scannable QR card.",
+    "Some feelings deserve more than a text. Turn your heartfelt words, favourite photos, and real voice note into a private gift website & QR card they'll keep forever.",
   keywords: [
     "gift for girlfriend",
     "gift for wife",
