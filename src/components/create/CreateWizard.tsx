@@ -1366,7 +1366,7 @@ export function CreateWizard({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="special-date"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
@@ -1378,11 +1378,11 @@ export function CreateWizard({
                       type="date"
                       value={specialDate}
                       onChange={(e) => setSpecialDate(e.target.value)}
-                      className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+                      className="block min-h-[48px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 sm:px-4"
                     />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="special-day-type"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
@@ -2594,35 +2594,35 @@ export function CreateWizard({
         </AnimatePresence>
 
         {/* Sticky Bottom Navigation Bar */}
-        <div className="sticky bottom-3 z-30 mt-8 flex items-center justify-between gap-2.5 rounded-2xl border border-[#E8DAD0] bg-white/95 px-3.5 py-3 shadow-[0_12px_32px_rgba(42,17,24,0.12)] backdrop-blur-md sm:px-5">
+        <div className="sticky bottom-3 z-30 mt-8 flex items-center justify-between gap-1.5 rounded-2xl border border-[#E8DAD0] bg-white/95 px-2.5 py-2.5 shadow-[0_12px_32px_rgba(42,17,24,0.12)] backdrop-blur-md sm:gap-2.5 sm:px-5 sm:py-3">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => goToStep(step - 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-4 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DFCFC3] bg-white px-3 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:gap-1.5 sm:px-5 sm:text-sm"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Back
             </button>
           ) : (
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-4 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DFCFC3] bg-white px-3 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:gap-1.5 sm:px-5 sm:text-sm"
             >
-              <Home className="h-4 w-4" />
+              <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Home
             </Link>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             {step >= 2 && (
               <button
                 type="button"
                 onClick={openLivePreview}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-3.5 py-2 text-xs font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB] sm:min-h-[48px] sm:px-5 sm:text-sm"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-3 py-2 text-xs font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB] sm:min-h-[48px] sm:gap-1.5 sm:px-5 sm:text-sm"
               >
-                <Eye className="h-4 w-4" />
-                <span className="hidden xs:inline sm:inline">Preview Your Build</span>
+                <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Preview Your Build</span>
                 <span className="sm:hidden">Preview</span>
               </button>
             )}
@@ -2632,17 +2632,17 @@ export function CreateWizard({
                 type="button"
                 disabled={isSavingEdit}
                 onClick={handleSaveCreatedEdits}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-romantic px-5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-[1.02] disabled:opacity-60 sm:min-h-[48px] sm:px-6 sm:text-sm"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-romantic px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-[1.02] disabled:opacity-60 sm:min-h-[48px] sm:px-6 sm:text-sm"
               >
                 {isSavingEdit ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                     Saving...
                   </>
                 ) : (
                   <>
-                    <Check className="h-4 w-4" />
-                    Save Changes to /s/{createdSlug}
+                    <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span>Save Changes</span>
                   </>
                 )}
               </button>
@@ -2650,27 +2650,30 @@ export function CreateWizard({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2 text-xs font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] hover:bg-[#6E162B] sm:min-h-[48px] sm:px-6 sm:text-sm"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#4E1818] px-3.5 py-2 text-xs font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02] hover:bg-[#6E162B] sm:min-h-[48px] sm:gap-1.5 sm:px-6 sm:text-sm"
               >
                 Continue
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             ) : (
               <button
                 type="button"
                 disabled={isPaying}
                 onClick={handleCheckout}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2 text-xs font-bold text-[#FAF6F0] shadow-lg shadow-[#4E1818]/25 transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 sm:min-h-[48px] sm:px-6 sm:text-sm"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-romantic px-3.5 py-2 text-[11px] font-bold text-[#FAF6F0] shadow-lg shadow-[#4E1818]/25 transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 sm:min-h-[48px] sm:gap-1.5 sm:px-6 sm:text-sm"
               >
                 {isPaying ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                     Processing...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4" />
-                    Pay ₹{pricing.total} &amp; Generate Link
+                    <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="sm:hidden">Pay ₹{pricing.total}</span>
+                    <span className="hidden sm:inline">
+                      Pay ₹{pricing.total} &amp; Generate Link
+                    </span>
                   </>
                 )}
               </button>
