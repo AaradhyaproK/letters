@@ -1,111 +1,339 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowRight,
+  HelpCircle,
+  Heart,
+  LayoutGrid,
+  Menu,
+  MessageCircle,
+  Settings2,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+
+const NAV_ITEMS = [
+  {
+    href: "/templates",
+    label: "Templates",
+    subtitle: "5 handcrafted interactive designs",
+    icon: LayoutGrid,
+  },
+  {
+    href: "/#pricing",
+    label: "Pricing",
+    subtitle: "Transparent ₹49 – ₹69 one-time",
+    icon: Tag,
+  },
+  {
+    href: "/#faq",
+    label: "FAQ",
+    subtitle: "Hosting, QR cards & privacy answers",
+    icon: HelpCircle,
+  },
+  {
+    href: "/manage",
+    label: "Manage Link",
+    subtitle: "Edit photos, message or settings",
+    icon: Settings2,
+  },
+];
+
+const QUICK_DEMOS = [
+  { label: "Proposal", href: "/s/demo-proposal" },
+  { label: "Birthday", href: "/s/demo-birthday" },
+  { label: "Story", href: "/s/demo-timeline" },
+  { label: "Album", href: "/s/demo-gallery" },
+];
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 12);
+
+      if (currentY <= 80) {
+        setHidden(false);
+      } else if (currentY > lastScrollY.current + 6) {
+        setHidden(true);
+      } else if (currentY < lastScrollY.current - 6) {
+        setHidden(false);
+      }
+
+      lastScrollY.current = currentY;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const whatsappNumber =
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919511779317";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E8DAD0] bg-[#FAF6F0]/90 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-serif text-xl font-bold tracking-tight text-[#2A1118]"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/logo.png"
-            alt="LoveLink logo"
-            width={40}
-            height={40}
-            className="h-10 w-10 object-contain drop-shadow-sm"
-          />
-          <span>
-            Love<span className="text-gradient-romantic">Link</span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 text-sm font-medium text-[#2A1118]/80 md:flex">
+    <>
+      <header
+        className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
+          hidden && !open ? "-translate-y-full" : "translate-y-0"
+        } ${
+          scrolled
+            ? "border-[#DFCFC3] bg-[#FAF6F0]/95 shadow-md shadow-[#4E1818]/8 backdrop-blur-xl"
+            : "border-[#E8DAD0] bg-[#FAF6F0]/90 backdrop-blur-lg"
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
-            href="/templates"
-            className="transition-colors hover:text-[#6E162B]"
+            href="/"
+            className="flex items-center gap-2 font-serif text-xl font-bold tracking-tight text-[#2A1118]"
           >
-            Templates
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.png"
+              alt="LoveLink logo"
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain drop-shadow-sm"
+            />
+            <span>
+              Love<span className="text-gradient-romantic">Link</span>
+            </span>
           </Link>
-          <Link
-            href="/#pricing"
-            className="transition-colors hover:text-[#6E162B]"
-          >
-            Pricing
-          </Link>
-          <Link href="/#faq" className="transition-colors hover:text-[#6E162B]">
-            FAQ
-          </Link>
-          <Link
-            href="/create"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.03] active:scale-[0.98]"
-          >
-            <Sparkles className="h-4 w-4" />
-            Create Now
-          </Link>
-        </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-100 text-rose-900 md:hidden"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#2A1118]/80 md:flex">
+            <Link
+              href="/templates"
+              className="transition-colors hover:text-[#6E162B]"
+            >
+              Templates
+            </Link>
+            <Link
+              href="/#pricing"
+              className="transition-colors hover:text-[#6E162B]"
+            >
+              Pricing
+            </Link>
+            <Link
+              href="/#faq"
+              className="transition-colors hover:text-[#6E162B]"
+            >
+              FAQ
+            </Link>
+            <Link
+              href="/create"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            >
+              <Sparkles className="h-4 w-4" />
+              Create Now
+            </Link>
+          </nav>
 
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href="/create"
+              className="inline-flex items-center gap-1 rounded-full bg-gradient-romantic px-3.5 py-2 text-xs font-semibold text-[#FAF6F0] shadow-sm shadow-[#4E1818]/20"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Create</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DECFC0] bg-white/90 text-[#4E1818] shadow-sm transition-transform active:scale-95"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Luxury Mobile Slide-Over Keepsake Drawer */}
       <AnimatePresence>
         {open && (
-          <motion.nav
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden border-t border-rose-100 bg-white px-4 pb-5 pt-3 md:hidden"
-          >
-            <div className="flex flex-col gap-3 text-base font-medium text-rose-950">
-              <Link
-                href="/templates"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-rose-50"
-              >
-                Templates
-              </Link>
-              <Link
-                href="/#pricing"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-rose-50"
-              >
-                Pricing (₹49 – ₹69)
-              </Link>
-              <Link
-                href="/#faq"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 hover:bg-rose-50"
-              >
-                FAQ
-              </Link>
-              <Link
-                href="/create"
-                onClick={() => setOpen(false)}
-                className="mt-1 flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-romantic px-5 py-3 text-center font-semibold text-white shadow-lg shadow-rose-500/25"
-              >
-                <Sparkles className="h-4 w-4" />
-                Create Your Gift Website
-              </Link>
-            </div>
-          </motion.nav>
+          <div className="fixed inset-0 z-50 md:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setOpen(false)}
+              className="absolute inset-0 bg-[#1B050B]/55 backdrop-blur-sm"
+            />
+
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              role="dialog"
+              aria-label="Mobile navigation menu"
+              className="absolute inset-y-0 right-0 flex w-[88vw] max-w-sm flex-col justify-between overflow-y-auto border-l border-[#E5D7C6] bg-[#FAF6F0] p-5 shadow-2xl"
+            >
+              <div className="space-y-5">
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between border-b border-[#E8DAD0] pb-4">
+                  <Link
+                    href="/"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2.5"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/logo.png"
+                      alt="LoveLink"
+                      width={36}
+                      height={36}
+                      className="h-9 w-9 object-contain"
+                    />
+                    <div>
+                      <p className="font-serif text-lg font-bold leading-none text-[#2A1118]">
+                        Love<span className="text-gradient-romantic">Link</span>
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-medium text-[#7D4E57]">
+                        A Note Only You Could Write
+                      </p>
+                    </div>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close navigation menu"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DECFC0] bg-white text-[#4E1818] shadow-sm transition-transform active:scale-90"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Featured Hero CTA Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 }}
+                >
+                  <Link
+                    href="/create"
+                    onClick={() => setOpen(false)}
+                    className="group relative block overflow-hidden rounded-2xl bg-gradient-romantic p-4 text-[#FAF6F0] shadow-lg shadow-[#4E1818]/25"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+                        <Heart className="h-3 w-3 fill-amber-200" />
+                        Starts at ₹49
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-amber-200 transition-transform group-hover:translate-x-1" />
+                    </div>
+                    <p className="mt-2.5 font-serif text-lg font-bold leading-snug">
+                      Craft Your Gift Website
+                    </p>
+                    <p className="mt-1 text-xs text-rose-100/85">
+                      Photos, voice note &amp; 3 luxury QR cards ready in minutes.
+                    </p>
+                  </Link>
+                </motion.div>
+
+                {/* Staggered Nav Cards */}
+                <nav className="space-y-2">
+                  {NAV_ITEMS.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <motion.div
+                        key={item.href}
+                        initial={{ opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 + idx * 0.05 }}
+                      >
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-3.5 rounded-2xl border border-[#E8DAD0]/80 bg-white/85 px-3.5 py-3 transition-all hover:border-[#C9A89D] hover:bg-white active:scale-[0.98]"
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EFE6] text-[#6E162B]">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[#2A1118]">
+                              {item.label}
+                            </p>
+                            <p className="truncate text-[11px] text-[#7D4E57]">
+                              {item.subtitle}
+                            </p>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-[#B69199]" />
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </nav>
+
+                {/* Quick Live Demos */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="rounded-2xl border border-[#E8DAD0] bg-[#F5EFE6]/70 p-3.5"
+                >
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#7D4E57]">
+                    Try Live Demos
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {QUICK_DEMOS.map((demo) => (
+                      <Link
+                        key={demo.href}
+                        href={demo.href}
+                        onClick={() => setOpen(false)}
+                        className="rounded-full border border-[#DECFC0] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E1818] shadow-sm transition-colors hover:bg-[#4E1818] hover:text-white"
+                      >
+                        {demo.label}
+                      </Link>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+
+              {/* Drawer Footer Support */}
+              <div className="mt-6 border-t border-[#E8DAD0] pt-4">
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                    "Hi LoveLink! I need help with my surprise website ❤️"
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-full border border-[#25D366]/30 bg-[#25D366]/10 px-4 py-2.5 text-xs font-semibold text-[#166534] transition-colors hover:bg-[#25D366] hover:text-white"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Need Help? Chat on WhatsApp</span>
+                </a>
+              </div>
+            </motion.aside>
+          </div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

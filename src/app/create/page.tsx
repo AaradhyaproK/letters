@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CreateWizard } from "@/components/create/CreateWizard";
 
@@ -13,8 +12,7 @@ export const metadata = {
 export default function CreatePage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
-      <Navbar />
-      <main className="flex-1 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="flex-1 px-4 py-6 sm:px-6 sm:py-10">
         <Suspense
           fallback={
             <div className="mx-auto max-w-3xl rounded-3xl border border-[#E8DAD0] bg-white p-10 text-center text-sm text-[#2A1118]/60">

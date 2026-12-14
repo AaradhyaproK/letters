@@ -84,7 +84,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#FAF6F0]">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#FAF6F0]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

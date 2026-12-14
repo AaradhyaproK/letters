@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   Heart,
+  Home,
   ImagePlus,
   Loader2,
   Lock,
@@ -2406,7 +2407,13 @@ export function CreateWizard({
               Back
             </button>
           ) : (
-            <div />
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-4 py-2 text-xs font-semibold text-[#4E1818] hover:bg-[#FAF6F0] sm:min-h-[48px] sm:px-5 sm:text-sm"
+            >
+              <Home className="h-4 w-4" />
+              Home
+            </Link>
           )}
 
           <div className="flex items-center gap-2">
