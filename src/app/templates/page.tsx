@@ -1,23 +1,96 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Eye, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TEMPLATES } from "@/lib/constants";
 
-export const metadata = {
-  title: "Romantic Gift Website Templates — Valentine, Birthday & Proposal",
-  description:
-    "Browse 5 interactive romantic website templates: Will You Marry Me Proposal, Birthday Surprise, Love Story Timeline, Reasons I Love You, and Polaroid Photo Gallery.",
-  alternates: { canonical: "/templates" },
+const TITLE =
+  "6 Personalised Gift & Wedding Website Templates | LoveLink";
+const DESCRIPTION =
+  "Compare all 6 LoveLink templates: Proposal, Birthday Surprise, Love Story Timeline, Reasons I Love You, 3D Photo Album, and Royal Indian Wedding Invite. From ₹49.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "https://www.lovelink.in/templates" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://www.lovelink.in/templates",
+    type: "website",
+    siteName: "LoveLink",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/og-cover.webp",
+        width: 1200,
+        height: 630,
+        alt: "LoveLink 6 Personalised Gift & Wedding Templates",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/images/og-cover.webp"],
+  },
 };
 
 export default function TemplatesPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "LoveLink Personalised Gift & Wedding Templates",
+    description: DESCRIPTION,
+    brand: { "@type": "Brand", name: "LoveLink" },
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Base LoveLink Template",
+        price: "49",
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://www.lovelink.in/create",
+      },
+      {
+        "@type": "Offer",
+        name: "Template + Custom Link or Password Lock",
+        price: "59",
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://www.lovelink.in/create",
+      },
+      {
+        "@type": "Offer",
+        name: "Template Complete (Custom Link + Password Lock)",
+        price: "69",
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://www.lovelink.in/create",
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Templates", href: "/templates" },
+          ]}
+        />
+
         <div className="mx-auto max-w-2xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
@@ -31,8 +104,8 @@ export default function TemplatesPage() {
             Deserves Its Own Stage
           </h1>
           <p className="mt-3 text-sm text-[#2A1118]/75 sm:text-base">
-            Give your raw thoughts, favourite photos, and voice note a quiet,
-            unforgettable home. Preview any live demo before you create.
+            Give your raw thoughts, favourite photos, and 60-second voice note a
+            quiet, unforgettable home. Preview any live demo before you create.
           </p>
         </div>
 
@@ -46,7 +119,7 @@ export default function TemplatesPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={tpl.previewImage}
-                  alt={`${tpl.name} preview`}
+                  alt={`${tpl.name} personalised gift website preview`}
                   width={900}
                   height={560}
                   fetchPriority={idx === 0 ? "high" : "auto"}
@@ -78,20 +151,28 @@ export default function TemplatesPage() {
                   </ul>
                 </div>
 
-                <div className="mt-6 flex items-center gap-3">
+                <div className="mt-6 space-y-2.5">
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={`/s/${tpl.demoSlug}`}
+                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-4 py-2.5 text-sm font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Live Demo
+                    </Link>
+                    <Link
+                      href={`/create/${tpl.id}`}
+                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.02]"
+                    >
+                      Create This
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
                   <Link
-                    href={`/s/${tpl.demoSlug}`}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-4 py-2.5 text-sm font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
+                    href={`/templates/${tpl.id}`}
+                    className="block text-center text-xs font-semibold text-[#7A1830] hover:underline"
                   >
-                    <Eye className="h-4 w-4" />
-                    Live Demo
-                  </Link>
-                  <Link
-                    href={`/create/${tpl.id}`}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.02]"
-                  >
-                    Create This
-                    <ArrowRight className="h-4 w-4" />
+                    Read {tpl.name} guide &amp; FAQs →
                   </Link>
                 </div>
               </div>

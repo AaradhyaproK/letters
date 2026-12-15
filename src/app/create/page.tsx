@@ -7,6 +7,7 @@ export const metadata = {
   description:
     "Share your unspoken thoughts and favourite couple photos seamlessly in a heartfelt surprise website for the one you love.",
   alternates: { canonical: "/create" },
+  robots: { index: false, follow: false },
 };
 
 export default function CreatePage() {

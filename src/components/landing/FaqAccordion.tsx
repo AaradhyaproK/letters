@@ -29,11 +29,13 @@ export function FaqAccordion() {
                 }`}
               />
             </button>
-            {isOpen && (
-              <div className="border-t border-rose-50 px-5 pb-4 pt-3 text-sm leading-relaxed text-rose-950/75">
-                {item.a}
-              </div>
-            )}
+            <div
+              className={`border-t border-rose-50 px-5 pb-4 pt-3 text-sm leading-relaxed text-rose-950/75 ${
+                isOpen ? "block" : "hidden"
+              }`}
+            >
+              {item.a}
+            </div>
           </div>
         );
       })}

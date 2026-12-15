@@ -20,49 +20,80 @@ import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
 import { FAQS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
 
+const HOME_TITLE =
+  "Personalised Gift Website for Girlfriend & Wife | LoveLink";
+const HOME_DESCRIPTION =
+  "Make a private love-letter website with your photos and 60-second voice note, plus a printable QR card. Starts at ₹49, no subscription.";
+
 export const metadata: Metadata = {
-  title: "LoveLink — Turn Your Words & Photos Into a Gift",
-  description:
-    "Some feelings deserve more than a text. Turn your heartfelt words, favourite photos, and real voice note into a private gift website & QR card they'll keep forever.",
+  title: {
+    absolute: HOME_TITLE,
+  },
+  description: HOME_DESCRIPTION,
   alternates: {
-    canonical: "/",
+    canonical: "https://www.lovelink.in",
+  },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: "https://www.lovelink.in",
+    type: "website",
+    siteName: "LoveLink",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/og-cover.webp",
+        width: 1200,
+        height: 630,
+        alt: "LoveLink Personalised Gift Website",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/images/og-cover.webp"],
   },
 };
 
 export default function HomePage() {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://lovelink.in";
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Product",
-        name: "LoveLink Personalized Love Story & Romantic Gift Website",
-        description:
-          "Personalized digital keepsakes and royal wedding invitations for couples and families in India. Includes a 60s recorded voice note, flip-page photo album, wax-sealed letter reveal, ceremony schedules, Google Maps, WhatsApp RSVP, and downloadable QR keepsake cards.",
-        category: "Personalized Digital Gifts & Wedding Invitations",
+        name: "LoveLink Personalised Love Gift Website",
+        description: HOME_DESCRIPTION,
+        category: "Personalised Digital Gifts & Wedding Invitations",
+        image: "https://www.lovelink.in/images/og-cover.webp",
         brand: { "@type": "Brand", name: "LoveLink" },
-        offers: {
-          "@type": "AggregateOffer",
-          priceCurrency: "INR",
-          lowPrice: "49",
-          highPrice: "219",
-          offerCount: "4",
-          availability: "https://schema.org/InStock",
-        },
-      },
-      {
-        "@type": "Organization",
-        name: "LoveLink",
-        url: appUrl,
-        logo: `${appUrl}/images/logo.png`,
-        contactPoint: {
-          "@type": "ContactPoint",
-          telephone: "+91-9511779317",
-          email: "aaradhya@usefeekit.com",
-          contactType: "customer support",
-          areaServed: "IN",
-        },
+        offers: [
+          {
+            "@type": "Offer",
+            name: "Base LoveLink Keepsake",
+            price: "49",
+            priceCurrency: "INR",
+            availability: "https://schema.org/InStock",
+            url: "https://www.lovelink.in/create",
+          },
+          {
+            "@type": "Offer",
+            name: "LoveLink + Custom Link or Password Lock",
+            price: "59",
+            priceCurrency: "INR",
+            availability: "https://schema.org/InStock",
+            url: "https://www.lovelink.in/create",
+          },
+          {
+            "@type": "Offer",
+            name: "LoveLink Complete Keepsake (Custom Link + Password)",
+            price: "69",
+            priceCurrency: "INR",
+            availability: "https://schema.org/InStock",
+            url: "https://www.lovelink.in/create",
+          },
+        ],
       },
       {
         "@type": "FAQPage",
@@ -74,11 +105,6 @@ export default function HomePage() {
             text: item.a,
           },
         })),
-      },
-      {
-        "@type": "WebSite",
-        name: "LoveLink",
-        url: appUrl,
       },
     ],
   };
@@ -101,15 +127,14 @@ export default function HomePage() {
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
             <div className="text-center lg:col-span-7 lg:text-left">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
-                Say It Better Than Words Alone
-              </div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#7A1830]">
+                Your Raw Thoughts. A Note Only You Could Write
+              </p>
 
               <h1 className="font-serif text-4xl font-bold leading-[1.18] tracking-tight text-[#2A1118] sm:text-5xl lg:text-6xl">
-                Your Raw Thoughts. A Note Only{" "}
+                Personalised Love Gift Website with{" "}
                 <span className="inline-block px-1.5 -mx-1.5 pb-1 italic text-gradient-romantic">
-                  You Could Write
+                  Voice Note &amp; QR Card
                 </span>
               </h1>
 
@@ -215,6 +240,9 @@ export default function HomePage() {
                   <img
                     src="/images/editorial/keepsake-spread.webp"
                     alt="Personalised digital keepsake with photos and handwritten note"
+                    width={600}
+                    height={600}
+                    fetchPriority="high"
                     className="aspect-square w-full object-cover"
                   />
                 </div>
@@ -255,7 +283,7 @@ export default function HomePage() {
                       alt={`${tpl.name} template preview`}
                       width={900}
                       height={560}
-                      fetchPriority={idx === 0 ? "high" : "auto"}
+                      loading={idx === 0 ? "eager" : "lazy"}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -418,32 +446,32 @@ export default function HomePage() {
                 {
                   title: "Unique Gift for Girlfriend",
                   desc: "Create a romantic digital love letter with your 60s voice note, Polaroid memories & a luxury QR card for her.",
-                  href: "/create?template=reasons",
+                  href: "/gift-for-girlfriend",
                 },
                 {
                   title: "Heartfelt Gift for Wife",
                   desc: "Celebrate your anniversary or birthday with a flip-page photo album, wax-sealed letter & story milestones.",
-                  href: "/create?template=gallery",
+                  href: "/gift-for-wife",
                 },
                 {
                   title: "Valentine's Day Gift & Proposal",
                   desc: "Ask 'Will You Marry Me?' or 'Be My Valentine?' with an open-book photo spread & playful runaway NO button.",
-                  href: "/create?template=proposal",
+                  href: "/valentines-day-gift",
                 },
                 {
                   title: "Birthday Surprise for Partner",
                   desc: "Send a midnight birthday wish website with candlelit cake blowout, interactive wish lanterns & downloadable card.",
-                  href: "/create?template=birthday",
+                  href: "/birthday-gift-for-girlfriend",
                 },
                 {
                   title: "Royal Indian Wedding Invitation",
                   desc: "Royal wedding card, ceremony schedule, Google Maps directions, WhatsApp RSVP & printable QR card.",
-                  href: "/create?template=wedding",
+                  href: "/digital-wedding-invitation-india",
                 },
                 {
                   title: "Anniversary & Long-Distance Story",
                   desc: "Relive your first meet, first chat, and favourite trips together in a private password-locked chapter timeline.",
-                  href: "/create?template=timeline",
+                  href: "/anniversary-gift-for-wife",
                 },
               ].map((occ) => (
                 <Link

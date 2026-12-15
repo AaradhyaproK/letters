@@ -396,7 +396,7 @@ export const FAQS = [
     a: "Your page is unlisted and excluded from Google search, so only people with the link can open it. However, anyone who receives or forwards the link can view it — add the ₹10 Secret Password Lock if you want a passkey required before your partner can open the site.",
   },
   {
-    q: "Can I edit my website or switch between all 5 templates after paying?",
+    q: "Can I edit my website or switch between all 6 templates after paying?",
     a: "Each ₹49–₹69 purchase creates one website with one chosen template. You can edit your text, photos, and voice note (or permanently delete your page and media) anytime via your private edit link or /manage.",
   },
   {

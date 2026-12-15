@@ -1,12 +1,32 @@
+import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-export const metadata = {
-  title: "Contact Us",
-  description:
-    "Get in touch with LoveLink support via phone (+91 95117 79317), WhatsApp, or email (aaradhya@usefeekit.com).",
-  alternates: { canonical: "/contact" },
+const TITLE = "Contact Support | LoveLink";
+const DESCRIPTION =
+  "Get in touch with LoveLink support via phone (+91 95117 79317), WhatsApp, or email (aaradhya@usefeekit.com).";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "https://www.lovelink.in/contact" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://www.lovelink.in/contact",
+    type: "website",
+    siteName: "LoveLink",
+    locale: "en_IN",
+    images: [{ url: "/images/og-cover.webp", width: 1200, height: 630, alt: "Contact LoveLink" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/images/og-cover.webp"],
+  },
 };
 
 export default function ContactPage() {
@@ -16,6 +36,12 @@ export default function ContactPage() {
     <div className="flex min-h-screen flex-col bg-[#FAF6F0]">
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Contact", href: "/contact" },
+          ]}
+        />
         <div className="rounded-3xl border border-[#E8DAD0] bg-white p-6 shadow-xl shadow-[#4E1818]/5 sm:p-10">
           <h1 className="font-serif text-3xl font-bold text-[#2A1118]">
             Contact LoveLink Support

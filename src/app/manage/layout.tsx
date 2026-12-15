@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   description:
     "Manage your personalized LoveLink gift website using your email address.",
   alternates: { canonical: "/manage" },
+  robots: { index: false, follow: false },
 };
 
 export default function ManageLayout({
