@@ -62,6 +62,7 @@ export function QuizCreator() {
   const [error, setError] = useState<string | null>(null);
   const [createdSlug, setCreatedSlug] = useState<string | null>(null);
   const [editToken, setEditToken] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -236,6 +237,7 @@ export function QuizCreator() {
           photos: [],
           password: password.trim() || null,
           customSlug: hasValidCustomSlug ? cleanCustomSlug : "",
+          email: ownerEmail.trim(),
           ownerEmail: ownerEmail.trim(),
           extraData: {
             howWeMet: howWeMet.trim(),
@@ -263,6 +265,7 @@ export function QuizCreator() {
 
     setCreatedSlug(data.slug);
     setEditToken(data.editToken || null);
+    setEmailSent(Boolean(data.emailSent));
   };
 
   const handleCheckout = async () => {
@@ -404,6 +407,13 @@ export function QuizCreator() {
           they get!
         </p>
 
+        {emailSent && (
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-semibold text-emerald-700">
+            <Check className="h-3.5 w-3.5" />
+            Link &amp; receipt emailed to {ownerEmail}
+          </div>
+        )}
+
         <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50/50 p-4">
           <p className="break-all font-mono text-xs font-bold text-[#7A1830]">
             {liveUrl}
@@ -421,6 +431,16 @@ export function QuizCreator() {
               <Copy className="h-3.5 w-3.5" />
               {copied ? "Copied!" : "Copy Quiz Link"}
             </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Hey ${partnerName}! I made a special Couple Quiz for us ❤️ Play it here: ${liveUrl}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+            >
+              Send on WhatsApp
+            </a>
             <Link
               href={`/s/${createdSlug}`}
               target="_blank"

@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
     const isFreeOrder = Boolean(freeOrder) && finalTotal === 0;
 
     // Verify Razorpay signature when not in local mock mode or verified ₹0 coupon order
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
     if (!mockMode && !isFreeOrder) {
       if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         return NextResponse.json(
@@ -161,7 +161,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const customerEmail = String(websiteInput?.email || "")
+    const customerEmail = String(
+      websiteInput?.email || websiteInput?.ownerEmail || ""
+    )
       .trim()
       .toLowerCase()
       .slice(0, 150);
