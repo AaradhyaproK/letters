@@ -300,7 +300,7 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
         heading: "One-Tap Google Maps, WhatsApp RSVP & Printable QR Card",
         paragraphs: [
           "Never answer 'send location pin' twenty times on wedding morning. Paste your exact Google Maps share link so guests can open turn-by-turn directions in one tap, alongside airport and railway arrival notes.",
-          "Guests can also confirm their attendance directly through WhatsApp RSVP, browse your pre-wedding couple photo gallery, and receive your printable PNG QR wedding invitation card — ideal for sharing on family WhatsApp groups or printing onto mithai boxes. Starts at ₹49 one-time with optional +₹10 custom /s/bride-weds-groom URL.",
+          "Guests can also confirm their attendance directly through WhatsApp RSVP, browse your pre-wedding couple photo gallery, and receive your printable PNG QR wedding invitation card — ideal for sharing on family WhatsApp groups or printing onto mithai boxes. Starts at ₹199 one-time with optional +₹10 custom /s/bride-weds-groom URL.",
         ],
       },
     ],
@@ -321,7 +321,7 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
       },
       {
         q: "How much does a digital wedding invitation website cost?",
-        a: "It starts at ₹49 one-time with no subscription, including ceremony schedule, countdown, map, WhatsApp RSVP, 5 gallery photos, and downloadable QR cards.",
+        a: "It starts at ₹199 one-time with no subscription, including ceremony schedule, countdown, map, WhatsApp RSVP, 5 gallery photos, and downloadable QR cards.",
       },
     ],
   },

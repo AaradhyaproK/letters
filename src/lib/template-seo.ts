@@ -232,7 +232,7 @@ export const TEMPLATE_SEO_CONTENT: Record<
   wedding: {
     title: "Digital Wedding Invitation India with RSVP & Map | LoveLink",
     description:
-      "Create a digital wedding invitation India with RSVP, Haldi/Sangeet/Shubh Vivah/Nikah schedule, Google Maps venue, countdown, and QR card from ₹49.",
+      "Create a digital wedding invitation India with RSVP, Haldi/Sangeet/Shubh Vivah/Nikah schedule, Google Maps venue, countdown, and QR card from ₹199.",
     h1: "Digital Wedding Invitation India with RSVP",
     keywordTarget: "digital wedding invitation India with RSVP",
     whoItIsFor:
@@ -255,7 +255,7 @@ export const TEMPLATE_SEO_CONTENT: Record<
       },
     ],
     includedSummary:
-      "Starts at ₹49 one-time (no subscription). Includes bride & groom portrait medallion, custom ceremony schedule, live countdown, Google Maps link, WhatsApp RSVP, couple gallery (5 photos free, up to 20), and downloadable QR wedding cards. Optional +₹10 custom /s/bride-weds-groom link.",
+      "Starts at ₹199 one-time (no subscription). Includes bride & groom portrait medallion, custom ceremony schedule, live countdown, Google Maps link, WhatsApp RSVP, couple gallery (5 photos free, up to 20), and downloadable QR wedding cards. Optional +₹10 custom /s/bride-weds-groom link.",
     faqs: [
       {
         q: "Can I add Haldi, Mehendi, Sangeet, and Nikah or Shubh Vivah timings?",

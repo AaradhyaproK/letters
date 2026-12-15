@@ -62,6 +62,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
     TEMPLATE_SEO_CONTENT[tpl.id as keyof typeof TEMPLATE_SEO_CONTENT];
   if (!seo) notFound();
   const canonicalUrl = `https://www.lovelink.in/templates/${tpl.id}`;
+  const basePrice = tpl.id === "wedding" ? 199 : 49;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -76,7 +77,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
           {
             "@type": "Offer",
             name: `${tpl.name} — Base Keepsake`,
-            price: "49",
+            price: String(basePrice),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
@@ -84,7 +85,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
           {
             "@type": "Offer",
             name: `${tpl.name} — With Custom Link or Password Lock`,
-            price: "59",
+            price: String(basePrice + 10),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
@@ -92,7 +93,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
           {
             "@type": "Offer",
             name: `${tpl.name} — Complete (Custom Link + Password Lock)`,
-            price: "69",
+            price: String(basePrice + 20),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
@@ -132,10 +133,10 @@ export default function TemplateDetailPage({ params }: PageProps) {
 
         {/* Hero Card */}
         <section className="overflow-hidden rounded-3xl border border-[#E8DAD0] bg-white shadow-xl shadow-[#4E1818]/5">
-          <div className="grid items-center lg:grid-cols-12">
+          <div className="grid lg:grid-cols-12">
             <div className="p-7 sm:p-10 lg:col-span-6">
               <span className="inline-flex items-center rounded-full bg-[#4E1818]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#5E1423]">
-                {tpl.badge} • From ₹49
+                {tpl.badge} • From ₹{basePrice}
               </span>
               <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-[#2A1118] sm:text-4xl">
                 {seo.h1}
@@ -171,7 +172,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <div className="bg-[#F5EFE6] p-5 sm:p-8 lg:col-span-6">
+            <div className="flex h-full flex-col justify-center bg-[#F5EFE6] p-6 sm:p-8 lg:col-span-6">
               <div className="overflow-hidden rounded-2xl shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -200,7 +201,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
 
           <div className="rounded-3xl border border-[#E8DAD0] bg-white p-7 shadow-sm">
             <h2 className="font-serif text-2xl font-bold text-[#2A1118]">
-              What Is Included (From ₹49)
+              What Is Included (From ₹{basePrice})
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#2A1118]/80 sm:text-base">
               {seo.includedSummary}

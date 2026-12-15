@@ -13,6 +13,8 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
   const secondaryTpl =
     TEMPLATES.find((t) => t.id === config.secondaryTemplate) || TEMPLATES[1];
   const canonicalUrl = `https://www.lovelink.in/${config.slug}`;
+  const isWedding = config.primaryTemplate === "wedding";
+  const basePrice = isWedding ? 199 : 49;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -27,7 +29,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
           {
             "@type": "Offer",
             name: "Base LoveLink Keepsake",
-            price: "49",
+            price: String(basePrice),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
@@ -35,7 +37,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
           {
             "@type": "Offer",
             name: "LoveLink + Custom Link or Password Lock",
-            price: "59",
+            price: String(basePrice + 10),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
@@ -43,7 +45,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
           {
             "@type": "Offer",
             name: "LoveLink Complete Keepsake",
-            price: "69",
+            price: String(basePrice + 20),
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
@@ -82,7 +84,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
 
         {/* Hero */}
         <section className="overflow-hidden rounded-3xl border border-[#E8DAD0] bg-white shadow-xl shadow-[#4E1818]/5">
-          <div className="grid items-center lg:grid-cols-12">
+          <div className="grid lg:grid-cols-12">
             <div className="p-7 sm:p-10 lg:col-span-7">
               <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
                 {config.eyebrow}
@@ -108,7 +110,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
                   href={`/create/${primaryTpl.id}`}
                   className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-romantic px-6 py-3 text-sm font-semibold text-[#FAF6F0] shadow-lg shadow-[#4E1818]/20 transition-transform hover:scale-[1.02]"
                 >
-                  Create Now (From ₹49)
+                  Create Now (From ₹{basePrice})
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -121,7 +123,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
               </div>
             </div>
 
-            <div className="bg-[#F5EFE6] p-5 sm:p-8 lg:col-span-5">
+            <div className="flex h-full flex-col justify-center bg-[#F5EFE6] p-6 sm:p-8 lg:col-span-5">
               <div className="overflow-hidden rounded-2xl shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
