@@ -10,7 +10,7 @@ export function Footer() {
             <div className="flex items-center gap-2 font-serif text-lg font-bold text-[#2A1118]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo.png"
+                src="/images/logo.svg"
                 alt="LoveLink logo"
                 width={32}
                 height={32}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="LoveLink Logo">
+  <defs>
+    <linearGradient id="ll-bg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B1D1D" />
+      <stop offset="50%" stop-color="#4A1517" />
+      <stop offset="100%" stop-color="#380E10" />
+    </linearGradient>
+    <linearGradient id="ll-gold" x1="24" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2D7B6" />
+      <stop offset="45%" stop-color="#DEB687" />
+      <stop offset="100%" stop-color="#C69563" />
+    </linearGradient>
+    <linearGradient id="ll-gold-rim" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7C69E" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#C79765" stop-opacity="0.75" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cropped rounded-square burgundy wax-seal badge (transparent outside) -->
+  <rect x="2" y="2" width="116" height="116" rx="26" fill="url(#ll-bg)" />
+  <rect x="7" y="7" width="106" height="106" rx="22" stroke="url(#ll-gold-rim)" stroke-width="1.75" />
+
+  <!-- Heart outline -->
+  <path
+    d="M60 88.5C60 88.5 31 70 31 48.5C31 39.2 38.2 32.5 46.8 32.5C52.6 32.5 57.5 35.7 60 40.3C62.5 35.7 67.4 32.5 73.2 32.5C81.8 32.5 89 39.2 89 48.5C89 70 60 88.5 60 88.5Z"
+    stroke="url(#ll-gold)"
+    stroke-width="5.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle dark gap behind infinity crossover for clean interlocking look -->
+  <path
+    d="M23 58C23 50.5 29.2 46 35.8 46C43.5 46 50.8 52.8 60 59.8C69.2 66.8 76.5 72 84.2 72C90.8 72 97 67.5 97 60C97 52.5 90.8 48 84.2 48C76.5 48 69.2 53.2 60 60.2C50.8 67.2 43.5 72 35.8 72C29.2 72 23 65.5 23 58Z"
+    stroke="#441315"
+    stroke-width="8.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Interlocking champagne-gold infinity link -->
+  <path
+    d="M23 58C23 50.5 29.2 46 35.8 46C43.5 46 50.8 52.8 60 59.8C69.2 66.8 76.5 72 84.2 72C90.8 72 97 67.5 97 60C97 52.5 90.8 48 84.2 48C76.5 48 69.2 53.2 60 60.2C50.8 67.2 43.5 72 35.8 72C29.2 72 23 65.5 23 58Z"
+    stroke="url(#ll-gold)"
+    stroke-width="5.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

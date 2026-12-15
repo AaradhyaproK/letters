@@ -112,7 +112,7 @@ export function Navbar() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo.png"
+              src="/images/logo.svg"
               alt="LoveLink logo"
               width={40}
               height={40}
@@ -204,7 +204,7 @@ export function Navbar() {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/logo.png"
+                      src="/images/logo.svg"
                       alt="LoveLink"
                       width={36}
                       height={36}
