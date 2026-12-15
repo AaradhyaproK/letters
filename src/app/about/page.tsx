@@ -113,24 +113,34 @@ export default function AboutPage() {
                 <dd>LoveLink</dd>
               </div>
               <div>
-                <dt className="font-bold text-[#4E1818]">
-                  Founder / Legal Entity Name
-                </dt>
-                <dd>TO CONFIRM (Add registered founder or legal entity name)</dd>
+                <dt className="font-bold text-[#4E1818]">Founder</dt>
+                <dd>Aaradhya Pathak</dd>
               </div>
               <div>
-                <dt className="font-bold text-[#4E1818]">Registered Location</dt>
-                <dd>TO CONFIRM (Add city, state, India)</dd>
+                <dt className="font-bold text-[#4E1818]">Location</dt>
+                <dd>Nashik, Maharashtra, India</dd>
               </div>
               <div>
                 <dt className="font-bold text-[#4E1818]">Support Contact</dt>
-                <dd className="flex flex-wrap items-center gap-2">
-                  <Mail className="h-4 w-4 text-[#7A1830]" />
-                  <span>TO CONFIRM (or visit </span>
+                <dd className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="tel:+919511779317"
+                    className="font-semibold text-[#7A1830] hover:underline"
+                  >
+                    +91 95117 79317
+                  </a>
+                  <span>•</span>
+                  <a
+                    href="mailto:aaradhya@usefeekit.com"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#7A1830] hover:underline"
+                  >
+                    <Mail className="h-4 w-4" />
+                    aaradhya@usefeekit.com
+                  </a>
+                  <span>•</span>
                   <Link href="/contact" className="font-semibold text-[#7A1830] underline">
-                    /contact
+                    Contact Page
                   </Link>
-                  <span>)</span>
                 </dd>
               </div>
             </dl>
