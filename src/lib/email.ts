@@ -35,14 +35,16 @@ export async function sendOrderLinksEmail({
 
   const from = process.env.EMAIL_FROM || "LoveLink <hello@lovelink.in>";
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.lovelink.in"
-  ).replace(/\/$/, "");
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://www.lovelink.in"
+  ).replace(/\/+$/, "");
   const logoUrl = `${siteUrl}/images/logo.png`;
 
   const safeSender = escapeHtml(senderName);
   const safePartner = escapeHtml(partnerName);
-  const safeLiveUrl = escapeHtml(liveUrl);
-  const safeEditUrl = escapeHtml(editUrl);
+  const safeLiveUrl = escapeHtml(liveUrl.replace(/([^:]\/)\/+/g, "$1"));
+  const safeEditUrl = escapeHtml(editUrl.replace(/([^:]\/)\/+/g, "$1"));
   const safePassword = password ? escapeHtml(password) : null;
   const safePaymentId = escapeHtml(paymentId);
   const safeOrderId = escapeHtml(orderId);
@@ -54,47 +56,49 @@ export async function sendOrderLinksEmail({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
   <title>Your LoveLink is Live</title>
 </head>
 <body style="margin:0;padding:0;background-color:#FAF6F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2A1118;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF6F0;padding:32px 14px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF6F0;padding:28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#FFFFFF;border-radius:24px;overflow:hidden;border:1px solid #EADFD2;box-shadow:0 12px 32px rgba(78,24,24,0.08);">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#FFFFFF;border-radius:24px;overflow:hidden;border:1px solid #E8D9C8;box-shadow:0 12px 32px rgba(78,24,24,0.08);">
           
-          <!-- Brand Header -->
+          <!-- High-Contrast Ivory Brand Header (Safe in Both Light & Dark Mode) -->
           <tr>
-            <td align="center" style="background:linear-gradient(135deg,#4E1818 0%,#7A1830 100%);background-color:#4E1818;padding:32px 28px 28px;border-bottom:3px solid #D4AF37;">
+            <td align="center" style="background-color:#FFFDF9;padding:30px 26px 26px;border-bottom:2px solid #D4AF37;">
               <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td align="center" style="padding-bottom:14px;">
                     <a href="${siteUrl}" target="_blank" style="text-decoration:none;display:inline-block;">
-                      <img src="${logoUrl}" alt="LoveLink Logo" width="48" height="48" style="display:inline-block;vertical-align:middle;border-radius:12px;border:1px solid rgba(250,246,240,0.25);background-color:#FAF6F0;" />
-                      <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:bold;color:#FAF6F0;letter-spacing:0.3px;">LoveLink</span>
+                      <img src="${logoUrl}" alt="LoveLink Logo" width="46" height="46" style="display:inline-block;vertical-align:middle;border-radius:12px;" />
+                      <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:bold;color:#4E1818;letter-spacing:0.2px;">LoveLink</span>
                     </a>
                   </td>
                 </tr>
               </table>
 
-              <span style="display:inline-block;padding:5px 14px;border-radius:999px;background-color:rgba(212,175,55,0.18);border:1px solid rgba(212,175,55,0.55);color:#F6E3B4;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;">
+              <span style="display:inline-block;padding:5px 14px;border-radius:999px;background-color:#FDF4DF;border:1px solid #D4AF37;color:#7A1830;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">
                 Your Keepsake is Live
               </span>
 
-              <h1 style="margin:14px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:bold;color:#FAF6F0;">
+              <h1 style="margin:14px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.25;font-weight:bold;color:#2A1118;">
                 Made with love for ${safePartner}
               </h1>
-              <p style="margin:0;font-size:14px;line-height:1.55;color:#F5E6E8;">
-                Hi <strong>${safeSender}</strong>, your personalized LoveLink page is ready to share.
+              <p style="margin:0;font-size:14.5px;line-height:1.55;color:#5C3A45;">
+                Hi <strong style="color:#2A1118;">${safeSender}</strong>, your personalised LoveLink page is ready to share.
               </p>
             </td>
           </tr>
 
           <!-- Main Body -->
           <tr>
-            <td style="padding:28px 26px 12px;">
+            <td style="padding:26px 24px 12px;background-color:#FFFFFF;">
               
               <!-- Shareable Live Link Card -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFF9FB;border:1px solid #F3CBD6;border-radius:18px;margin-bottom:18px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFF8FA;border:1px solid #F3CBD6;border-radius:18px;margin-bottom:18px;">
                 <tr>
                   <td style="padding:20px;">
                     <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#9F1239;">
@@ -103,11 +107,11 @@ export async function sendOrderLinksEmail({
                     <p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#5C3A45;">
                       Send this private link on WhatsApp or scan your QR code to reveal the surprise.
                     </p>
-                    <a href="${safeLiveUrl}" target="_blank" style="display:inline-block;background-color:#7A1830;color:#FAF6F0;text-decoration:none;font-size:13px;font-weight:700;padding:12px 22px;border-radius:999px;">
+                    <a href="${safeLiveUrl}" target="_blank" style="display:inline-block;background-color:#7A1830;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;padding:12px 22px;border-radius:999px;">
                       Open Live LoveLink &rarr;
                     </a>
-                    <p style="margin:12px 0 0;font-size:12px;line-height:1.45;word-break:break-all;color:#881337;">
-                      <a href="${safeLiveUrl}" target="_blank" style="color:#881337;text-decoration:underline;">${safeLiveUrl}</a>
+                    <p style="margin:12px 0 0;font-size:12px;line-height:1.45;word-break:break-all;color:#7A1830;">
+                      <a href="${safeLiveUrl}" target="_blank" style="color:#7A1830;text-decoration:underline;">${safeLiveUrl}</a>
                     </p>
                   </td>
                 </tr>
@@ -132,14 +136,14 @@ export async function sendOrderLinksEmail({
               }
 
               <!-- Private Edit Link Card -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7FF;border:1px solid #E4D4FA;border-radius:18px;margin-bottom:22px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FAF7FF;border:1px solid #E4D4FA;border-radius:18px;margin-bottom:20px;">
                 <tr>
                   <td style="padding:20px;">
                     <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#6B21A8;">
                       2. Your Private Edit &amp; Manage Link
                     </p>
                     <p style="margin:0 0 12px;font-size:12.5px;line-height:1.5;color:#4C3566;">
-                      Keep this link safe — only you can use it to update photos, message, or password anytime.
+                      Keep this link safe — only you can use it to update details or delete your page anytime.
                     </p>
                     <a href="${safeEditUrl}" target="_blank" style="display:inline-block;background-color:#581C87;color:#FFFFFF;text-decoration:none;font-size:12.5px;font-weight:700;padding:10px 18px;border-radius:999px;">
                       Edit Your LoveLink

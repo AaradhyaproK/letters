@@ -103,11 +103,72 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  // All user-generated /s/<slug> pages MUST be noindex, nofollow
+  // All user-generated /s/<slug> pages MUST remain noindex, nofollow for search engines,
+  // while still providing cute couple-name OpenGraph metadata for WhatsApp link previews.
+  const website = await getWebsiteBySlug(params.slug);
+  if (!website) {
+    return {
+      title: { absolute: "Private LoveLink Keepsake" },
+      description: "A private personalised LoveLink keepsake.",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const sender = website.names.sender;
+  const partner = website.names.partner;
+  const isWedding = website.template === "wedding";
+  const isGame =
+    website.template === "quiz" ||
+    website.template === "scratch" ||
+    website.template === "wheel" ||
+    website.template === "likely" ||
+    website.template === "wrapped";
+
+  const title = isWedding
+    ? `${sender} weds ${partner} — Royal Wedding Invitation`
+    : isGame
+    ? `${sender} ♥ ${partner} — Couple Game Challenge`
+    : `${sender} ♥ ${partner} — A Special Surprise For You`;
+
+  const description = isWedding
+    ? `You are warmly invited to celebrate the wedding of ${sender} & ${partner}. Tap to view schedule, map & RSVP.`
+    : isGame
+    ? `${sender} made a cute LoveLink couple game for ${partner}. Tap to play!`
+    : `${sender} created a private LoveLink keepsake just for ${partner}. Tap to open!`;
+
+  const ogImage =
+    website.photos[0] ||
+    `https://www.lovelink.in/api/og?sender=${encodeURIComponent(
+      sender
+    )}&partner=${encodeURIComponent(partner)}&template=${encodeURIComponent(
+      website.template
+    )}`;
+
   return {
-    title: { absolute: "Private LoveLink Keepsake" },
-    description: "A private personalised LoveLink keepsake.",
+    title: { absolute: title },
+    description,
     robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "LoveLink",
+      locale: "en_IN",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${sender} and ${partner}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

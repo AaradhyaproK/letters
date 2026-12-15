@@ -210,10 +210,11 @@ export async function POST(req: NextRequest) {
     }
 
     const editToken = createEditToken(slug);
-    const appUrl =
+    const appUrl = (
       process.env.NEXT_PUBLIC_APP_URL ||
       req.nextUrl.origin ||
-      "http://localhost:3000";
+      "http://localhost:3000"
+    ).replace(/\/+$/, "");
     const liveUrl = `${appUrl}/s/${slug}`;
     const editUrl = `${appUrl}/create?edit=${encodeURIComponent(
       slug
