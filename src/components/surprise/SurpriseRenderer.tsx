@@ -12,6 +12,11 @@ import { TimelineTemplate } from "@/components/surprise/templates/TimelineTempla
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
 import { WeddingTemplate } from "@/components/surprise/templates/WeddingTemplate";
+import { CoupleQuizTemplate } from "@/components/surprise/templates/CoupleQuizTemplate";
+import { ScratchCouponsTemplate } from "@/components/surprise/templates/ScratchCouponsTemplate";
+import { SpinWheelTemplate } from "@/components/surprise/templates/SpinWheelTemplate";
+import { WhosMoreLikelyTemplate } from "@/components/surprise/templates/WhosMoreLikelyTemplate";
+import { CoupleWrappedTemplate } from "@/components/surprise/templates/CoupleWrappedTemplate";
 import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
 import { QrCardsTrioPreview } from "@/components/create/KeepsakeQrCard";
 import { TEMPLATES } from "@/lib/constants";
@@ -218,6 +223,52 @@ export function SurpriseRenderer({
           </button>
         </motion.form>
       </div>
+    );
+  }
+
+  if (website.template === "quiz") {
+    return (
+      <CoupleQuizTemplate
+        website={website}
+        previewMode={previewMode}
+        isDemo={slug.startsWith("demo-")}
+      />
+    );
+  }
+  if (website.template === "scratch") {
+    return (
+      <ScratchCouponsTemplate
+        website={website}
+        previewMode={previewMode}
+        isDemo={slug.startsWith("demo-")}
+      />
+    );
+  }
+  if (website.template === "wheel") {
+    return (
+      <SpinWheelTemplate
+        website={website}
+        previewMode={previewMode}
+        isDemo={slug.startsWith("demo-")}
+      />
+    );
+  }
+  if (website.template === "likely") {
+    return (
+      <WhosMoreLikelyTemplate
+        website={website}
+        previewMode={previewMode}
+        isDemo={slug.startsWith("demo-")}
+      />
+    );
+  }
+  if (website.template === "wrapped") {
+    return (
+      <CoupleWrappedTemplate
+        website={website}
+        previewMode={previewMode}
+        isDemo={slug.startsWith("demo-")}
+      />
     );
   }
 

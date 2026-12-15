@@ -39,6 +39,31 @@ const DEMO_META: Record<string, { title: string; description: string }> = {
     description:
       "Interactive live demo of LoveLink's Royal Indian Wedding website featuring Shubh Vivah & Nikah schedule, Google Maps venue, WhatsApp RSVP, and QR invite card.",
   },
+  "demo-quiz": {
+    title: "Live Couple Quiz Demo — How Well Do You Know Me? | LoveLink",
+    description:
+      "Play the live demo of LoveLink's ₹9 Couple Quiz with fun couple questions, instant reactions, and a downloadable 9:16 Soulmate Score Card.",
+  },
+  "demo-scratch": {
+    title: "Live Golden Scratch Card Love Coupons Demo | LoveLink",
+    description:
+      "Play the live demo of LoveLink's ₹9 Scratch-to-Reveal Golden Love Coupons with finger-scratch foil and 1-tap WhatsApp redeem.",
+  },
+  "demo-wheel": {
+    title: "Live Spin the Date Wheel Demo for Couples | LoveLink",
+    description:
+      "Play the live demo of LoveLink's ₹9 Spin the Date Wheel with custom romantic dates, confetti, and a downloadable 9:16 Date Pass Ticket.",
+  },
+  "demo-likely": {
+    title: "Live Who's More Likely To? Couple Game Demo | LoveLink",
+    description:
+      "Play the live demo of LoveLink's ₹9 Who's More Likely To couple challenge with funny relationship prompts and a 9:16 Vibe Score Card.",
+  },
+  "demo-wrapped": {
+    title: "Live Our Couple Wrapped Story Demo | LoveLink",
+    description:
+      "Play the live demo of LoveLink's ₹9 Couple Wrapped 4-slide story with Days Together counter, inside jokes, and 9:16 Story Card.",
+  },
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

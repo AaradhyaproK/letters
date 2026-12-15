@@ -7,6 +7,11 @@ const INDEXABLE_DEMO_SLUGS = new Set([
   "/s/demo-reasons",
   "/s/demo-gallery",
   "/s/demo-wedding",
+  "/s/demo-quiz",
+  "/s/demo-scratch",
+  "/s/demo-wheel",
+  "/s/demo-likely",
+  "/s/demo-wrapped",
 ]);
 
 function shouldNoIndex(pathname: string): boolean {

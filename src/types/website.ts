@@ -4,7 +4,55 @@ export type TemplateId =
   | "timeline"
   | "reasons"
   | "gallery"
-  | "wedding";
+  | "wedding"
+  | "quiz"
+  | "scratch"
+  | "wheel"
+  | "likely"
+  | "wrapped";
+
+export interface LikelyPromptItem {
+  id: string;
+  prompt: string;
+  senderPick: "sender" | "partner";
+  note?: string;
+}
+
+export interface WrappedData {
+  startDate: string;
+  vibeTitle: string;
+  insideJoke: string;
+  topMemories: string[];
+  ourSong: string;
+  coverImage?: string;
+  extraSlides?: {
+    id: string;
+    title: string;
+    subtitle: string;
+    image?: string;
+  }[];
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  reaction?: string;
+}
+
+export interface ScratchCouponItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  emoji: string;
+}
+
+export interface WheelOptionItem {
+  id: string;
+  label: string;
+  note?: string;
+}
 
 export type PlanId = "basic" | "premium" | "royal";
 
@@ -33,6 +81,12 @@ export interface WebsiteExtraData {
   brideParents?: string;
   travelNote?: string;
   rsvpPhone?: string;
+  quizQuestions?: QuizQuestion[];
+  howWeMet?: string;
+  scratchCoupons?: ScratchCouponItem[];
+  wheelOptions?: WheelOptionItem[];
+  likelyPrompts?: LikelyPromptItem[];
+  wrappedData?: WrappedData;
   weddingEvents?: {
     title: string;
     date: string;

@@ -42,6 +42,36 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/games" className="hover:text-rose-700">
+                  Couple Games (₹9)
+                </Link>
+              </li>
+              <li>
+                <Link href="/quiz" className="hover:text-rose-700">
+                  Couple Quiz (₹9)
+                </Link>
+              </li>
+              <li>
+                <Link href="/games/scratch-coupons" className="hover:text-rose-700">
+                  Scratch Love Coupons (₹9)
+                </Link>
+              </li>
+              <li>
+                <Link href="/games/spin-wheel" className="hover:text-rose-700">
+                  Spin the Date Wheel (₹9)
+                </Link>
+              </li>
+              <li>
+                <Link href="/games/whos-more-likely" className="hover:text-rose-700">
+                  Who&apos;s More Likely To? (₹9)
+                </Link>
+              </li>
+              <li>
+                <Link href="/games/couple-wrapped" className="hover:text-rose-700">
+                  Couple Wrapped (₹9)
+                </Link>
+              </li>
+              <li>
                 <Link href="/#pricing" className="hover:text-rose-700">
                   Pricing (From ₹49)
                 </Link>

@@ -11,7 +11,10 @@ export interface TemplateSeoContent {
   faqs: { q: string; a: string }[];
 }
 
-export const TEMPLATE_SEO_CONTENT: Record<TemplateId, TemplateSeoContent> = {
+export const TEMPLATE_SEO_CONTENT: Record<
+  Exclude<TemplateId, "quiz" | "scratch" | "wheel" | "likely" | "wrapped">,
+  TemplateSeoContent
+> = {
   proposal: {
     title: "Will You Marry Me Proposal Website Template | LoveLink",
     description:

@@ -35,13 +35,21 @@ export async function POST(req: NextRequest) {
     }
 
     const templateId = websiteInput?.template as TemplateId;
-    if (!TEMPLATES.some((t) => t.id === templateId)) {
+    const isGameTemplate =
+      templateId === "quiz" ||
+      templateId === "scratch" ||
+      templateId === "wheel" ||
+      templateId === "likely" ||
+      templateId === "wrapped";
+    if (!isGameTemplate && !TEMPLATES.some((t) => t.id === templateId)) {
       return NextResponse.json({ error: "Invalid template." }, { status: 400 });
     }
 
     const sender = String(websiteInput?.names?.sender || "").trim();
     const partner = String(websiteInput?.names?.partner || "").trim();
-    const message = String(websiteInput?.message || "").trim();
+    const message =
+      String(websiteInput?.message || "").trim() ||
+      (isGameTemplate ? "A special LoveLink couple game made for you!" : "");
     const specialDate = String(websiteInput?.specialDate || "").trim();
 
     if (!sender || !partner || !message) {

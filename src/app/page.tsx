@@ -330,6 +330,104 @@ export default function HomePage() {
                 </article>
               ))}
             </div>
+
+            {/* Dedicated Viral Couple Games Section (Separate from the 6 ₹49 templates) */}
+            <div className="mt-14 rounded-[2rem] border border-[#D4AF37]/45 bg-gradient-to-br from-[#4E1818] via-[#6B1328] to-[#2F0812] p-7 text-[#FAF6F0] shadow-2xl sm:p-10">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/60 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#F6E3B4]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    Cute Couple Games • Just ₹9 Each
+                  </span>
+                  <h2 className="mt-3 font-serif text-2xl font-bold sm:text-3xl">
+                    Play, Laugh &amp; Share Together
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-sm text-[#FAF6F0]/80">
+                    Quick, interactive couple games built for Instagram Stories,
+                    date nights &amp; long-distance surprises — only ₹9 one-time.
+                  </p>
+                </div>
+                <Link
+                  href="/games"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#F3DCA4] hover:underline"
+                >
+                  Explore all games
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {[
+                  {
+                    badge: "Max 20 Qs • ₹9",
+                    title: "How Well Do You Know Me?",
+                    desc: "Readymade + custom couple questions with a downloadable 9:16 Soulmate Score Card.",
+                    demo: "/s/demo-quiz",
+                    create: "/quiz",
+                  },
+                  {
+                    badge: "Finger Scratch • ₹9",
+                    title: "Golden Scratch Love Coupons",
+                    desc: "Hide 4–6 cute promises under gold foil with 1-tap WhatsApp redeem.",
+                    demo: "/s/demo-scratch",
+                    create: "/games/scratch-coupons",
+                  },
+                  {
+                    badge: "Date Night • ₹9",
+                    title: "Spin the Date Wheel",
+                    desc: "Customisable romantic date & dare wheel with a 9:16 Date Pass Ticket.",
+                    demo: "/s/demo-wheel",
+                    create: "/games/spin-wheel",
+                  },
+                  {
+                    badge: "Couple Trend • ₹9",
+                    title: "Who's More Likely To?",
+                    desc: "Test if you both agree on funny relationship habits & share your match %.",
+                    demo: "/s/demo-likely",
+                    create: "/games/whos-more-likely",
+                  },
+                  {
+                    badge: "Story Card • ₹9",
+                    title: "Our Couple Wrapped",
+                    desc: "Spotify-Wrapped style 4-slide story with Days Together & 9:16 summary.",
+                    demo: "/s/demo-wrapped",
+                    create: "/games/couple-wrapped",
+                  },
+                ].map((g) => (
+                  <div
+                    key={g.title}
+                    className="flex flex-col justify-between rounded-2xl border border-[#D4AF37]/30 bg-white/[0.06] p-5 backdrop-blur-sm"
+                  >
+                    <div>
+                      <span className="inline-block rounded-full border border-[#D4AF37]/40 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F3DCA4]">
+                        {g.badge}
+                      </span>
+                      <h3 className="mt-2.5 font-serif text-lg font-bold text-white">
+                        {g.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#FAF6F0]/75">
+                        {g.desc}
+                      </p>
+                    </div>
+                    <div className="mt-4 flex gap-2">
+                      <Link
+                        href={g.demo}
+                        className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Demo
+                      </Link>
+                      <Link
+                        href={g.create}
+                        className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-full bg-gradient-to-r from-[#FCE9B8] to-[#E4AF55] px-3 py-1.5 text-xs font-extrabold text-[#3A0E17]"
+                      >
+                        Make ₹9 →
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

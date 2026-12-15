@@ -20,7 +20,9 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: PageProps): Metadata {
   const tpl = TEMPLATES.find((t) => t.id === params.template);
   if (!tpl) return {};
-  const seo = TEMPLATE_SEO_CONTENT[tpl.id];
+  const seo =
+    TEMPLATE_SEO_CONTENT[tpl.id as keyof typeof TEMPLATE_SEO_CONTENT];
+  if (!seo) return {};
   const canonicalUrl = `https://www.lovelink.in/templates/${tpl.id}`;
 
   return {
@@ -56,7 +58,9 @@ export default function TemplateDetailPage({ params }: PageProps) {
   const tpl = TEMPLATES.find((t) => t.id === params.template);
   if (!tpl) notFound();
 
-  const seo = TEMPLATE_SEO_CONTENT[tpl.id];
+  const seo =
+    TEMPLATE_SEO_CONTENT[tpl.id as keyof typeof TEMPLATE_SEO_CONTENT];
+  if (!seo) notFound();
   const canonicalUrl = `https://www.lovelink.in/templates/${tpl.id}`;
 
   const jsonLd = {

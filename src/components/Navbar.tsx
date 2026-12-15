@@ -131,6 +131,12 @@ export function Navbar() {
               Templates
             </Link>
             <Link
+              href="/games"
+              className="transition-colors hover:text-[#6E162B]"
+            >
+              Couple Games
+            </Link>
+            <Link
               href="/#pricing"
               className="transition-colors hover:text-[#6E162B]"
             >
