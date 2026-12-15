@@ -14,6 +14,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 const TITLE =
   "Cute Online Couple Games for Boyfriend & Girlfriend (₹9) | LoveLink";
@@ -117,14 +121,20 @@ export default function CoupleGamesHubPage() {
         "@type": "Product",
         name: "LoveLink Personalised Online Couple Games",
         description: DESCRIPTION,
+        image: [
+          "https://www.lovelink.in/images/couple-wrapped-art.webp",
+          "https://www.lovelink.in/images/og-cover.webp",
+        ],
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "Offer",
-          name: "Personalised Couple Game (Quiz, Scratch Coupons, or Date Wheel)",
+          name: "Personalised Couple Game (Quiz, Scratch Coupons, Date Wheel, Who's More Likely To, or Couple Wrapped)",
           price: "9",
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: "https://www.lovelink.in/games",
+          shippingDetails: DIGITAL_SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
         },
       },
       {

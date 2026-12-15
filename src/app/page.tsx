@@ -19,6 +19,10 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { HeroPhonePreview } from "@/components/landing/HeroPhonePreview";
 import { FAQS, PRICING_PLANS, TEMPLATES } from "@/lib/constants";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 const HOME_TITLE =
   "Personalised Gift Website for Girlfriend & Wife | LoveLink";
@@ -76,6 +80,8 @@ export default function HomePage() {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: "https://www.lovelink.in/create",
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -84,6 +90,8 @@ export default function HomePage() {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: "https://www.lovelink.in/create",
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -92,6 +100,8 @@ export default function HomePage() {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: "https://www.lovelink.in/create",
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
         ],
       },

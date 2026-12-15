@@ -6,6 +6,10 @@ import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TEMPLATES } from "@/lib/constants";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 const TITLE =
   "6 Personalised Gift & Wedding Website Templates | LoveLink";
@@ -46,6 +50,7 @@ export default function TemplatesPage() {
     "@type": "Product",
     name: "LoveLink Personalised Gift & Wedding Templates",
     description: DESCRIPTION,
+    image: "https://www.lovelink.in/images/og-cover.webp",
     brand: { "@type": "Brand", name: "LoveLink" },
     offers: [
       {
@@ -55,6 +60,8 @@ export default function TemplatesPage() {
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
         url: "https://www.lovelink.in/create",
+        shippingDetails: DIGITAL_SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
       },
       {
         "@type": "Offer",
@@ -63,6 +70,8 @@ export default function TemplatesPage() {
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
         url: "https://www.lovelink.in/create",
+        shippingDetails: DIGITAL_SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
       },
       {
         "@type": "Offer",
@@ -71,6 +80,8 @@ export default function TemplatesPage() {
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
         url: "https://www.lovelink.in/create",
+        shippingDetails: DIGITAL_SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
       },
     ],
   };

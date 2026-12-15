@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { GAME_SEO_CONFIGS } from "@/lib/game-seo";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 export function GameSeoSection({
   gameKey,
@@ -24,6 +28,8 @@ export function GameSeoSection({
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: fullUrl,
+          shippingDetails: DIGITAL_SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
         },
       },
       {

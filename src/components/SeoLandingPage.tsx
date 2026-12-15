@@ -6,6 +6,10 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TEMPLATES } from "@/lib/constants";
 import { SeoLandingConfig } from "@/lib/seo-pages";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
   const primaryTpl =
@@ -33,6 +37,8 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -41,6 +47,8 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -49,6 +57,8 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${primaryTpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
         ],
       },

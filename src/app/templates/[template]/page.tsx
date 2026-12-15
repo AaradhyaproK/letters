@@ -8,6 +8,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import {
+  DIGITAL_RETURN_POLICY,
+  DIGITAL_SHIPPING_DETAILS,
+} from "@/lib/schema-offers";
 
 interface PageProps {
   params: { template: string };
@@ -81,6 +85,8 @@ export default function TemplateDetailPage({ params }: PageProps) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -89,6 +95,8 @@ export default function TemplateDetailPage({ params }: PageProps) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
           {
             "@type": "Offer",
@@ -97,6 +105,8 @@ export default function TemplateDetailPage({ params }: PageProps) {
             priceCurrency: "INR",
             availability: "https://schema.org/InStock",
             url: `https://www.lovelink.in/create/${tpl.id}`,
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
           },
         ],
       },
