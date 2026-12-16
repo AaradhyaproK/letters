@@ -112,7 +112,10 @@ export function CreateWizard({
   const editSlugParam = searchParams.get("edit");
   const editTokenParam = searchParams.get("token");
 
-  const [step, setStep] = useState<number>(1);
+  const hasPreselectedTemplate = Boolean(
+    defaultTemplate || searchParams.get("template")
+  );
+  const [step, setStep] = useState<number>(hasPreselectedTemplate ? 2 : 1);
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const previewDialogRef = useRef<HTMLDialogElement | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
