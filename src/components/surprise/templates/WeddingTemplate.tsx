@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { motion } from "framer-motion";
 import {
   Calendar,
   Check,
+  ChevronDown,
   Clock,
   Copy,
   Download,
@@ -485,6 +486,112 @@ function useWeddingCountdown(targetDateStr: string, targetTimeStr?: string) {
   return timeLeft;
 }
 
+function ScratchDateTile({
+  value,
+  label,
+  onReveal,
+}: {
+  value: string;
+  label: string;
+  onReveal?: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const scratchingRef = useRef(false);
+  const strokesRef = useRef(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || revealed) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const w = (canvas.width = 220);
+    const h = (canvas.height = 220);
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#FCE9B8");
+    grad.addColorStop(0.5, "#E5BD70");
+    grad.addColorStop(1, "#C99642");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 14, 0, Math.PI * 2);
+    ctx.fill();
+  }, [revealed]);
+
+  const reveal = async () => {
+    if (revealed) return;
+    setRevealed(true);
+    onReveal?.();
+    try {
+      const confetti = (await import("canvas-confetti")).default;
+      confetti({
+        particleCount: 35,
+        spread: 55,
+        origin: { y: 0.65 },
+        colors: ["#FCE9B8", "#D4AF37", "#e9d5ff"],
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const scratchAt = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas || revealed) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.fill();
+    strokesRef.current += 1;
+    if (strokesRef.current >= 10) reveal();
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        onClick={() => !revealed && strokesRef.current === 0 && reveal()}
+        className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-purple-300/35 bg-white/10 shadow-[0_12px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm sm:h-28 sm:w-28"
+      >
+        <span className="px-2 text-center font-serif text-xl font-bold text-white sm:text-2xl">
+          {value}
+        </span>
+        {!revealed && (
+          <canvas
+            ref={canvasRef}
+            onPointerDown={(e) => {
+              scratchingRef.current = true;
+              scratchAt(e.clientX, e.clientY);
+            }}
+            onPointerMove={(e) => {
+              if (!scratchingRef.current) return;
+              scratchAt(e.clientX, e.clientY);
+            }}
+            onPointerUp={() => {
+              scratchingRef.current = false;
+            }}
+            onPointerCancel={() => {
+              scratchingRef.current = false;
+            }}
+            style={{ touchAction: "none" }}
+            className="absolute inset-0 h-full w-full cursor-pointer rounded-2xl"
+          />
+        )}
+      </div>
+      <span className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-purple-200/80">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
   const [downloadingCard, setDownloadingCard] = useState(false);
   const [downloadedCard, setDownloadedCard] = useState(false);
@@ -658,16 +765,65 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
           ))}
         </div>
 
-        {/* Top Mandap Editorial Banner — clean, zero overlapping text */}
-        <div className="relative h-56 w-full overflow-hidden sm:h-68">
-          <motion.img
-            src="/images/wedding/wedding-mandap.webp"
-            alt="Royal Indian wedding mandap"
-            animate={{ scale: [1, 1.035, 1] }}
-            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#240610]/45 via-transparent to-black/15" />
+        {/* Top Illuminated Royal Jharokha Arch & Diya Hero */}
+        <div className="relative mx-auto w-full overflow-hidden bg-[#120D1D]">
+          <div className="relative mx-auto aspect-[3/4] max-h-[540px] w-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wedding/jharokha-diya-hero.webp"
+              alt="Royal Indian palace Jharokha arch with glowing diya"
+              className="h-full w-full object-cover object-center"
+            />
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.65 }}
+              animate={{ opacity: [0.25, 0.08, 0.22] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_78%,rgba(255,190,90,0.28),rgba(10,8,20,0.65)_70%)]"
+            />
+
+            {/* Couple Names & Date Inside the Dark Arch */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9 }}
+              className="absolute inset-x-0 top-[23%] flex flex-col items-center px-6 text-center text-[#FAF6F0]"
+            >
+              <p className="font-serif text-xs italic tracking-wide text-[#F6E3B4]/90 sm:text-sm">
+                Welcome to the wedding of
+              </p>
+              <h2 className="mt-2 font-script text-3xl font-bold leading-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-5xl">
+                {website.names.sender}
+              </h2>
+              <span className="my-0.5 font-script text-xl text-[#F2CA7E]">
+                &amp;
+              </span>
+              <h2 className="font-script text-3xl font-bold leading-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-5xl">
+                {website.names.partner}
+              </h2>
+
+              <div className="mt-3 flex items-center gap-2 text-[#D4AF37]">
+                <span className="h-px w-8 bg-[#D4AF37]/60" />
+                <Sparkles className="h-3 w-3" />
+                <span className="h-px w-8 bg-[#D4AF37]/60" />
+              </div>
+
+              <p className="mt-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F6E3B4] sm:text-xs">
+                {rawDisplayDate}
+              </p>
+              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
+                {cityName}
+              </p>
+            </motion.div>
+
+            {/* Scroll Down Cue above the Diya */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center text-white/80">
+              <span className="font-script text-xs tracking-wide text-[#F6E3B4]">
+                Scroll down
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#F6E3B4]" />
+            </div>
+          </div>
         </div>
 
         {/* Carved Temple Toran & Hanging Brass Bells Divider */}
@@ -920,6 +1076,140 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
         </div>
       </motion.section>
 
+      {/* 1B. Interactive Scratch-to-Reveal Wedding Date (DAY | MONTH | YEAR) */}
+      {(() => {
+        const dateOnly = (website.specialDate || "").split("|")[0].trim();
+        const parsedDate = dateOnly ? new Date(`${dateOnly}T12:00:00`) : null;
+        const isValid = parsedDate && !Number.isNaN(parsedDate.getTime());
+        const dayVal = isValid ? String(parsedDate.getDate()) : "18";
+        const monthVal = isValid
+          ? parsedDate.toLocaleDateString("en-IN", { month: "long" })
+          : "February";
+        const yearVal = isValid ? String(parsedDate.getFullYear()) : "2027";
+
+        const handleDownloadIcs = () => {
+          const ymd = isValid
+            ? `${yearVal}${String(parsedDate.getMonth() + 1).padStart(2, "0")}${String(
+                parsedDate.getDate()
+              ).padStart(2, "0")}`
+            : "20270218";
+          const ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            `DTSTART:${ymd}T180000`,
+            `DTEND:${ymd}T230000`,
+            `SUMMARY:${website.names.sender} & ${website.names.partner} Wedding`,
+            `LOCATION:${fullAddress}`,
+            "END:VEVENT",
+            "END:VCALENDAR",
+          ].join("\r\n");
+          const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${website.names.sender}-${website.names.partner}-wedding.ics`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            className="overflow-hidden rounded-[2rem] border border-[#D4AF37]/45 bg-gradient-to-b from-[#231942] via-[#2B1D4E] to-[#1D1436] p-7 text-center text-[#FAF6F0] shadow-2xl sm:p-10"
+          >
+            <p className="font-script text-3xl font-bold text-white sm:text-4xl">
+              The Date
+            </p>
+            <div className="mx-auto my-2 flex items-center justify-center gap-2 text-[#E5BD70]">
+              <span className="h-px w-10 bg-[#E5BD70]/50" />
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="h-px w-10 bg-[#E5BD70]/50" />
+            </div>
+            <p className="text-xs font-semibold tracking-wide text-[#F3DCA4]">
+              ✦ Scratch to reveal the date ✦
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+              <ScratchDateTile value={dayVal} label="DAY" />
+              <ScratchDateTile value={monthVal} label="MONTH" />
+              <ScratchDateTile value={yearVal} label="YEAR" />
+            </div>
+
+            <p className="mt-6 font-serif text-sm text-purple-100/85">
+              {rawDisplayDate} • {weddingTime} • {venueName}, {cityName}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleDownloadIcs}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#F3DCA4] underline underline-offset-4 hover:text-white"
+            >
+              <Calendar className="h-3.5 w-3.5" />
+              Add to Calendar
+            </button>
+          </motion.section>
+        );
+      })()}
+
+      {/* 1C. Editorial Sacred Vows & Dress Code Moodboard */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        className="overflow-hidden rounded-[2rem] border-2 border-[#D4AF37]/45 bg-white shadow-xl"
+      >
+        <div className="grid lg:grid-cols-12">
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EFE6] lg:col-span-6 lg:aspect-auto lg:min-h-[340px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wedding/royal-rings-invitation.webp"
+              alt="Royal wedding rings and silk stationery"
+              width={960}
+              height={720}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="flex flex-col justify-between p-6 sm:p-9 lg:col-span-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#8A5A2B]">
+                Two Families, One Forever
+              </p>
+              <h3 className="mt-2 font-serif text-2xl font-bold text-[#4E1818] sm:text-3xl">
+                With Love &amp; Blessings
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#2A1118]/80">
+                {website.message}
+              </p>
+            </div>
+
+            <div className="mt-6 border-t border-[#EDE0D6] pt-5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#8A5A2B]">
+                Celebration Dress Palette
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2.5 text-center text-[11px] font-semibold text-[#4E1818]">
+                <div className="rounded-xl border border-[#EDE0D6] bg-[#FAF6F0] p-2.5">
+                  <span className="mx-auto mb-1.5 block h-5 w-5 rounded-full bg-[#F59E0B] ring-2 ring-[#F59E0B]/30" />
+                  Marigold
+                </div>
+                <div className="rounded-xl border border-[#EDE0D6] bg-[#FAF6F0] p-2.5">
+                  <span className="mx-auto mb-1.5 block h-5 w-5 rounded-full bg-[#065F46] ring-2 ring-[#065F46]/30" />
+                  Emerald
+                </div>
+                <div className="rounded-xl border border-[#EDE0D6] bg-[#FAF6F0] p-2.5">
+                  <span className="mx-auto mb-1.5 block h-5 w-5 rounded-full bg-[#7A1830] ring-2 ring-[#7A1830]/30" />
+                  Royal Crimson
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
       {/* 2. Wedding Ceremonies & Muhurat Schedule */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
@@ -943,22 +1233,47 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
           </p>
         </div>
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2">
-          {events.map((ev, idx) => (
-            <motion.div
-              key={`${ev.title}-${idx}`}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              whileHover={{ y: -3 }}
-              className={`relative overflow-hidden rounded-2xl border p-5 shadow-sm transition-shadow hover:shadow-md ${
-                nightMode
-                  ? "border-amber-400/25 bg-white/5"
-                  : "border-[#E3CFAF] bg-white"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
+        <div className="mt-7 grid gap-5 sm:grid-cols-2">
+          {events.map((ev, idx) => {
+            const titleLower = ev.title.toLowerCase();
+            const ceremonyImg =
+              titleLower.includes("haldi") || titleLower.includes("chooda")
+                ? "/images/wedding/ceremony-haldi.webp"
+                : titleLower.includes("mehendi") || titleLower.includes("sangeet")
+                ? "/images/wedding/ceremony-sangeet.webp"
+                : titleLower.includes("reception") || titleLower.includes("walima")
+                ? "/images/wedding/ceremony-reception.webp"
+                : "/images/wedding/ceremony-pheras.webp";
+
+            return (
+              <motion.div
+                key={`${ev.title}-${idx}`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                whileHover={{ y: -3 }}
+                className={`relative overflow-hidden rounded-2xl border shadow-sm transition-shadow hover:shadow-md ${
+                  nightMode
+                    ? "border-amber-400/25 bg-white/5"
+                    : "border-[#E3CFAF] bg-white"
+                }`}
+              >
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F5EFE6]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={ceremonyImg}
+                    alt={`${ev.title} celebration`}
+                    width={960}
+                    height={540}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                </div>
+
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#D4AF37]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8A5A2B]">
                     0{idx + 1} • {ev.date}
@@ -995,8 +1310,10 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
                   </p>
                 )}
               </div>
-            </motion.div>
-          ))}
+            </div>
+          </motion.div>
+            );
+          })}
         </div>
       </motion.section>
 
@@ -1011,6 +1328,28 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
             : "border-[#D4AF37]/45 bg-white text-[#2A1118]"
         }`}
       >
+        {/* Panoramic Sunset Palace Venue Banner */}
+        <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#240610]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/wedding/udaipur-palace-sunset.webp"
+            alt={`${venueName} sunset view`}
+            width={1080}
+            height={608}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          <div className="absolute bottom-4 left-6 right-6 text-[#FAF6F0]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#F6E3B4]">
+              Destination Venue
+            </p>
+            <p className="font-serif text-xl font-bold sm:text-2xl">
+              {venueName}
+            </p>
+          </div>
+        </div>
+
         <div className="grid lg:grid-cols-12">
           {/* Venue & Travel Details */}
           <div className="flex flex-col justify-between p-6 sm:p-9 lg:col-span-6">
@@ -1091,12 +1430,27 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        className={`rounded-[2rem] border-2 p-6 shadow-xl sm:p-10 ${
+        className={`overflow-hidden rounded-[2rem] border-2 shadow-xl ${
           nightMode
             ? "border-amber-500/30 bg-[#240B14]/95 text-amber-50"
             : "border-[#D4AF37]/45 bg-[#FCF8F0] text-[#2A1118]"
         }`}
       >
+        {/* Warm Indian Hospitality Banner */}
+        <div className="relative h-44 w-full overflow-hidden bg-[#2B0710] sm:h-52">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/wedding/mithai-rsvp-flatlay.webp"
+            alt="Royal Indian wedding hospitality and RSVP sweets"
+            width={1080}
+            height={608}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FCF8F0] via-black/20 to-transparent" />
+        </div>
+
+        <div className="p-6 pt-3 sm:p-10 sm:pt-4">
         <div className="mx-auto max-w-xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#8A5A2B]">
             Kindly Respond
@@ -1198,6 +1552,7 @@ export function WeddingTemplate({ website, nightMode }: WeddingTemplateProps) {
               {rsvpSent ? "RSVP Ready — Thank You! ❤️" : "Send RSVP on WhatsApp"}
             </button>
           </form>
+        </div>
         </div>
       </motion.section>
 

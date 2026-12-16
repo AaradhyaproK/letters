@@ -27,7 +27,7 @@ export function calculateOrderPricing({
     template === "likely" ||
     template === "wrapped";
   const basePrice =
-    template === "wedding"
+    template === "wedding" || template === "royal-gateway"
       ? WEDDING_BASE_PRICE
       : isGame
       ? GAME_BASE_PRICE

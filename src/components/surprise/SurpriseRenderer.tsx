@@ -3,7 +3,21 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, Lock } from "lucide-react";
+import { Heart, Lock, Sparkles } from "lucide-react";
+import { Cinzel, Great_Vibes } from "next/font/google";
+
+const gatewayCinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
+
+const gatewayVibes = Great_Vibes({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+});
+import { formatSpecialDate } from "@/lib/date";
 import { FloatingHearts } from "@/components/FloatingHearts";
 import { StoryFooter, StoryHero } from "@/components/surprise/StoryChrome";
 import { ProposalTemplate } from "@/components/surprise/templates/ProposalTemplate";
@@ -12,6 +26,7 @@ import { TimelineTemplate } from "@/components/surprise/templates/TimelineTempla
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
 import { WeddingTemplate } from "@/components/surprise/templates/WeddingTemplate";
+import { RoyalGatewayTemplate } from "@/components/surprise/templates/RoyalGatewayTemplate";
 import { CoupleQuizTemplate } from "@/components/surprise/templates/CoupleQuizTemplate";
 import { ScratchCouponsTemplate } from "@/components/surprise/templates/ScratchCouponsTemplate";
 import { SpinWheelTemplate } from "@/components/surprise/templates/SpinWheelTemplate";
@@ -37,6 +52,7 @@ export function SurpriseRenderer({
   const [checkedLocal, setCheckedLocal] = useState(Boolean(initialWebsite));
   const [isUnfolded, setIsUnfolded] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
+  const [doorSwing, setDoorSwing] = useState(false);
   const [unlocked, setUnlocked] = useState(!initialWebsite?.password);
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState(false);
@@ -272,6 +288,279 @@ export function SurpriseRenderer({
     );
   }
 
+  if (website.template === "royal-gateway") {
+    const gatewayOccasion = (
+      website.specialDate?.split("|")[1] || "Shubh Vivah"
+    ).trim();
+    const gatewayCity = website.extraData?.weddingCity || "Udaipur, Rajasthan";
+    const gatewayDate = formatSpecialDate(website.specialDate);
+
+    return (
+      <div className="relative min-h-screen bg-[#FAF6EF]">
+        {/* Live Palace Sunset Page Rendered Directly Behind the 3D Doors (Zero Yellow Screen!) */}
+        <motion.div
+          animate={{
+            scale: doorSwing || isOpened ? 1 : 1.06,
+          }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          className={!isOpened ? "h-screen overflow-hidden" : undefined}
+        >
+          <RoyalGatewayTemplate
+            website={website}
+            previewMode={previewMode}
+            isDemo={slug.startsWith("demo-")}
+            onReplayDoors={() => {
+              window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+              setDoorSwing(false);
+              setIsOpened(false);
+            }}
+          />
+        </motion.div>
+
+        {/* Transparent 3D Swinging Palace Doors Overlay */}
+        <AnimatePresence>
+          {!isOpened && (
+            <motion.div
+              key="royal-gateway-doors"
+              initial={{ opacity: 1 }}
+              animate={{
+                scale: doorSwing ? 1.12 : 1,
+                opacity: doorSwing ? 0 : 1,
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                scale: { duration: 1.05, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.45, delay: doorSwing ? 0.55 : 0 },
+              }}
+              className="fixed inset-0 z-40 flex h-screen w-full items-center justify-center overflow-hidden bg-transparent"
+              style={{ perspective: "1600px" }}
+            >
+              {/* Left Door Leaf */}
+              <motion.div
+                animate={{
+                  rotateY: doorSwing ? -112 : 0,
+                  opacity: doorSwing ? 0.15 : 1,
+                }}
+                transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
+                className="relative h-screen w-1/2 overflow-hidden"
+              >
+                <div
+                  className="h-full w-[200%] bg-cover bg-[position:center_22%] sm:hidden"
+                  style={{
+                    backgroundImage:
+                      "url('/images/gateway/gateway-peacock-arch.webp')",
+                  }}
+                />
+                <div
+                  className="hidden h-full w-[200%] bg-cover bg-center sm:block"
+                  style={{
+                    backgroundImage:
+                      "url('/images/gateway/gateway-peacock-arch-desktop.webp')",
+                  }}
+                />
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-gradient-to-l from-black/25 to-transparent" />
+              </motion.div>
+
+              {/* Right Door Leaf */}
+              <motion.div
+                animate={{
+                  rotateY: doorSwing ? 112 : 0,
+                  opacity: doorSwing ? 0.15 : 1,
+                }}
+                transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: "right center", transformStyle: "preserve-3d" }}
+                className="relative h-screen w-1/2 overflow-hidden"
+              >
+                <div
+                  className="h-full w-[200%] -translate-x-1/2 bg-cover bg-[position:center_22%] sm:hidden"
+                  style={{
+                    backgroundImage:
+                      "url('/images/gateway/gateway-peacock-arch.webp')",
+                  }}
+                />
+                <div
+                  className="hidden h-full w-[200%] -translate-x-1/2 bg-cover bg-center sm:block"
+                  style={{
+                    backgroundImage:
+                      "url('/images/gateway/gateway-peacock-arch-desktop.webp')",
+                  }}
+                />
+                <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-black/25 to-transparent" />
+              </motion.div>
+
+              {/* Top Warm Ivory & Antique Gold Brand Pill */}
+              <div className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center">
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border border-[#C9963B]/85 bg-gradient-to-r from-[#FFFDF7]/95 via-[#FAF0DE]/95 to-[#FFFDF7]/95 px-5 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-[#7E281B] shadow-[0_8px_24px_rgba(78,26,20,0.2)] backdrop-blur-md ${gatewayCinzel.className}`}
+                >
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#C9963B]" />
+                  {gatewayOccasion} • LoveLink
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#C9963B]" />
+                </span>
+              </div>
+
+              {/* Boxless Sequenced Calligraphy Couple Names Floating Directly Over Palace Doors */}
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4 pt-14 sm:pt-28">
+                <motion.div
+                  animate={{
+                    opacity: doorSwing ? 0 : 1,
+                    scale: doorSwing ? 0.88 : 1,
+                  }}
+                  transition={{ duration: 0.4 }}
+                  className="pointer-events-auto relative flex w-full max-w-md flex-col items-center px-6 py-8 text-center"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse at center, rgba(20,10,6,0.52) 0%, rgba(20,10,6,0.18) 55%, transparent 80%)",
+                  }}
+                >
+                  <motion.p
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.25, duration: 0.6 }}
+                    className={`text-xl tracking-wide text-[#F7DDA1] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-2xl ${gatewayVibes.className}`}
+                  >
+                    Welcome to the wedding of
+                  </motion.p>
+
+                  <h1
+                    aria-label={`${website.names.sender} and ${website.names.partner}`}
+                    className={`mt-1.5 flex flex-col items-center ${gatewayVibes.className}`}
+                  >
+                    <span className="text-5xl font-normal leading-tight text-[#FFFDF8] drop-shadow-[0_3px_18px_rgba(0,0,0,0.95)] sm:text-6xl">
+                      {Array.from(website.names.sender).map((ch, idx) => (
+                        <motion.span
+                          key={`gs-${idx}`}
+                          initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          transition={{
+                            delay: 0.45 + idx * 0.06,
+                            duration: 0.38,
+                          }}
+                          className="inline-block whitespace-pre"
+                        >
+                          {ch}
+                        </motion.span>
+                      ))}
+                    </span>
+
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.9, duration: 0.4 }}
+                      className="-my-1 text-3xl text-[#F2CA7E] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+                    >
+                      &amp;
+                    </motion.span>
+
+                    <span className="text-5xl font-normal leading-tight text-[#FFFDF8] drop-shadow-[0_3px_18px_rgba(0,0,0,0.95)] sm:text-6xl">
+                      {Array.from(website.names.partner).map((ch, idx) => (
+                        <motion.span
+                          key={`gp-${idx}`}
+                          initial={{ opacity: 0, y: 10, filter: "blur(5px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          transition={{
+                            delay: 1.05 + idx * 0.06,
+                            duration: 0.38,
+                          }}
+                          className="inline-block whitespace-pre"
+                        >
+                          {ch}
+                        </motion.span>
+                      ))}
+                    </span>
+                  </h1>
+
+                  {/* Animated Gold Flourish Underline */}
+                  <svg
+                    viewBox="0 0 180 18"
+                    aria-hidden="true"
+                    className="mt-1.5 h-4 w-44 text-[#F2CA7E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+                    fill="none"
+                  >
+                    <motion.path
+                      d="M8 9 C42 2, 72 16, 90 9 C108 2, 138 16, 172 9"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      animate={{ pathLength: 1, opacity: 1 }}
+                      transition={{ delay: 1.45, duration: 0.9, ease: "easeInOut" }}
+                    />
+                  </svg>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 1.7, duration: 0.6 }}
+                    className="mt-2 space-y-0.5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+                  >
+                    <p className={`text-xs font-bold uppercase tracking-[0.22em] text-[#F7DDA1] ${gatewayCinzel.className}`}>
+                      {gatewayDate?.formattedDate || website.specialDate.split("|")[0]}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/90">
+                      {gatewayCity}
+                    </p>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 1.95, duration: 0.5 }}
+                    className="relative mt-6 inline-flex items-center justify-center"
+                  >
+                    {/* Pulsing Antique Gold Outer Halo */}
+                    <motion.span
+                      aria-hidden="true"
+                      animate={{ scale: [1, 1.12, 1], opacity: [0.6, 0.12, 0.6] }}
+                      transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
+                      className="pointer-events-none absolute -inset-1.5 rounded-full border border-[#E5BE67]/75 bg-[#E5BE67]/20 blur-[2px]"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (doorSwing) return;
+                        setDoorSwing(true);
+                        setTimeout(() => setIsOpened(true), 950);
+                      }}
+                      className={`group relative inline-flex min-h-[50px] items-center gap-2.5 overflow-hidden rounded-full border-2 border-[#E5BE67] bg-gradient-to-r from-[#6E1F14] via-[#8F2C1E] to-[#6E1F14] px-8 py-3 text-xs font-bold uppercase tracking-[0.22em] text-[#F7DDA1] shadow-[0_14px_38px_rgba(0,0,0,0.65)] transition-transform duration-300 hover:scale-105 ${gatewayCinzel.className}`}
+                    >
+                      {/* Inner Dashed Gold Crest Border */}
+                      <span className="pointer-events-none absolute inset-1 rounded-full border border-dashed border-[#F7DDA1]/45" />
+
+                      {/* Animated Shimmer Sweep */}
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ x: ["-130%", "230%"] }}
+                        transition={{ repeat: Infinity, repeatDelay: 2.2, duration: 1.4, ease: "easeInOut" }}
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#F7DDA1]/30 to-transparent"
+                      />
+
+                      <Sparkles className="relative z-10 h-4 w-4 text-[#F2CA7E]" />
+                      <span className="relative z-10">Tap to Open</span>
+                    </button>
+                  </motion.div>
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {!previewMode && slug.startsWith("demo-") && (
+          <div className="pointer-events-none fixed bottom-5 right-5 z-50">
+            <Link
+              href="/create/royal-gateway"
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#1A2E5A] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-[#E5BE67]/50 transition-transform hover:scale-[1.03]"
+            >
+              Use This Template →
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const templateMeta = TEMPLATES.find((t) => t.id === website.template);
   const isWedding = website.template === "wedding";
   const weddingOccasion = (
@@ -298,7 +587,154 @@ export function SurpriseRenderer({
       {isOpened && <FloatingHearts count={16} />}
 
       <AnimatePresence mode="wait">
-        {!isOpened ? (
+        {!isOpened && isWedding ? (
+          /* Viral Full-Screen Royal Jharokha Diya Illumination & Calligraphy Name Reveal Intro */
+          <motion.div
+            key="wedding-jharokha-intro"
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.5 }}
+            className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#0E0A16] text-center"
+          >
+            {/* Full-screen edge-to-edge Palace Jharokha Arch */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wedding/jharokha-diya-hero.webp"
+              alt="Royal Jharokha arch with glowing diya"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            />
+
+            {/* Animated Diya Illumination Bloom */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.85 }}
+              animate={{ opacity: [0.85, 0.15, 0.25, 0.12] }}
+              transition={{ duration: 2.2, ease: "easeOut" }}
+              className="pointer-events-none absolute inset-0 bg-[#08050F]"
+            />
+            <motion.div
+              aria-hidden="true"
+              animate={{ opacity: [0.35, 0.65, 0.35] }}
+              transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_82%,rgba(255,190,85,0.34),transparent_58%)]"
+            />
+
+            {/* Minimal Editorial Top Bar */}
+            <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/25 px-5 py-3 text-[#FAF6F0] backdrop-blur-sm sm:px-8">
+              <span className="font-serif text-lg font-bold tracking-tight">
+                LoveLink
+              </span>
+              <Sparkles className="h-4 w-4 text-[#F2CA7E]" />
+            </div>
+
+            {/* Animated Couple Names & Flourish Centered Inside Full-Screen Arch */}
+            <div className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-6 pb-20 pt-14 text-center text-[#FAF6F0]">
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.45, duration: 0.7 }}
+                  className="font-serif text-xs italic tracking-wide text-[#F6E3B4]/90 sm:text-sm"
+                >
+                  Welcome to the wedding of
+                </motion.p>
+
+                {/* Letter-by-letter calligraphy reveal for Sender */}
+                <h1
+                  aria-label={`${website.names.sender} and ${website.names.partner}`}
+                  className="mt-2.5 flex flex-col items-center"
+                >
+                  <span className="font-script text-4xl font-bold leading-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-5xl">
+                    {Array.from(website.names.sender).map((ch, idx) => (
+                      <motion.span
+                        key={`s-${idx}`}
+                        initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        transition={{
+                          delay: 0.75 + idx * 0.06,
+                          duration: 0.35,
+                        }}
+                        className="inline-block whitespace-pre"
+                      >
+                        {ch}
+                      </motion.span>
+                    ))}
+                  </span>
+
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 1.2, duration: 0.4 }}
+                    className="my-0.5 font-script text-2xl text-[#F2CA7E]"
+                  >
+                    &amp;
+                  </motion.span>
+
+                  <span className="font-script text-4xl font-bold leading-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-5xl">
+                    {Array.from(website.names.partner).map((ch, idx) => (
+                      <motion.span
+                        key={`p-${idx}`}
+                        initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        transition={{
+                          delay: 1.35 + idx * 0.06,
+                          duration: 0.35,
+                        }}
+                        className="inline-block whitespace-pre"
+                      >
+                        {ch}
+                      </motion.span>
+                    ))}
+                  </span>
+                </h1>
+
+                {/* Animated Gold Flourish Underline */}
+                <svg
+                  viewBox="0 0 180 18"
+                  aria-hidden="true"
+                  className="mt-2 h-4 w-40 text-[#F2CA7E]"
+                  fill="none"
+                >
+                  <motion.path
+                    d="M8 9 C42 2, 72 16, 90 9 C108 2, 138 16, 172 9"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ delay: 1.75, duration: 0.9, ease: "easeInOut" }}
+                  />
+                </svg>
+
+                {/* Date & City */}
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 2.0, duration: 0.6 }}
+                  className="mt-2 space-y-0.5"
+                >
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#F6E3B4]">
+                    {formatSpecialDate(website.specialDate)?.formattedDate ||
+                      website.specialDate}
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/80">
+                    {website.extraData?.weddingCity || "Udaipur, Rajasthan"}
+                  </p>
+                </motion.div>
+
+                {/* Enter Celebration CTA */}
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 2.25, duration: 0.5 }}
+                  onClick={handleOpenEnvelope}
+                  className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FFF2CC]/80 bg-gradient-to-r from-[#FCE9B8] via-[#F2CA7E] to-[#E4AF55] px-6 py-2.5 text-xs font-extrabold text-[#3A0E17] shadow-[0_10px_28px_rgba(242,202,126,0.35)] transition-transform hover:scale-[1.03]"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Enter Celebration
+                </motion.button>
+              </div>
+          </motion.div>
+        ) : !isOpened ? (
           /* Luxury Velvet & Wax-Sealed Folded Letter Intro Screen */
           <motion.div
             key="envelope"

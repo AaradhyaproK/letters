@@ -39,6 +39,11 @@ const DEMO_META: Record<string, { title: string; description: string }> = {
     description:
       "Interactive live demo of LoveLink's Royal Indian Wedding website featuring Shubh Vivah & Nikah schedule, Google Maps venue, WhatsApp RSVP, and QR invite card.",
   },
+  "demo-gateway": {
+    title: "Live Royal Gateway 3D Palace Wedding Invitation Demo | LoveLink",
+    description:
+      "Experience LoveLink's Royal Gateway wedding website with 3D opening peacock palace doors, sunset palace hero, 4-arch countdown, gold Save-the-Date scratch card, and festive scroll itinerary.",
+  },
   "demo-quiz": {
     title: "Live Couple Quiz Demo — How Well Do You Know Me? | LoveLink",
     description:

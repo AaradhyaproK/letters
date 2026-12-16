@@ -254,7 +254,7 @@ export function CreateWizard({
 
   useEffect(() => {
     if (
-      template === "wedding" &&
+      (template === "wedding" || template === "royal-gateway") &&
       (specialDayType === "Our Anniversary" || specialDayType === "Her Birthday")
     ) {
       setSpecialDayType("Shubh Vivah");
@@ -897,7 +897,7 @@ export function CreateWizard({
             ...(template === "timeline"
               ? { milestones: milestones.filter((m) => m.title.trim()) }
               : {}),
-            ...(template === "wedding"
+            ...((template === "wedding" || template === "royal-gateway")
               ? {
                   weddingVenue: weddingVenue.trim(),
                   weddingCity: weddingCity.trim(),
@@ -1003,7 +1003,7 @@ export function CreateWizard({
           ...(template === "timeline"
             ? { milestones: milestones.filter((m) => m.title.trim()) }
             : {}),
-          ...(template === "wedding"
+          ...((template === "wedding" || template === "royal-gateway")
             ? {
                 weddingVenue: weddingVenue.trim(),
                 weddingCity: weddingCity.trim(),
@@ -1548,12 +1548,12 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                {template === "wedding"
+                {(template === "wedding" || template === "royal-gateway")
                   ? "Step 2: Royal Wedding Details"
                   : "Step 2: Personalize Your Message"}
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                {template === "wedding"
+                {(template === "wedding" || template === "royal-gateway")
                   ? "Enter bride & groom names, wedding date, and family invitation details."
                   : "Tell us who this surprise is for and write from the heart."}
               </p>
@@ -1565,7 +1565,7 @@ export function CreateWizard({
                       htmlFor="sender-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {template === "wedding" ? "Groom's Name" : "Your Name"}{" "}
+                      {(template === "wedding" || template === "royal-gateway") ? "Groom's Name" : "Your Name"}{" "}
                       <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -1575,7 +1575,7 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder={template === "wedding" ? "e.g. Arjun" : "e.g. Aarav"}
+                      placeholder={(template === "wedding" || template === "royal-gateway") ? "e.g. Arjun" : "e.g. Aarav"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
@@ -1585,7 +1585,7 @@ export function CreateWizard({
                       htmlFor="partner-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {template === "wedding" ? "Bride's Name" : "Partner's Name"}{" "}
+                      {(template === "wedding" || template === "royal-gateway") ? "Bride's Name" : "Partner's Name"}{" "}
                       <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -1595,7 +1595,7 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={partnerName}
                       onChange={(e) => setPartnerName(e.target.value)}
-                      placeholder={template === "wedding" ? "e.g. Kavya" : "e.g. Priya"}
+                      placeholder={(template === "wedding" || template === "royal-gateway") ? "e.g. Kavya" : "e.g. Priya"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
@@ -1603,7 +1603,7 @@ export function CreateWizard({
 
                 <div
                   className={`grid gap-4 ${
-                    template === "wedding" ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                    (template === "wedding" || template === "royal-gateway") ? "sm:grid-cols-3" : "sm:grid-cols-2"
                   }`}
                 >
                   <div className="min-w-0">
@@ -1611,7 +1611,7 @@ export function CreateWizard({
                       htmlFor="special-date"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {template === "wedding" ? "Wedding Date" : "Special Date"}
+                      {(template === "wedding" || template === "royal-gateway") ? "Wedding Date" : "Special Date"}
                     </label>
                     <input
                       id="special-date"
@@ -1622,7 +1622,7 @@ export function CreateWizard({
                     />
                   </div>
 
-                  {template === "wedding" && (
+                  {(template === "wedding" || template === "royal-gateway") && (
                     <div className="min-w-0">
                       <label
                         htmlFor="wedding-time"
@@ -1645,7 +1645,7 @@ export function CreateWizard({
                       htmlFor="special-day-type"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {template === "wedding"
+                      {(template === "wedding" || template === "royal-gateway")
                         ? "Ceremony Occasion"
                         : "Which Day Is This?"}
                     </label>
@@ -1655,7 +1655,7 @@ export function CreateWizard({
                       value={specialDayType}
                       onChange={(e) => setSpecialDayType(e.target.value)}
                       placeholder={
-                        template === "wedding"
+                        (template === "wedding" || template === "royal-gateway")
                           ? "e.g. Shubh Vivah, Nikah, Reception"
                           : "e.g. Our Anniversary, First Met, Birthday"
                       }
@@ -1665,7 +1665,7 @@ export function CreateWizard({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {(template === "wedding"
+                  {((template === "wedding" || template === "royal-gateway")
                     ? [
                         "Shubh Vivah",
                         "Wedding Ceremony",
@@ -1687,7 +1687,7 @@ export function CreateWizard({
                       onClick={() => setSpecialDayType(tag)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         specialDayType === tag
-                          ? template === "wedding"
+                          ? (template === "wedding" || template === "royal-gateway")
                             ? "bg-[#4E1818] text-[#FAF6F0]"
                             : "bg-rose-500 text-white"
                           : "border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100"
@@ -1703,7 +1703,7 @@ export function CreateWizard({
                     htmlFor="love-message"
                     className="mb-1.5 block text-sm font-semibold text-rose-950"
                   >
-                    {template === "wedding"
+                    {(template === "wedding" || template === "royal-gateway")
                       ? "Wedding Invitation Note"
                       : "Your Love Message"}{" "}
                     <span className="text-rose-500">*</span>
@@ -1715,7 +1715,7 @@ export function CreateWizard({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={
-                      template === "wedding"
+                      (template === "wedding" || template === "royal-gateway")
                         ? "With joy in our hearts and the blessings of our elders, we warmly invite you to grace our wedding celebrations..."
                         : "Write something unforgettable..."
                     }
@@ -1724,7 +1724,7 @@ export function CreateWizard({
                 </div>
 
                 {/* Template-Specific Fields */}
-                {template === "wedding" && (
+                {(template === "wedding" || template === "royal-gateway") && (
                   <div className="space-y-4 border-t border-rose-100 pt-5">
                     <p className="text-sm font-bold text-[#4E1818]">
                       Royal Wedding Invitation Details
@@ -2811,7 +2811,7 @@ export function CreateWizard({
                 Step 5: Review &amp; Pay (Starts at ₹{pricing.basePrice})
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                {template === "wedding"
+                {(template === "wedding" || template === "royal-gateway")
                   ? `Royal Wedding Edition is ₹${WEDDING_BASE_PRICE} (includes crest, schedule, Maps & RSVP).`
                   : `Base surprise website is just ₹${BASE_PRICE}. Add optional ₹10 upgrades below.`}
               </p>
@@ -2844,25 +2844,25 @@ export function CreateWizard({
               <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-[#7A1830] bg-[#FAF6F0] p-4 shadow-sm">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
-                    {template === "wedding"
+                    {(template === "wedding" || template === "royal-gateway")
                       ? "Royal Wedding Invite Edition"
                       : "Base LoveLink Website"}
                   </span>
                   <p className="mt-0.5 text-xs text-rose-950/70">
-                    {template === "wedding"
+                    {(template === "wedding" || template === "royal-gateway")
                       ? "Royal wedding card • Ceremony schedule • WhatsApp RSVP & QR card"
                       : "All templates • Up to 20 photos • Instant link"}
                   </p>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm font-semibold text-rose-950/45 line-through">
-                    {template === "wedding" ? "₹499" : "₹99"}
+                    {(template === "wedding" || template === "royal-gateway") ? "₹499" : "₹99"}
                   </span>
                   <span className="text-2xl font-extrabold text-rose-950">
                     ₹{pricing.basePrice}
                   </span>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    {template === "wedding" ? "60% OFF" : "50% OFF"}
+                    {(template === "wedding" || template === "royal-gateway") ? "60% OFF" : "50% OFF"}
                   </span>
                 </div>
               </div>
@@ -3096,13 +3096,13 @@ export function CreateWizard({
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-rose-950/65">
-                      {template === "wedding"
+                      {(template === "wedding" || template === "royal-gateway")
                         ? `Royal Wedding Invite (includes ${FREE_PHOTOS_LIMIT} photos)`
                         : `Base LoveLink (includes ${FREE_PHOTOS_LIMIT} photos)`}
                     </dt>
                     <dd className="flex items-center gap-1.5 font-semibold text-rose-950">
                       <span className="text-xs text-rose-950/45 line-through">
-                        {template === "wedding" ? "₹499" : "₹99"}
+                        {(template === "wedding" || template === "royal-gateway") ? "₹499" : "₹99"}
                       </span>
                       <span>₹{pricing.basePrice}</span>
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
@@ -3397,7 +3397,7 @@ export function CreateWizard({
                             reasons: reasons.filter((r) => r.trim()),
                           }
                         : {}),
-                      ...(template === "wedding"
+                      ...((template === "wedding" || template === "royal-gateway")
                         ? {
                             weddingVenue: weddingVenue.trim(),
                             weddingCity: weddingCity.trim(),

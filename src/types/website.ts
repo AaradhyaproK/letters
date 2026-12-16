@@ -5,6 +5,7 @@ export type TemplateId =
   | "reasons"
   | "gallery"
   | "wedding"
+  | "royal-gateway"
   | "quiz"
   | "scratch"
   | "wheel"

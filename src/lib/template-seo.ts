@@ -271,4 +271,46 @@ export const TEMPLATE_SEO_CONTENT: Record<
       },
     ],
   },
+  "royal-gateway": {
+    title: "Royal Gateway — 3D Palace Doors Wedding Invitation | LoveLink",
+    description:
+      "Create a viral Royal Gateway digital wedding invitation with 3D opening peacock palace doors, golden sunset palace reveal, 4-arch countdown, gold Save-the-Date scratch card, and WhatsApp RSVP.",
+    h1: "Royal Gateway — 3D Palace Doors Wedding Invitation",
+    keywordTarget: "3D royal palace digital wedding invitation India",
+    whoItIsFor:
+      "Built for couples who want an unforgettable, cinematic wedding invitation that opens like a grand Rajasthani palace gateway. Guests tap the brass seal on carved peacock wooden doors to reveal a golden sunset palace, indigo mandalas, a gold Save-the-Date scratch card, and a royal scroll itinerary.",
+    recipientSteps: [
+      {
+        title: "1. 3D Peacock Palace Doors & Sunset Reveal",
+        detail:
+          "Guests tap the ornate brass seal to swing open the carved wooden palace doors in 3D, revealing a golden Rajasthani palace under sunset clouds with bold couple typography.",
+      },
+      {
+        title: "2. Indigo Mandala Arch Countdown & Gold Scratch Card",
+        detail:
+          "Framed by rotating indigo mandalas, four jewel-toned architectural arches count down to your wedding, followed by an interactive gold-foil Save-the-Date scratch card.",
+      },
+      {
+        title: "3. Royal Festivities Scrolls, Map & WhatsApp RSVP",
+        detail:
+          "Guests glide through terracotta-and-gold ceremony scrolls with a swinging vintage wedding car timeline, view the Google Maps venue card, and RSVP in one tap.",
+      },
+    ],
+    includedSummary:
+      "Starts at ₹199 one-time (no subscription). Includes 3D opening palace doors, custom ceremony scrolls, 4-arch live countdown, Save-the-Date gold scratch card, bride & groom frames, Google Maps venue, WhatsApp RSVP, and downloadable QR cards.",
+    faqs: [
+      {
+        q: "How is Royal Gateway different from the classic Royal Wedding Invite?",
+        a: "Royal Gateway opens with interactive 3D swinging peacock palace doors, a golden Rajasthani palace sunset hero, indigo mandala medallions, a Save-the-Date scratch card, and hanging terracotta ceremony scrolls.",
+      },
+      {
+        q: "Can I add Haldi, Mehendi, Sangeet, and Wedding or Nikah ceremonies?",
+        a: "Yes! Every ceremony you add in the wedding builder automatically renders as a royal hanging scroll with date, time, venue, and dress code.",
+      },
+      {
+        q: "Does it work smoothly on mobile phones via WhatsApp?",
+        a: "Yes. Every 3D door animation, gold scratch foil, countdown arch, and map link is mobile-first and opens instantaneously inside WhatsApp's browser.",
+      },
+    ],
+  },
 };
