@@ -18,7 +18,6 @@ import {
   Lock,
   MessageCircle,
   Mic,
-  Music,
   Pencil,
   RotateCcw,
   ShieldCheck,
@@ -2899,7 +2898,7 @@ export function CreateWizard({
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
                 {template === "royal-gateway"
-                  ? "Record a welcome voice message, upload an audio file, or add our built-in royal wedding audio."
+                  ? "Record a welcome voice message or upload an audio / song file (MP3, M4A, WAV)."
                   : "Record a sweet voice message in real time for your partner, listen to it, and optionally protect your page with a secret password."}
               </p>
 
@@ -2916,8 +2915,8 @@ export function CreateWizard({
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[#2A1118]/70">
-                    Record in your own voice (up to 60s), upload an audio / song
-                    file (MP3, M4A, WAV), or add our built-in royal audio track.
+                    Record in your own voice (up to 60s) or upload an audio /
+                    song file (MP3, M4A, WAV).
                   </p>
 
                   {voiceError && (
@@ -3019,24 +3018,6 @@ export function CreateWizard({
                             ? `0${recordingSeconds}`
                             : recordingSeconds}{" "}
                           / 1:00)
-                        </button>
-                      )}
-
-                      {!isRecording && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVoiceError("");
-                            if (voiceNoteUrl.startsWith("blob:")) {
-                              URL.revokeObjectURL(voiceNoteUrl);
-                            }
-                            confirmedVoiceBlobRef.current = null;
-                            setVoiceNoteUrl("/audio/reel.mp3");
-                          }}
-                          className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#C9963B]/70 bg-[#FFFDF7] px-4 py-2 text-xs font-bold text-[#7E281B] transition hover:bg-[#FAF0DE]"
-                        >
-                          <Music className="h-3.5 w-3.5" />
-                          Add Built-in Royal Wedding Audio
                         </button>
                       )}
                     </div>
