@@ -26,7 +26,10 @@ import { TimelineTemplate } from "@/components/surprise/templates/TimelineTempla
 import { ReasonsTemplate } from "@/components/surprise/templates/ReasonsTemplate";
 import { GalleryTemplate } from "@/components/surprise/templates/GalleryTemplate";
 import { WeddingTemplate } from "@/components/surprise/templates/WeddingTemplate";
-import { RoyalGatewayTemplate } from "@/components/surprise/templates/RoyalGatewayTemplate";
+import {
+  RoyalGatewayTemplate,
+  type GatewayEditSection,
+} from "@/components/surprise/templates/RoyalGatewayTemplate";
 import { CoupleQuizTemplate } from "@/components/surprise/templates/CoupleQuizTemplate";
 import { ScratchCouponsTemplate } from "@/components/surprise/templates/ScratchCouponsTemplate";
 import { SpinWheelTemplate } from "@/components/surprise/templates/SpinWheelTemplate";
@@ -41,22 +44,32 @@ interface SurpriseRendererProps {
   slug: string;
   initialWebsite: WebsiteData | null;
   previewMode?: boolean;
+  initialOpened?: boolean;
+  onEditSection?: (section: GatewayEditSection) => void;
 }
 
 export function SurpriseRenderer({
   slug,
   initialWebsite,
   previewMode = false,
+  initialOpened = false,
+  onEditSection,
 }: SurpriseRendererProps) {
   const [website, setWebsite] = useState<WebsiteData | null>(initialWebsite);
   const [checkedLocal, setCheckedLocal] = useState(Boolean(initialWebsite));
   const [isUnfolded, setIsUnfolded] = useState(false);
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setIsOpened] = useState(initialOpened);
   const [doorSwing, setDoorSwing] = useState(false);
   const [unlocked, setUnlocked] = useState(!initialWebsite?.password);
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState(false);
   const nightMode = false;
+
+  useEffect(() => {
+    if (previewMode && initialWebsite) {
+      setWebsite(initialWebsite);
+    }
+  }, [previewMode, initialWebsite]);
 
   // LocalStorage fallback for local preview without Firebase Admin keys
   useEffect(() => {
@@ -309,6 +322,7 @@ export function SurpriseRenderer({
             website={website}
             previewMode={previewMode}
             isDemo={slug.startsWith("demo-")}
+            onEditSection={onEditSection}
             onReplayDoors={() => {
               window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
               setDoorSwing(false);

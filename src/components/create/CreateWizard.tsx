@@ -18,12 +18,15 @@ import {
   Lock,
   MessageCircle,
   Mic,
+  Music,
   Pencil,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Square,
   Tag,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import {
@@ -51,6 +54,7 @@ import { sanitizeCustomSlug } from "@/lib/slug";
 import { PlanId, TemplateId, WebsiteData } from "@/types/website";
 import { KeepsakeQrCard } from "@/components/create/KeepsakeQrCard";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
+import type { GatewayEditSection } from "@/components/surprise/templates/RoyalGatewayTemplate";
 import { trackEvent } from "@/lib/analytics";
 
 declare global {
@@ -167,6 +171,71 @@ export function CreateWizard({
     "My favourite part of that day was you."
   );
   const [voiceNoteUrl, setVoiceNoteUrl] = useState("");
+  const [studioViewport, setStudioViewport] = useState<"desktop" | "mobile">("desktop");
+  const [isMobileStudioOpen, setIsMobileStudioOpen] = useState(false);
+  const studioIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const mobileStudioIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const studioStageRef = useRef<HTMLDivElement | null>(null);
+  const [studioStageSize, setStudioStageSize] = useState({ width: 760, height: 680 });
+  const livePreviewWebsiteRef = useRef<WebsiteData | null>(null);
+  const handleJumpFromPreviewRef = useRef<((section: GatewayEditSection) => void) | null>(null);
+  const isSideBySide = template === "royal-gateway" && step >= 2;
+
+  useEffect(() => {
+    if (!isSideBySide) return;
+    const el = studioStageRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStudioStageSize({
+          width: rect.width,
+          height: rect.height,
+        });
+      }
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isSideBySide, studioViewport]);
+
+  useEffect(() => {
+    if (!isSideBySide) return;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "STUDIO_READY" && livePreviewWebsiteRef.current) {
+        studioIframeRef.current?.contentWindow?.postMessage(
+          { type: "STUDIO_UPDATE", website: livePreviewWebsiteRef.current },
+          window.location.origin
+        );
+        mobileStudioIframeRef.current?.contentWindow?.postMessage(
+          { type: "STUDIO_UPDATE", website: livePreviewWebsiteRef.current },
+          window.location.origin
+        );
+      } else if (data.type === "STUDIO_EDIT_SECTION" && data.section) {
+        handleJumpFromPreviewRef.current?.(data.section as GatewayEditSection);
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [isSideBySide]);
+
+  useEffect(() => {
+    if (!isSideBySide || !livePreviewWebsiteRef.current) return;
+    studioIframeRef.current?.contentWindow?.postMessage(
+      { type: "STUDIO_UPDATE", website: livePreviewWebsiteRef.current },
+      window.location.origin
+    );
+    mobileStudioIframeRef.current?.contentWindow?.postMessage(
+      { type: "STUDIO_UPDATE", website: livePreviewWebsiteRef.current },
+      window.location.origin
+    );
+  });
+
+  const gatewayPrefilledRef = useRef(false);
   const [pendingVoiceBlob, setPendingVoiceBlob] = useState<Blob | null>(null);
   const [pendingVoicePreviewUrl, setPendingVoicePreviewUrl] = useState("");
   const [isRecording, setIsRecording] = useState(false);
@@ -295,6 +364,53 @@ export function CreateWizard({
   const [emailSent, setEmailSent] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedEdit, setCopiedEdit] = useState(false);
+
+  // Pre-fill Royal Gateway with demo-gateway editable data & sample photos on first selection
+  useEffect(() => {
+    if (
+      template === "royal-gateway" &&
+      !gatewayPrefilledRef.current &&
+      !editToken &&
+      !senderName.trim() &&
+      !partnerName.trim()
+    ) {
+      gatewayPrefilledRef.current = true;
+      const demo = DEMO_WEBSITES["demo-gateway"];
+      if (demo) {
+        setSenderName(demo.names.sender);
+        setPartnerName(demo.names.partner);
+        setMessage(demo.message);
+        setSpecialDate("2026-12-18");
+        setSpecialDayType("Shubh Vivah");
+        setWeddingTime(demo.extraData?.weddingTime || "18:30");
+        setWeddingVenue(demo.extraData?.weddingVenue || "Jagmandir Island Palace, Lake Pichola");
+        setWeddingCity(demo.extraData?.weddingCity || "Udaipur, Rajasthan");
+        setWeddingAddress(demo.extraData?.weddingAddress || "Lake Pichola, Udaipur, Rajasthan 313001");
+        setWeddingMapUrl(demo.extraData?.weddingMapUrl || "");
+        setWeddingBlessing(demo.extraData?.weddingBlessing || "");
+        setGroomParents(demo.extraData?.groomParents || "");
+        setBrideParents(demo.extraData?.brideParents || "");
+        setRsvpPhone(demo.extraData?.rsvpPhone || "");
+        if (demo.extraData?.weddingEvents) {
+          setWeddingEvents(
+            demo.extraData.weddingEvents.map((ev) => ({
+              title: ev.title,
+              date: ev.date,
+              time: ev.time,
+              venue: ev.venue,
+              dressCode: ev.dressCode || "",
+            }))
+          );
+        }
+        if (photos.length === 0 && demo.photos.length > 0) {
+          setPhotos(demo.photos);
+        }
+        if (demo.extraData?.photoNotes) {
+          setPhotoNotes(demo.extraData.photoNotes);
+        }
+      }
+    }
+  }, [template, editToken, senderName, partnerName, photos.length]);
 
   const selectedPlan =
     PRICING_PLANS.find((p) => p.id === plan) || PRICING_PLANS[0];
@@ -769,6 +885,36 @@ export function CreateWizard({
     setVoiceNoteUrl(pendingVoicePreviewUrl);
     setPendingVoicePreviewUrl("");
     setPendingVoiceBlob(null);
+  };
+
+  const handleAudioFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const isAudio =
+      file.type.startsWith("audio/") ||
+      /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(file.name);
+    if (!isAudio) {
+      setVoiceError("Please upload a valid audio file (MP3, WAV, M4A, OGG, or AAC).");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setVoiceError("Audio file must be 15 MB or smaller.");
+      return;
+    }
+
+    setVoiceError("");
+    if (pendingVoicePreviewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(pendingVoicePreviewUrl);
+    }
+    if (voiceNoteUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(voiceNoteUrl);
+    }
+    setPendingVoicePreviewUrl("");
+    setPendingVoiceBlob(null);
+    confirmedVoiceBlobRef.current = file;
+    setVoiceNoteUrl(URL.createObjectURL(file));
   };
 
   const uploadPendingAssetsInParallel = async (): Promise<{
@@ -1353,8 +1499,119 @@ export function CreateWizard({
     );
   }
 
+  const focusFieldById = (fieldId: string) => {
+    setTimeout(() => {
+      const el = document.getElementById(fieldId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if ("focus" in el && typeof el.focus === "function") {
+          el.focus();
+        }
+      }
+    }, 120);
+  };
+
+  const handleJumpFromPreview = (section: GatewayEditSection) => {
+    setIsMobileStudioOpen(false);
+    if (section === "gallery") {
+      goToStep(3);
+      return;
+    }
+    if (section === "voice") {
+      goToStep(4);
+      return;
+    }
+    if (step !== 2) {
+      goToStep(2);
+    }
+    const idMap: Record<
+      Exclude<GatewayEditSection, "gallery" | "voice">,
+      string
+    > = {
+      names: "sender-name",
+      message: "message",
+      couple: "groom-parents",
+      events: "wedding-events-section",
+      venue: "wedding-venue",
+      rsvp: "wedding-rsvp",
+    };
+    focusFieldById(idMap[section]);
+  };
+
+  const livePreviewWebsite: WebsiteData = {
+    slug: "preview",
+    template,
+    plan,
+    names: {
+      sender: senderName.trim() || "Rahul",
+      partner: partnerName.trim() || "Priya",
+    },
+    message:
+      message.trim() ||
+      "Together with our families, we joyfully invite you to witness the beginning of our forever beneath the golden skies of Udaipur.",
+    specialDate: specialDate
+      ? `${specialDate}|${specialDayType.trim() || "Shubh Vivah"}`
+      : "2026-12-18|Shubh Vivah",
+    photos:
+      photos.length > 0
+        ? photos
+        : DEMO_WEBSITES["demo-gateway"]?.photos || [],
+    music: "none",
+    password: null,
+    extraData: {
+      ...(voiceNoteUrl.trim() ? { voiceNoteUrl: voiceNoteUrl.trim() } : {}),
+      weddingVenue: weddingVenue.trim() || "Jagmandir Island Palace, Lake Pichola",
+      weddingCity: weddingCity.trim() || "Udaipur, Rajasthan",
+      weddingAddress: weddingAddress.trim() || "Lake Pichola, Udaipur, Rajasthan",
+      weddingMapUrl: weddingMapUrl.trim(),
+      weddingTime: weddingTime.trim() || "18:30",
+      weddingBlessing:
+        weddingBlessing.trim() ||
+        "With the heartfelt blessings of our parents, elders, and beloved families",
+      ...(weddingPortrait.trim() ? { weddingPortrait: weddingPortrait.trim() } : {}),
+      groomParents: groomParents.trim() || "Son of Smt. Anita & Shri Suresh Verma",
+      brideParents: brideParents.trim() || "Daughter of Smt. Sunita & Shri Rakesh Sharma",
+      travelNote: travelNote.trim(),
+      rsvpPhone: rsvpPhone.trim(),
+      weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
+      ...(photoNotes.some((n) => n.trim())
+        ? { photoNotes: photoNotes.map((n) => n.trim()) }
+        : {}),
+    },
+    views: 1,
+    isPremium: pricing.total > BASE_PRICE,
+    amount: pricing.total,
+    paymentId: "preview",
+    orderId: "preview",
+    paymentStatus: "paid",
+    createdAt: new Date().toISOString(),
+  };
+
+  livePreviewWebsiteRef.current = livePreviewWebsite;
+  handleJumpFromPreviewRef.current = handleJumpFromPreview;
+
+  const LAPTOP_VIEWPORT_WIDTH = 1280;
+  const LAPTOP_VIEWPORT_HEIGHT = 760;
+  const laptopScale =
+    studioStageSize.width > 0
+      ? Math.min(
+          1,
+          studioStageSize.width / LAPTOP_VIEWPORT_WIDTH,
+          studioStageSize.height / LAPTOP_VIEWPORT_HEIGHT
+        )
+      : 0.6;
+  const laptopBoxWidth = Math.round(LAPTOP_VIEWPORT_WIDTH * laptopScale);
+  const laptopBoxHeight = Math.round(LAPTOP_VIEWPORT_HEIGHT * laptopScale);
+
   return (
-    <div className="mx-auto max-w-3xl">
+    <div
+      className={
+        isSideBySide
+          ? "mx-auto max-w-[1440px] lg:grid lg:grid-cols-12 lg:items-start lg:gap-7"
+          : "mx-auto max-w-3xl"
+      }
+    >
+      <div className={isSideBySide ? "lg:col-span-5" : undefined}>
       {/* Progress Bar */}
       <nav aria-label="Creation progress" className="mb-6 pt-2 sm:mb-8">
         <div className="relative mx-auto max-w-2xl px-2">
@@ -1831,40 +2088,42 @@ export function CreateWizard({
                         />
                       </div>
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="wedding-address"
-                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
-                        >
-                          Full Venue Address (For Map)
-                        </label>
-                        <input
-                          id="wedding-address"
-                          type="text"
-                          value={weddingAddress}
-                          onChange={(e) => setWeddingAddress(e.target.value)}
-                          placeholder="Full street address & landmark"
-                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
-                        />
+                      <div className={template === "wedding" ? "grid gap-3 sm:grid-cols-2" : ""}>
+                        <div>
+                          <label
+                            htmlFor="wedding-address"
+                            className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                          >
+                            Full Venue Address (For Map)
+                          </label>
+                          <input
+                            id="wedding-address"
+                            type="text"
+                            value={weddingAddress}
+                            onChange={(e) => setWeddingAddress(e.target.value)}
+                            placeholder="Full street address & landmark"
+                            className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                          />
+                        </div>
+                        {template === "wedding" && (
+                          <div>
+                            <label
+                              htmlFor="wedding-travel"
+                              className="mb-1 block text-xs font-semibold text-[#2A1118]"
+                            >
+                              Travel / Airport / Station Note
+                            </label>
+                            <input
+                              id="wedding-travel"
+                              type="text"
+                              value={travelNote}
+                              onChange={(e) => setTravelNote(e.target.value)}
+                              placeholder="Nearest airport & railway station"
+                              className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
+                            />
+                          </div>
+                        )}
                       </div>
-                      <div>
-                        <label
-                          htmlFor="wedding-travel"
-                          className="mb-1 block text-xs font-semibold text-[#2A1118]"
-                        >
-                          Travel / Airport / Station Note
-                        </label>
-                        <input
-                          id="wedding-travel"
-                          type="text"
-                          value={travelNote}
-                          onChange={(e) => setTravelNote(e.target.value)}
-                          placeholder="Nearest airport & railway station"
-                          className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
-                        />
-                      </div>
-                    </div>
                     <div>
                       <label
                         htmlFor="wedding-map-url"
@@ -1935,7 +2194,7 @@ export function CreateWizard({
                     </div>
 
                     {/* Editable Ceremonies & Muhurat Schedule (Haldi, Mehendi, Sangeet, Pheras, Reception) */}
-                    <div className="space-y-2.5 pt-1">
+                    <div id="wedding-events-section" className="space-y-2.5 pt-1">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold text-[#4E1818]">
                           Ceremonies &amp; Muhurat Schedule (Haldi, Mehendi, Pheras, etc.)
@@ -2631,12 +2890,14 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                Step 4: Personal Voice Note &amp; Lock
+                {template === "royal-gateway"
+                  ? "Step 4: Personal Voice Note & Audio"
+                  : "Step 4: Personal Voice Note & Lock"}
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                Record a sweet voice message in real time for your partner,
-                listen to it, and optionally protect your page with a secret
-                password.
+                {template === "royal-gateway"
+                  ? "Record a welcome voice message, upload an audio file, or add our built-in royal wedding audio."
+                  : "Record a sweet voice message in real time for your partner, listen to it, and optionally protect your page with a secret password."}
               </p>
 
               <div className="mt-6 space-y-6">
@@ -2652,9 +2913,8 @@ export function CreateWizard({
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[#2A1118]/70">
-                    Record up to 60 seconds in your own voice, listen back, and
-                    tap &ldquo;Use This Voice Note&rdquo; to add it to your
-                    page.
+                    Record in your own voice (up to 60s), upload an audio / song
+                    file (MP3, M4A, WAV), or add our built-in royal audio track.
                   </p>
 
                   {voiceError && (
@@ -2721,16 +2981,29 @@ export function CreateWizard({
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-4">
+                    <div className="mt-4 space-y-2.5">
                       {!isRecording ? (
-                        <button
-                          type="button"
-                          onClick={startRecording}
-                          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#7A1830] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.01] sm:text-sm"
-                        >
-                          <Mic className="h-4 w-4" />
-                          Start Realtime Voice Recording
-                        </button>
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          <button
+                            type="button"
+                            onClick={startRecording}
+                            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#7A1830] px-4 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.01] sm:text-sm"
+                          >
+                            <Mic className="h-4 w-4" />
+                            Record Voice Note
+                          </button>
+
+                          <label className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#DFCFC3] bg-white px-4 py-2.5 text-xs font-bold text-[#4E1818] shadow-sm transition hover:bg-[#F7EFE6] sm:text-sm">
+                            <Upload className="h-4 w-4 text-[#7A1830]" />
+                            Upload Audio File
+                            <input
+                              type="file"
+                              accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.webm"
+                              onChange={handleAudioFileUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
                       ) : (
                         <button
                           type="button"
@@ -2745,53 +3018,73 @@ export function CreateWizard({
                           / 1:00)
                         </button>
                       )}
+
+                      {!isRecording && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVoiceError("");
+                            if (voiceNoteUrl.startsWith("blob:")) {
+                              URL.revokeObjectURL(voiceNoteUrl);
+                            }
+                            confirmedVoiceBlobRef.current = null;
+                            setVoiceNoteUrl("/audio/reel.mp3");
+                          }}
+                          className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#C9963B]/70 bg-[#FFFDF7] px-4 py-2 text-xs font-bold text-[#7E281B] transition hover:bg-[#FAF0DE]"
+                        >
+                          <Music className="h-3.5 w-3.5" />
+                          Add Built-in Royal Wedding Audio
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {/* Password Lock (+₹10 Add-on) */}
-                <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="secret-password"
-                      className="flex items-center gap-2 text-sm font-bold text-rose-950"
-                    >
-                      <Lock className="h-4 w-4 text-purple-600" />
-                      Secret Password Lock (Optional)
-                    </label>
-                    <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">
-                      +₹{PASSWORD_LOCK_FEE} Add-on
-                    </span>
-                  </div>
-
-                  <div className="mt-3">
-                    <div className="relative">
-                      <input
-                        id="secret-password"
-                        type={showPassword ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          setUsePasswordLock(Boolean(e.target.value.trim()));
-                        }}
-                        placeholder="e.g. 1402 or our anniversary"
-                        className="min-h-[48px] w-full rounded-xl border border-purple-200 bg-white px-4 pr-20 text-rose-950 outline-none focus:border-purple-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-pressed={showPassword}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-100"
+                {template !== "royal-gateway" && (
+                  <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="secret-password"
+                        className="flex items-center gap-2 text-sm font-bold text-rose-950"
                       >
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
+                        <Lock className="h-4 w-4 text-purple-600" />
+                        Secret Password Lock (Optional)
+                      </label>
+                      <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">
+                        +₹{PASSWORD_LOCK_FEE} Add-on
+                      </span>
                     </div>
-                    <p className="mt-1.5 text-xs text-rose-950/60">
-                      Leave blank for free direct access, or set a password for
-                      +₹{PASSWORD_LOCK_FEE}.
-                    </p>
+
+                    <div className="mt-3">
+                      <div className="relative">
+                        <input
+                          id="secret-password"
+                          type={showPassword ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            setUsePasswordLock(Boolean(e.target.value.trim()));
+                          }}
+                          placeholder="e.g. 1402 or our anniversary"
+                          className="min-h-[48px] w-full rounded-xl border border-purple-200 bg-white px-4 pr-20 text-rose-950 outline-none focus:border-purple-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-pressed={showPassword}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-100"
+                        >
+                          {showPassword ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                      <p className="mt-1.5 text-xs text-rose-950/60">
+                        Leave blank for free direct access, or set a password for
+                        +₹{PASSWORD_LOCK_FEE}.
+                      </p>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </motion.div>
           )}
@@ -3180,7 +3473,17 @@ export function CreateWizard({
           )}
 
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-            {step >= 2 && (
+            {isSideBySide && (
+              <button
+                type="button"
+                onClick={() => setIsMobileStudioOpen(true)}
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-3 py-2 text-xs font-bold text-[#4E1818] transition-colors hover:bg-[#F1E6DB] lg:hidden"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Live View
+              </button>
+            )}
+            {step >= 2 && template !== "royal-gateway" && (
               <button
                 type="button"
                 onClick={openLivePreview}
@@ -3254,6 +3557,156 @@ export function CreateWizard({
           </div>
         </div>
       </div>
+      </div>
+
+      {/* Right Column: Clean Frameless Live Royal Gateway Studio */}
+      {isSideBySide && (
+        <aside className="hidden lg:sticky lg:top-20 lg:col-span-7 lg:flex lg:h-[calc(100vh-6rem)] lg:flex-col">
+          {/* Minimal Floating Toolbar */}
+          <div className="mb-3 flex shrink-0 items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              <span className="text-xs font-medium text-[#6B5A4E]">
+                Click any section on the preview to edit
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-full border border-[#E5D3B3] bg-[#FFFDF7]/90 p-0.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm">
+                <button
+                  type="button"
+                  onClick={() => setStudioViewport("desktop")}
+                  className={`rounded-full px-3 py-1 transition ${
+                    studioViewport === "desktop"
+                      ? "bg-[#1A2E5A] text-[#FAF6EF] shadow-sm"
+                      : "text-[#6B5A4E] hover:text-[#1A2E5A]"
+                  }`}
+                >
+                  Laptop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStudioViewport("mobile")}
+                  className={`rounded-full px-3 py-1 transition ${
+                    studioViewport === "mobile"
+                      ? "bg-[#1A2E5A] text-[#FAF6EF] shadow-sm"
+                      : "text-[#6B5A4E] hover:text-[#1A2E5A]"
+                  }`}
+                >
+                  Mobile
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  studioIframeRef.current?.contentWindow?.postMessage(
+                    { type: "STUDIO_RESTART" },
+                    window.location.origin
+                  );
+                }}
+                title="Restart preview from the beginning"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5D3B3] bg-[#FFFDF7]/90 px-3 py-1.5 text-[11px] font-semibold text-[#7E281B] shadow-sm backdrop-blur-sm transition hover:border-[#C9963B] hover:bg-[#FAF0DE] active:scale-95"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Restart
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={studioStageRef}
+            className="relative flex flex-1 items-center justify-center overflow-hidden"
+          >
+            {studioViewport === "desktop" ? (
+              <div
+                style={{
+                  width: `${laptopBoxWidth}px`,
+                  height: `${laptopBoxHeight}px`,
+                }}
+                className="relative shrink-0 overflow-hidden rounded-2xl border border-[#E5D3B3]/80 bg-[#FAF6EF] shadow-[0_24px_60px_-15px_rgba(62,36,24,0.16)]"
+              >
+                <iframe
+                  ref={studioIframeRef}
+                  src="/preview/royal-gateway"
+                  title="Royal Gateway Laptop Live Preview"
+                  onLoad={() => {
+                    studioIframeRef.current?.contentWindow?.postMessage(
+                      { type: "STUDIO_UPDATE", website: livePreviewWebsite },
+                      window.location.origin
+                    );
+                  }}
+                  style={{
+                    width: `${LAPTOP_VIEWPORT_WIDTH}px`,
+                    height: `${LAPTOP_VIEWPORT_HEIGHT}px`,
+                    transform: `scale(${laptopScale})`,
+                    transformOrigin: "top left",
+                  }}
+                  className="border-0 bg-[#FAF6EF]"
+                />
+              </div>
+            ) : (
+              <div className="relative h-full w-[390px] max-w-full overflow-hidden rounded-[2.25rem] border border-[#DFD1B8] bg-[#FAF6EF] shadow-[0_28px_70px_-15px_rgba(62,36,24,0.2)]">
+                <iframe
+                  ref={studioIframeRef}
+                  src="/preview/royal-gateway"
+                  title="Royal Gateway Mobile Live Preview"
+                  onLoad={() => {
+                    studioIframeRef.current?.contentWindow?.postMessage(
+                      { type: "STUDIO_UPDATE", website: livePreviewWebsite },
+                      window.location.origin
+                    );
+                  }}
+                  className="h-full w-full border-0 bg-[#FAF6EF]"
+                />
+              </div>
+            )}
+          </div>
+        </aside>
+      )}
+
+      {/* Mobile Full-Screen Real-Time Live Studio Drawer */}
+      {isSideBySide && isMobileStudioOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#FAF6EF] lg:hidden">
+          <div className="flex shrink-0 items-center justify-between border-b border-[#E5D3B3] bg-[#FFFDF7] px-3 py-2.5 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setIsMobileStudioOpen(false)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DFCFC3] bg-white px-3 py-1.5 text-xs font-bold text-[#4E1818]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Edit
+            </button>
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#6B5A4E]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              Tap any section to edit
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                mobileStudioIframeRef.current?.contentWindow?.postMessage(
+                  { type: "STUDIO_RESTART" },
+                  window.location.origin
+                );
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-[#E5D3B3] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#7E281B]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Restart
+            </button>
+          </div>
+          <iframe
+            ref={mobileStudioIframeRef}
+            src="/preview/royal-gateway"
+            title="Royal Gateway Mobile Live Preview"
+            onLoad={() => {
+              mobileStudioIframeRef.current?.contentWindow?.postMessage(
+                { type: "STUDIO_UPDATE", website: livePreviewWebsite },
+                window.location.origin
+              );
+            }}
+            className="h-full w-full flex-1 border-0 bg-[#FAF6EF]"
+          />
+        </div>
+      )}
 
       {/* Full Live Website Preview Dialog */}
       <dialog

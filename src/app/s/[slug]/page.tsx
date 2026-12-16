@@ -121,7 +121,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const sender = website.names.sender;
   const partner = website.names.partner;
-  const isWedding = website.template === "wedding";
+  const isWedding =
+    website.template === "wedding" || website.template === "royal-gateway";
   const isGame =
     website.template === "quiz" ||
     website.template === "scratch" ||
@@ -192,5 +193,46 @@ export default async function SurprisePage({ params }: PageProps) {
     ownerEmail: undefined,
   };
 
-  return <SurpriseRenderer slug={params.slug} initialWebsite={safeWebsite} />;
+  const isDemoGateway = params.slug === "demo-gateway";
+  const demoGatewaySchema = isDemoGateway
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: "Royal Gateway — 3D Palace Digital Wedding Invitation",
+        description:
+          "Interactive 3D Rajasthani palace doors digital wedding invitation with golden palace sunset reveal, 4-arch live countdown, Save-the-Date gold scratch card, Haldi/Mehendi/Sangeet/Shubh Vivah/Reception scrolls, Google Maps venue, and WhatsApp RSVP.",
+        image:
+          "https://www.lovelink.in/images/gateway/gateway-peacock-arch-desktop.webp",
+        brand: { "@type": "Brand", name: "LoveLink" },
+        offers: {
+          "@type": "Offer",
+          price: "199",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          url: "https://www.lovelink.in/create/royal-gateway",
+        },
+      }
+    : null;
+
+  return (
+    <>
+      {demoGatewaySchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(demoGatewaySchema),
+          }}
+        />
+      )}
+      {isDemoGateway && (
+        <section className="sr-only" aria-label="Royal Gateway Wedding Invitation Overview">
+          <h1>Royal Gateway 3D Palace Digital Wedding Invitation Live Demo</h1>
+          <p>
+            Experience LoveLink&apos;s viral 3D Rajasthani palace digital wedding invitation. Tap to swing open the carved peacock palace doors onto a golden sunset palace, rotating indigo mandalas, 4-arch live wedding countdown, gold Save-the-Date scratch card, couple portrait, ceremony schedule for Haldi, Mehendi, Sangeet, Shubh Vivah, and Reception, Google Maps venue pin, couple gallery, voice note, and 1-tap WhatsApp RSVP.
+          </p>
+        </section>
+      )}
+      <SurpriseRenderer slug={params.slug} initialWebsite={safeWebsite} />
+    </>
+  );
 }

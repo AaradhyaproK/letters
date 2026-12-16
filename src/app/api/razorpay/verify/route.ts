@@ -63,7 +63,11 @@ export async function POST(req: NextRequest) {
       ? websiteInput.photos
       : [];
     const photos = rawPhotos
-      .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("http"))
+      .filter(
+        (u: unknown): u is string =>
+          typeof u === "string" &&
+          (u.startsWith("http") || u.startsWith("/images/"))
+      )
       .slice(0, plan.maxPhotos);
 
     const musicId = "none";

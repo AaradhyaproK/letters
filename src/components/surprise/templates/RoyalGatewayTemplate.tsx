@@ -64,11 +64,46 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import { WebsiteData } from "@/types/website";
 
+export type GatewayEditSection =
+  | "names"
+  | "message"
+  | "couple"
+  | "events"
+  | "venue"
+  | "gallery"
+  | "rsvp"
+  | "voice";
+
 interface RoyalGatewayTemplateProps {
   website: WebsiteData;
   previewMode?: boolean;
   isDemo?: boolean;
   onReplayDoors?: () => void;
+  onEditSection?: (section: GatewayEditSection) => void;
+  containedMode?: boolean;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+  isMobilePreview?: boolean;
+}
+
+function EditSectionBadge({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className="pointer-events-auto absolute right-3 top-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#E5BE67] bg-[#7E281B]/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-lg backdrop-blur-sm transition hover:scale-105 hover:bg-[#5E1C12]"
+    >
+      ✎ Edit {label}
+    </button>
+  );
 }
 
 const ARCH_COLORS = [
@@ -301,6 +336,8 @@ function SaveTheDateScratchCard({
 
 function RoyalFestivitiesStage({
   events,
+  scrollContainerRef,
+  isMobilePreview = false,
 }: {
   events: {
     title: string;
@@ -309,12 +346,15 @@ function RoyalFestivitiesStage({
     venue: string;
     dressCode?: string;
   }[];
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+  isMobilePreview?: boolean;
 }) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
+    ...(scrollContainerRef ? { container: scrollContainerRef } : {}),
     offset: ["start start", "end end"],
   });
 
@@ -346,11 +386,23 @@ function RoyalFestivitiesStage({
   const scrollToEvent = (idx: number) => {
     const el = stageRef.current;
     if (!el) return;
+    const containerEl = scrollContainerRef?.current;
+    const targetProgress =
+      events.length <= 1 ? 0 : (idx + 0.2) / events.length;
+    if (containerEl) {
+      const elRect = el.getBoundingClientRect();
+      const contRect = containerEl.getBoundingClientRect();
+      const relTop = containerEl.scrollTop + (elRect.top - contRect.top);
+      const scrollable = Math.max(1, el.offsetHeight - containerEl.clientHeight);
+      containerEl.scrollTo({
+        top: relTop + scrollable * Math.min(0.98, targetProgress),
+        behavior: "smooth",
+      });
+      return;
+    }
     const rect = el.getBoundingClientRect();
     const docTop = window.scrollY + rect.top;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-    const targetProgress =
-      events.length <= 1 ? 0 : (idx + 0.2) / events.length;
     window.scrollTo({
       top: docTop + scrollable * Math.min(0.98, targetProgress),
       behavior: "smooth",
@@ -485,7 +537,11 @@ function RoyalFestivitiesStage({
                 <img
                   src="/images/gateway/gateway-car-side.webp"
                   alt="Vintage Royal Wedding Roadster"
-                  className="h-auto w-[104px] max-w-none shrink-0 drop-shadow-[0_8px_12px_rgba(78,26,20,0.22)] sm:w-[190px]"
+                  className={
+                    isMobilePreview
+                      ? "h-auto w-[104px] max-w-none shrink-0 drop-shadow-[0_8px_12px_rgba(78,26,20,0.22)]"
+                      : "h-auto w-[104px] max-w-none shrink-0 drop-shadow-[0_8px_12px_rgba(78,26,20,0.22)] sm:w-[190px]"
+                  }
                 />
               </motion.div>
 
@@ -531,7 +587,13 @@ function RoyalFestivitiesStage({
               </div>
 
               {/* Mobile: Clean Numbered Jewel Markers (Zero Label Overlap) */}
-              <div className="relative mx-auto mt-1.5 h-6 w-full sm:hidden">
+              <div
+                className={
+                  isMobilePreview
+                    ? "relative mx-auto mt-1.5 h-6 w-full"
+                    : "relative mx-auto mt-1.5 h-6 w-full sm:hidden"
+                }
+              >
                 {events.map((ev, idx) => {
                   const isCurrent = idx === activeIdx;
                   const pct =
@@ -558,7 +620,13 @@ function RoyalFestivitiesStage({
               </div>
 
               {/* Desktop: Full Milestone Labels Aligned Under Each Pin */}
-              <div className="relative mx-auto mt-1 hidden h-7 w-full sm:block">
+              <div
+                className={
+                  isMobilePreview
+                    ? "hidden"
+                    : "relative mx-auto mt-1 hidden h-7 w-full sm:block"
+                }
+              >
                 {events.map((ev, idx) => {
                   const isCurrent = idx === activeIdx;
                   const pct =
@@ -583,8 +651,14 @@ function RoyalFestivitiesStage({
                 })}
               </div>
 
-              <div className="mt-2.5 text-center sm:mt-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7E281B] sm:hidden">
+              <div className={isMobilePreview ? "mt-2.5 text-center" : "mt-2.5 text-center sm:mt-3"}>
+                <p
+                  className={
+                    isMobilePreview
+                      ? "text-[11px] font-bold uppercase tracking-[0.2em] text-[#7E281B]"
+                      : "text-[11px] font-bold uppercase tracking-[0.2em] text-[#7E281B] sm:hidden"
+                  }
+                >
                   {activeIdx + 1}. {activeEvent.title}
                 </p>
                 <p className="text-2xl text-[#4E1A14] sm:text-3xl">
@@ -717,10 +791,409 @@ function RoyalVoiceNoteCard({
   );
 }
 
+function CouplePortraitScrollStage({
+  portraitUrl,
+  sender,
+  partner,
+  groomParents,
+  brideParents,
+  weddingBlessing,
+  scrollContainerRef,
+}: {
+  portraitUrl: string;
+  sender: string;
+  partner: string;
+  groomParents: string;
+  brideParents: string;
+  weddingBlessing: string;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+}) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    ...(scrollContainerRef ? { container: scrollContainerRef } : {}),
+    offset: ["start start", "end end"],
+  });
+
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  // Names start GIANT & centered, then glide down smoothly as portrait reveals
+  const namesScale = useTransform(smooth, [0, 0.52], [1.32, 1]);
+  const namesY = useTransform(smooth, [0, 0.52], [-110, 0]);
+
+  // Portrait emerges dramatically in 3D as user scrolls
+  const portraitOpacity = useTransform(smooth, [0.16, 0.58], [0, 1]);
+  const portraitScale = useTransform(smooth, [0.16, 0.6], [0.55, 1]);
+  const portraitY = useTransform(smooth, [0.16, 0.6], [42, 0]);
+  const portraitRotateX = useTransform(smooth, [0.16, 0.6], [18, 0]);
+
+  // Our Family rises in smoothly right after
+  const familyOpacity = useTransform(smooth, [0.48, 0.82], [0, 1]);
+  const familyY = useTransform(smooth, [0.48, 0.82], [26, 0]);
+
+  return (
+    <section
+      ref={stageRef}
+      className="relative h-[165vh] bg-transparent sm:h-[180vh]"
+    >
+      <div
+        className="sticky top-0 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-9 py-12 sm:px-4"
+        style={{ perspective: "1200px" }}
+      >
+        <div className="relative z-10 mx-auto w-full max-w-4xl text-center">
+          {/* Single Royal Mughal Arch Portrait Frame (Reveals on Scroll) */}
+          <motion.div
+            style={{
+              opacity: portraitOpacity,
+              scale: portraitScale,
+              y: portraitY,
+              rotateX: portraitRotateX,
+              transformStyle: "preserve-3d",
+            }}
+            className="mx-auto flex flex-col items-center"
+          >
+            <div className="relative w-56 rounded-b-3xl rounded-t-[999px] border-2 border-[#C9963B] bg-gradient-to-b from-[#FFFDF7] via-[#F7DDA1]/45 to-[#F3E1C0] p-2.5 shadow-[0_26px_65px_rgba(78,26,20,0.18)] sm:w-72 sm:p-3">
+              <div className="pointer-events-none absolute inset-1.5 rounded-b-[20px] rounded-t-[999px] border border-dashed border-[#8B3124]/40" />
+
+              <div className="relative overflow-hidden rounded-b-2xl rounded-t-[999px] border-2 border-[#C9963B]/75 bg-[#FAF6EF] shadow-inner">
+                <img
+                  src={portraitUrl}
+                  alt={`${sender} and ${partner} Royal Couple Portrait`}
+                  className="h-64 w-full object-cover object-top transition duration-700 hover:scale-[1.03] sm:h-80"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#4E1A14]/25 to-transparent" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Groom & Bride Names (Start Giant & Centered -> Settle Below Portrait) */}
+          <motion.div
+            style={{ scale: namesScale, y: namesY }}
+            className="mx-auto mt-7 grid max-w-2xl items-center gap-4 sm:mt-8 sm:grid-cols-[1fr_auto_1fr] sm:gap-8"
+          >
+            <div className="text-center">
+              <p className="text-xl text-[#8B3124] sm:text-2xl">
+                <CalligraphyWrite>The Groom</CalligraphyWrite>
+              </p>
+              <h3
+                className={`mt-0.5 text-2xl font-bold uppercase tracking-[0.1em] text-[#1A2E5A] sm:text-3xl ${cinzel.className}`}
+              >
+                {sender}
+              </h3>
+              <p className="mt-1 text-xs text-[#6B5A4E]">{groomParents}</p>
+            </div>
+
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#C9963B]/70 bg-[#FFFDF7] text-2xl text-[#B77E22] shadow-sm">
+              <span className={greatVibes.className}>&amp;</span>
+            </div>
+
+            <div className="text-center">
+              <p className="text-xl text-[#8B3124] sm:text-2xl">
+                <CalligraphyWrite>The Bride</CalligraphyWrite>
+              </p>
+              <h3
+                className={`mt-0.5 text-2xl font-bold uppercase tracking-[0.1em] text-[#1A2E5A] sm:text-3xl ${cinzel.className}`}
+              >
+                {partner}
+              </h3>
+              <p className="mt-1 text-xs text-[#6B5A4E]">{brideParents}</p>
+            </div>
+          </motion.div>
+
+          {/* Our Family Blessings */}
+          <motion.div
+            style={{ opacity: familyOpacity, y: familyY }}
+            className="mx-auto mt-8 max-w-2xl sm:mt-10"
+          >
+            <p className="text-xl text-[#8B3124] sm:text-2xl">
+              <CalligraphyWrite>With love and blessings</CalligraphyWrite>
+            </p>
+            <h3
+              className={`mt-0.5 text-2xl font-bold uppercase tracking-[0.14em] text-[#1A2E5A] sm:text-3xl ${cinzel.className}`}
+            >
+              OUR FAMILY
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#4F3B31] sm:text-sm">
+              {weddingBlessing}
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GalleryScrollStage({
+  photos,
+  photoNotes,
+  sender,
+  partner,
+  onSelectPhoto,
+  scrollContainerRef,
+}: {
+  photos: string[];
+  photoNotes?: string[];
+  sender: string;
+  partner: string;
+  onSelectPhoto: (url: string) => void;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+}) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    ...(scrollContainerRef ? { container: scrollContainerRef } : {}),
+    offset: ["start start", "end end"],
+  });
+
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  // Title starts prominent & centered, then glides up as gallery cards zoom in
+  const titleScale = useTransform(smooth, [0, 0.45], [1.16, 1]);
+  const titleY = useTransform(smooth, [0, 0.45], [90, 0]);
+
+  const gridOpacity = useTransform(smooth, [0.18, 0.6], [0, 1]);
+  const gridScale = useTransform(smooth, [0.18, 0.62], [0.76, 1]);
+  const gridY = useTransform(smooth, [0.18, 0.62], [44, 0]);
+  const gridRotateX = useTransform(smooth, [0.18, 0.62], [14, 0]);
+
+  return (
+    <section
+      ref={stageRef}
+      className="relative h-[165vh] bg-transparent sm:h-[175vh]"
+    >
+      <div
+        className="sticky top-0 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-9 py-12 sm:px-4"
+        style={{ perspective: "1200px" }}
+      >
+        <div className="relative z-10 mx-auto w-full max-w-5xl">
+          {/* Header (Starts Giant & Centered -> Settles at Top) */}
+          <motion.div
+            style={{ scale: titleScale, y: titleY }}
+            className="text-center"
+          >
+            <p className="text-2xl text-[#8B3124] sm:text-3xl">
+              <CalligraphyWrite>Cherished moments</CalligraphyWrite>
+            </p>
+            <h2
+              className={`mt-1 text-3xl font-bold uppercase tracking-[0.14em] text-[#1A2E5A] sm:text-5xl ${cinzel.className}`}
+            >
+              OUR GALLERY
+            </h2>
+          </motion.div>
+
+          {/* Royal Arched & Gold-Filigree Photo Grid (Zooms In on Scroll) */}
+          <motion.div
+            style={{
+              opacity: gridOpacity,
+              scale: gridScale,
+              y: gridY,
+              rotateX: gridRotateX,
+              transformStyle: "preserve-3d",
+            }}
+            className="mt-8 grid grid-cols-2 gap-3.5 sm:mt-10 sm:grid-cols-4 sm:gap-5"
+          >
+            {photos.map((photoUrl, idx) => {
+              const caption = photoNotes?.[idx];
+              return (
+                <button
+                  key={`${photoUrl}-${idx}`}
+                  type="button"
+                  onClick={() => onSelectPhoto(photoUrl)}
+                  className="group relative overflow-hidden rounded-b-2xl rounded-t-[999px] border-2 border-[#C9963B]/80 bg-gradient-to-b from-[#FFFDF7] to-[#F3E1C0] p-2 text-left shadow-[0_18px_45px_rgba(78,26,20,0.14)] transition duration-300 hover:-translate-y-1.5"
+                >
+                  <div className="aspect-[3/4] overflow-hidden rounded-b-xl rounded-t-[999px] border border-[#C9963B]/50 bg-[#FAF6EF]">
+                    <img
+                      src={photoUrl}
+                      alt={caption || `${sender} & ${partner} wedding memory`}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  {caption && (
+                    <p className="mt-2 truncate px-1 text-center text-[10px] font-semibold text-[#5C463A] sm:text-[11px]">
+                      {caption}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ScrollZoomStage({
+  eyebrow,
+  title,
+  icon,
+  children,
+  scrollContainerRef,
+}: {
+  eyebrow: string;
+  title: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+}) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    ...(scrollContainerRef ? { container: scrollContainerRef } : {}),
+    offset: ["start start", "end end"],
+  });
+
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  const titleScale = useTransform(smooth, [0, 0.45], [1.14, 1]);
+  const titleY = useTransform(smooth, [0, 0.45], [90, 0]);
+
+  const cardOpacity = useTransform(smooth, [0.18, 0.6], [0, 1]);
+  const cardScale = useTransform(smooth, [0.18, 0.62], [0.76, 1]);
+  const cardY = useTransform(smooth, [0.18, 0.62], [44, 0]);
+  const cardRotateX = useTransform(smooth, [0.18, 0.62], [14, 0]);
+
+  return (
+    <section
+      ref={stageRef}
+      className="relative h-[160vh] bg-transparent sm:h-[170vh]"
+    >
+      <div
+        className="sticky top-0 flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-9 py-10 sm:px-4"
+        style={{ perspective: "1200px" }}
+      >
+        <div className="relative z-10 mx-auto w-full max-w-4xl">
+          <motion.div
+            style={{ scale: titleScale, y: titleY }}
+            className="text-center"
+          >
+            {icon}
+            <p className="text-2xl text-[#8B3124] sm:text-3xl">
+              <CalligraphyWrite>{eyebrow}</CalligraphyWrite>
+            </p>
+            <h2
+              className={`mt-1 text-2xl font-bold uppercase tracking-[0.12em] text-[#1A2E5A] sm:text-4xl ${cinzel.className}`}
+            >
+              {title}
+            </h2>
+          </motion.div>
+
+          <motion.div
+            style={{
+              opacity: cardOpacity,
+              scale: cardScale,
+              y: cardY,
+              rotateX: cardRotateX,
+              transformStyle: "preserve-3d",
+            }}
+          >
+            {children}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FLOWER_RAIN_ITEMS = [
+  { left: 4, size: 15, dur: 9.5, delay: 0.2, drift: 26, kind: "marigold" },
+  { left: 9, size: 13, dur: 11, delay: 2.1, drift: -22, kind: "rose" },
+  { left: 15, size: 16, dur: 8.5, delay: 1.0, drift: 20, kind: "blush" },
+  { left: 21, size: 12, dur: 10.5, delay: 3.6, drift: -28, kind: "marigold" },
+  { left: 27, size: 15, dur: 9.2, delay: 0.7, drift: 24, kind: "rose" },
+  { left: 33, size: 14, dur: 11.8, delay: 4.2, drift: -18, kind: "gold" },
+  { left: 39, size: 17, dur: 8.8, delay: 1.8, drift: 22, kind: "marigold" },
+  { left: 45, size: 13, dur: 10.2, delay: 5.0, drift: -24, kind: "blush" },
+  { left: 51, size: 16, dur: 9.0, delay: 0.4, drift: 28, kind: "rose" },
+  { left: 57, size: 14, dur: 11.4, delay: 2.9, drift: -20, kind: "marigold" },
+  { left: 63, size: 15, dur: 8.6, delay: 1.3, drift: 18, kind: "gold" },
+  { left: 69, size: 13, dur: 10.8, delay: 3.8, drift: -26, kind: "rose" },
+  { left: 75, size: 17, dur: 9.4, delay: 0.9, drift: 22, kind: "marigold" },
+  { left: 81, size: 14, dur: 12.0, delay: 4.6, drift: -22, kind: "blush" },
+  { left: 87, size: 15, dur: 8.9, delay: 2.4, drift: 24, kind: "rose" },
+  { left: 93, size: 13, dur: 10.4, delay: 1.5, drift: -18, kind: "marigold" },
+  { left: 12, size: 12, dur: 12.2, delay: 5.8, drift: 16, kind: "blush" },
+  { left: 48, size: 14, dur: 10.0, delay: 6.2, drift: -16, kind: "marigold" },
+  { left: 72, size: 12, dur: 11.6, delay: 5.4, drift: 20, kind: "gold" },
+  { left: 90, size: 15, dur: 9.7, delay: 6.5, drift: -20, kind: "rose" },
+];
+
+function HeroFlowerRain({ contained = false }: { contained?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none ${contained ? "absolute" : "fixed"} inset-0 z-[5] overflow-hidden`}
+    >
+      {FLOWER_RAIN_ITEMS.map((item, idx) => (
+        <motion.div
+          key={idx}
+          initial={{ y: -40, x: 0, opacity: 0, rotate: 0, rotateX: 0 }}
+          animate={{
+            y: ["0vh", "96vh"],
+            x: [0, item.drift, -item.drift * 0.6, item.drift * 0.4],
+            opacity: [0, 0.34, 0.3, 0],
+            rotate: [0, 180, 360],
+            rotateX: [0, 60, 0, -50, 0],
+          }}
+          transition={{
+            repeat: Infinity,
+            duration: item.dur,
+            delay: item.delay,
+            ease: "linear",
+          }}
+          style={{ left: `${item.left}%`, top: "-24px" }}
+          className="absolute"
+        >
+          {item.kind === "marigold" ? (
+            <svg width={item.size} height={item.size} viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="5" fill="#F09E2E" />
+              <circle cx="12" cy="5.5" r="3.5" fill="#E67E22" />
+              <circle cx="12" cy="18.5" r="3.5" fill="#E67E22" />
+              <circle cx="5.5" cy="12" r="3.5" fill="#F39C12" />
+              <circle cx="18.5" cy="12" r="3.5" fill="#F39C12" />
+              <circle cx="12" cy="12" r="2.2" fill="#B84B14" />
+            </svg>
+          ) : item.kind === "gold" ? (
+            <span
+              style={{ width: item.size * 0.55, height: item.size * 0.55 }}
+              className="block rotate-45 rounded-xs bg-[#F3D38C]/90 shadow-[0_0_8px_rgba(243,211,140,0.9)]"
+            />
+          ) : (
+            <svg width={item.size} height={item.size} viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3 C17 6, 20 12, 16 18 C13 21, 9 20, 6 16 C3 11, 7 5, 12 3 Z"
+                fill={item.kind === "rose" ? "#B83546" : "#DF7585"}
+                fillOpacity="0.88"
+              />
+            </svg>
+          )}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export function RoyalGatewayTemplate({
   website,
   isDemo,
   onReplayDoors,
+  onEditSection,
+  containedMode = false,
+  scrollContainerRef,
+  isMobilePreview = false,
 }: RoyalGatewayTemplateProps) {
   const extra = website.extraData || {};
   const sender = website.names?.sender || "Rahul";
@@ -810,6 +1283,7 @@ export function RoyalGatewayTemplate({
   const heroRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
+    ...(scrollContainerRef ? { container: scrollContainerRef } : {}),
     offset: ["start start", "end start"],
   });
   const palaceY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
@@ -847,25 +1321,40 @@ export function RoyalGatewayTemplate({
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#FAF6EF] text-[#2A1A14]">
+      {/* Site-Wide Falling Marigold, Rose Petal & Golden Shimmer Flower Rain */}
+      <HeroFlowerRain contained={containedMode} />
+
       {/* 1. SEAMLESS FULL-BLEED PALACE SUNSET HERO WITH PARALLAX TYPOGRAPHY */}
       <section
         ref={heroRef}
-        className="relative flex min-h-[88vh] w-full flex-col items-center justify-start overflow-hidden bg-[#FCEBD2] pt-14 sm:min-h-screen sm:pt-20"
+        onClick={onEditSection ? () => onEditSection("names") : undefined}
+        className={`relative flex min-h-[88vh] w-full flex-col items-center justify-start overflow-hidden bg-[#FCEBD2] pt-14 sm:min-h-screen sm:pt-20 ${
+          onEditSection ? "group cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : ""
+        }`}
       >
+        {onEditSection && (
+          <EditSectionBadge label="Names & Date" onClick={() => onEditSection("names")} />
+        )}
         {/* Full-Bleed Edge-to-Edge Golden Palace Sunset Artwork (No Boxes or Borders) */}
         <motion.div
           style={{ y: palaceY }}
           initial={{ opacity: 0, scale: 1.07 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
         >
           <img
             src="/images/gateway/gateway-palace-sky.webp"
             alt={`${sender} and ${partner} Royal Rajasthani Palace Wedding`}
             className="h-full w-full object-cover object-bottom"
           />
-          {/* Top soft sky luminance for crisp typography + bottom seamless melt into #FAF6EF */}
+          {/* Warm Golden-Hour Sunset Aura + Top/Bottom Seamless Melts */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ opacity: [0.35, 0.6, 0.35] }}
+            transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
+            className="absolute inset-0 bg-[radial-gradient(circle_at_50%_58%,rgba(246,204,116,0.34),transparent_62%)]"
+          />
           <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#FAF6EF]/75 via-[#FAF6EF]/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#FAF6EF] via-[#FAF6EF]/70 to-transparent" />
         </motion.div>
@@ -884,7 +1373,9 @@ export function RoyalGatewayTemplate({
           </motion.p>
           <h1
             aria-label={`${sender} and ${partner}`}
-            className={`mt-2 flex flex-wrap items-center justify-center gap-x-4 text-5xl font-normal leading-tight text-[#4E1A14] drop-shadow-[0_4px_24px_rgba(255,248,238,0.95)] sm:text-7xl md:text-8xl ${greatVibes.className}`}
+            className={`mt-2 flex flex-wrap items-center justify-center gap-x-4 text-5xl font-normal leading-tight text-[#4E1A14] drop-shadow-[0_4px_24px_rgba(255,248,238,0.95)] ${
+              isMobilePreview ? "" : "sm:text-7xl md:text-8xl"
+            } ${greatVibes.className}`}
           >
             <span className="inline-flex">
               {Array.from(sender).map((ch, idx) => (
@@ -967,16 +1458,32 @@ export function RoyalGatewayTemplate({
       </section>
 
       {/* 2. ROTATING INDIGO MANDALAS + INVITATION LETTER + 4 ARCH COUNTDOWN + GOLD SCRATCH */}
-      <section className="relative overflow-hidden bg-[#FAF6EF] px-4 py-16 sm:py-24">
+      <section
+        onClick={onEditSection ? () => onEditSection("message") : undefined}
+        className={`relative overflow-hidden bg-[#FAF6EF] px-4 py-16 sm:py-24 ${
+          onEditSection ? "cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : ""
+        }`}
+      >
+        {onEditSection && (
+          <EditSectionBadge label="Invitation Note" onClick={() => onEditSection("message")} />
+        )}
         {/* Clean Pink Lotus & Gold Filigree Watercolor Background (Desktop 16:9 + Seamless Mobile 9:16) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden bg-cover bg-center opacity-90 sm:block"
+          className={
+            isMobilePreview
+              ? "hidden"
+              : "pointer-events-none absolute inset-0 hidden bg-cover bg-center opacity-90 sm:block"
+          }
           style={{ backgroundImage: "url('/images/gateway/gateway-bg-botanical.webp')" }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-95 sm:hidden"
+          className={
+            isMobilePreview
+              ? "pointer-events-none absolute inset-0 bg-cover bg-center opacity-95"
+              : "pointer-events-none absolute inset-0 bg-cover bg-center opacity-95 sm:hidden"
+          }
           style={{ backgroundImage: "url('/images/gateway/gateway-bg-botanical-mobile.webp')" }}
         />
         <div
@@ -1072,12 +1579,20 @@ export function RoyalGatewayTemplate({
         >
           {/* Desktop Full 16:9 Jharokha Courtyard */}
           <div
-            className="hidden h-full w-full bg-cover bg-center sm:block"
+            className={
+              isMobilePreview
+                ? "hidden"
+                : "hidden h-full w-full bg-cover bg-center sm:block"
+            }
             style={{ backgroundImage: "url('/images/gateway/gateway-bg-courtyard.webp')" }}
           />
           {/* Seamless Mobile 9:16 Jharokha Courtyard */}
           <div
-            className="h-full w-full bg-cover bg-center sm:hidden"
+            className={
+              isMobilePreview
+                ? "h-full w-full bg-cover bg-center"
+                : "h-full w-full bg-cover bg-center sm:hidden"
+            }
             style={{ backgroundImage: "url('/images/gateway/gateway-bg-courtyard-mobile.webp')" }}
           />
           <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#FAF6EF] to-transparent" />
@@ -1085,264 +1600,174 @@ export function RoyalGatewayTemplate({
         </div>
 
         <div className="relative z-10 -mt-[100vh]">
-      {/* 3. SINGLE ROYAL ARCHED COUPLE PORTRAIT + GROOM & BRIDE + OUR FAMILY */}
-      <section className="relative overflow-hidden bg-transparent px-9 py-16 sm:px-4 sm:py-24">
-        <div className="relative z-10 mx-auto max-w-4xl text-center" style={{ perspective: "1200px" }}>
-          {/* Single Royal Mughal Arch Portrait Frame */}
-          <motion.div
-            initial={{ opacity: 0, y: 28, rotateX: 12, scale: 0.95 }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -6, rotateX: 3 }}
-            style={{ transformStyle: "preserve-3d" }}
-            className="mx-auto flex flex-col items-center"
-          >
-            <div className="relative w-64 rounded-b-3xl rounded-t-[999px] border-2 border-[#C9963B] bg-gradient-to-b from-[#FFFDF7] via-[#F7DDA1]/45 to-[#F3E1C0] p-3 shadow-[0_26px_65px_rgba(78,26,20,0.18)] sm:w-80 sm:p-3.5">
-              {/* Outer Dashed Antique Gold Filigree */}
-              <div className="pointer-events-none absolute inset-1.5 rounded-b-[20px] rounded-t-[999px] border border-dashed border-[#8B3124]/40" />
-
-              {/* Inner Arched Image Window */}
-              <div className="relative overflow-hidden rounded-b-2xl rounded-t-[999px] border-2 border-[#C9963B]/75 bg-[#FAF6EF] shadow-inner">
-                <img
-                  src={
-                    extra.weddingPortrait &&
-                    extra.weddingPortrait !== "/images/wedding/wedding-cartoon-couple.webp"
-                      ? extra.weddingPortrait
-                      : website.photos?.[0] || weddingPortrait
-                  }
-                  alt={`${sender} and ${partner} Royal Couple Portrait`}
-                  className="h-72 w-full object-cover object-top transition duration-700 hover:scale-[1.03] sm:h-96"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#4E1A14]/25 to-transparent" />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Groom & Bride Names + Parents */}
-          <div className="mx-auto mt-10 grid max-w-2xl items-center gap-6 sm:grid-cols-[1fr_auto_1fr] sm:gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
-              className="text-center"
-            >
-              <p className="text-2xl text-[#8B3124] sm:text-3xl">
-                <CalligraphyWrite>The Groom</CalligraphyWrite>
-              </p>
-              <h3
-                className={`mt-0.5 text-2xl font-bold uppercase tracking-[0.1em] text-[#1A2E5A] sm:text-3xl ${cinzel.className}`}
-              >
-                {sender}
-              </h3>
-              <p className="mt-1 text-xs text-[#6B5A4E]">{groomParents}</p>
-            </motion.div>
-
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#C9963B]/70 bg-[#FFFDF7] text-2xl text-[#B77E22] shadow-sm">
-              <span className={greatVibes.className}>&amp;</span>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-center"
-            >
-              <p className="text-2xl text-[#8B3124] sm:text-3xl">
-                <CalligraphyWrite>The Bride</CalligraphyWrite>
-              </p>
-              <h3
-                className={`mt-0.5 text-2xl font-bold uppercase tracking-[0.1em] text-[#1A2E5A] sm:text-3xl ${cinzel.className}`}
-              >
-                {partner}
-              </h3>
-              <p className="mt-1 text-xs text-[#6B5A4E]">{brideParents}</p>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto mt-14 max-w-2xl"
-          >
-            <p className="text-2xl text-[#8B3124] sm:text-3xl">
-              <CalligraphyWrite>With love and blessings</CalligraphyWrite>
-            </p>
-            <h3
-              className={`mt-1 text-3xl font-bold uppercase tracking-[0.14em] text-[#1A2E5A] ${cinzel.className}`}
-            >
-              OUR FAMILY
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-[#4F3B31] sm:text-base">
-              {weddingBlessing}
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      {/* 3. SCROLL-DRIVEN GIANT NAMES -> ARCHED COUPLE PORTRAIT REVEAL + OUR FAMILY */}
+      <div
+        onClick={onEditSection ? () => onEditSection("couple") : undefined}
+        className={onEditSection ? "relative cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : undefined}
+      >
+        {onEditSection && (
+          <EditSectionBadge label="Portrait & Family" onClick={() => onEditSection("couple")} />
+        )}
+        <CouplePortraitScrollStage
+          portraitUrl={
+            extra.weddingPortrait &&
+            extra.weddingPortrait !== "/images/wedding/wedding-cartoon-couple.webp"
+              ? extra.weddingPortrait
+              : website.photos?.[0] || weddingPortrait
+          }
+          sender={sender}
+          partner={partner}
+          groomParents={groomParents}
+          brideParents={brideParents}
+          weddingBlessing={weddingBlessing}
+          scrollContainerRef={scrollContainerRef}
+        />
+      </div>
 
       {/* 4. THE ROYAL FESTIVITIES (SCROLL-DRIVEN DRIVING CAR & 3D CEREMONY REVEAL) */}
-      <RoyalFestivitiesStage events={events} />
+      <div
+        onClick={onEditSection ? () => onEditSection("events") : undefined}
+        className={onEditSection ? "relative cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : undefined}
+      >
+        {onEditSection && (
+          <EditSectionBadge label="Ceremonies" onClick={() => onEditSection("events")} />
+        )}
+        <RoyalFestivitiesStage
+          events={events}
+          scrollContainerRef={scrollContainerRef}
+          isMobilePreview={isMobilePreview}
+        />
+      </div>
 
-      {/* 5. WHERE HEARTS UNITE — THE VENUE */}
-      <section className="relative overflow-hidden bg-transparent px-9 py-16 sm:px-4 sm:py-24">
-        <div className="relative z-10 mx-auto max-w-4xl" style={{ perspective: "1200px" }}>
-          <div className="text-center">
-            <p className="text-2xl text-[#8B3124] sm:text-3xl">
-              <CalligraphyWrite>Where hearts unite</CalligraphyWrite>
-            </p>
-            <h2
-              className={`mt-1 text-3xl font-bold uppercase tracking-[0.14em] text-[#1A2E5A] sm:text-5xl ${cinzel.className}`}
-            >
-              THE VENUE
-            </h2>
-          </div>
+      {/* 5. SCROLL-DRIVEN ZOOM: WHERE HEARTS UNITE — THE VENUE */}
+      <div
+        onClick={onEditSection ? () => onEditSection("venue") : undefined}
+        className={onEditSection ? "relative cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : undefined}
+      >
+        {onEditSection && (
+          <EditSectionBadge label="Venue & Map" onClick={() => onEditSection("venue")} />
+        )}
+        <ScrollZoomStage eyebrow="Where hearts unite" title="THE VENUE" scrollContainerRef={scrollContainerRef}>
+        <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl border-2 border-[#C9963B]/75 bg-gradient-to-b from-[#FFFDF7] via-[#FAF1E0] to-[#F3E1C0] p-6 text-[#2A1A14] shadow-[0_24px_60px_rgba(78,26,20,0.14)] sm:mt-10 sm:p-10">
+          {/* Inner Gold Filigree Border */}
+          <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-dashed border-[#C9963B]/55" />
 
-          <motion.div
-            initial={{ opacity: 0, y: 32, rotateX: 12, scale: 0.96 }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4, rotateX: 2 }}
-            style={{ transformStyle: "preserve-3d" }}
-            className="relative mt-10 overflow-hidden rounded-3xl border-2 border-[#C9963B]/75 bg-gradient-to-b from-[#FFFDF7] via-[#FAF1E0] to-[#F3E1C0] p-7 text-[#2A1A14] shadow-[0_24px_60px_rgba(78,26,20,0.14)] sm:p-10"
-          >
-            {/* Inner Gold Filigree Border */}
-            <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-dashed border-[#C9963B]/55" />
+          {/* Soft Watercolor Palace Horizon at Bottom of Card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-cover bg-bottom opacity-30 sm:h-52"
+            style={{ backgroundImage: "url('/images/gateway/gateway-palace-sky.webp')" }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFDF7] via-[#FAF1E0]/75 to-transparent"
+          />
 
-            {/* Soft Watercolor Palace Horizon at Bottom of Card */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-cover bg-bottom opacity-30 sm:h-52"
-              style={{ backgroundImage: "url('/images/gateway/gateway-palace-sky.webp')" }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FFFDF7] via-[#FAF1E0]/75 to-transparent"
-            />
+          <div className="relative z-10 grid items-center gap-6 md:grid-cols-12">
+            <div className="text-center md:col-span-7 md:text-left">
+              <p className="text-2xl text-[#8B3124] sm:text-3xl">
+                <CalligraphyWrite>Join us at</CalligraphyWrite>
+              </p>
+              <h3
+                className={`mt-1 text-xl font-bold uppercase tracking-[0.08em] text-[#7E281B] sm:text-3xl ${cinzel.className}`}
+              >
+                {weddingVenue}
+              </h3>
+              <p className="mt-2 text-xs text-[#5C463A] sm:text-sm">{weddingAddress}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-[#1A2E5A]">
+                {weddingCity}
+              </p>
 
-            <div className="relative z-10 grid items-center gap-7 md:grid-cols-12">
-              <div className="text-center md:col-span-7 md:text-left">
-                <p className="text-2xl text-[#8B3124] sm:text-3xl">
-                  <CalligraphyWrite>Join us at</CalligraphyWrite>
-                </p>
-                <h3
-                  className={`mt-1 text-2xl font-bold uppercase tracking-[0.08em] text-[#7E281B] sm:text-3xl ${cinzel.className}`}
-                >
-                  {weddingVenue}
-                </h3>
-                <p className="mt-2 text-sm text-[#5C463A]">{weddingAddress}</p>
-                <p className="mt-1 text-xs font-bold uppercase tracking-[0.22em] text-[#1A2E5A]">
-                  {weddingCity}
-                </p>
-
-                <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-                  <a
-                    href={weddingMapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#7E281B] via-[#681E13] to-[#4E120A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7DDA1] shadow-lg transition hover:brightness-110"
-                  >
-                    <MapPin className="h-4 w-4" />
-                    Open in Google Maps
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="md:col-span-5">
+              <div className="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
                 <a
                   href={weddingMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative block overflow-hidden rounded-2xl border-2 border-[#C9963B]/60 bg-[#FFFDF8]/90 p-5 text-center text-[#1A2E5A] shadow-sm backdrop-blur-sm transition hover:scale-[1.02] hover:border-[#7E281B]/60"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-[#7E281B] via-[#681E13] to-[#4E120A] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7DDA1] shadow-lg transition hover:brightness-110"
                 >
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C9963B]/60 bg-gradient-to-br from-[#F7DDA1] to-[#C9963B] text-[#4E120A] shadow">
-                    <MapPin className="h-6 w-6" />
-                  </div>
-                  <p className={`mt-3 text-base font-bold text-[#7E281B] ${cinzel.className}`}>
-                    TAP FOR DIRECTIONS
-                  </p>
-                  <p className="mt-1 text-xs text-[#6B5A4E]">
-                    Exact pin on Google Maps
-                  </p>
+                  <MapPin className="h-4 w-4" />
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* 6. COUPLE GALLERY */}
-      {website.photos && website.photos.length > 0 && (
-        <section className="relative overflow-hidden bg-transparent px-9 py-16 sm:px-4 sm:py-20">
-          <div className="relative z-10 mx-auto max-w-5xl">
-            <div className="text-center">
-              <p className="font-serif text-lg italic text-[#8B3124]">
-                Cherished moments
-              </p>
-              <h2 className="mt-1 font-serif text-3xl font-bold uppercase tracking-[0.1em] text-[#1A2E5A]">
-                OUR GALLERY
-              </h2>
-            </div>
-
-            <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {website.photos.map((photoUrl, idx) => {
-                const caption = extra.photoNotes?.[idx];
-                return (
-                  <motion.button
-                    key={`${photoUrl}-${idx}`}
-                    type="button"
-                    onClick={() => setLightboxUrl(photoUrl)}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: idx * 0.06 }}
-                    className="group overflow-hidden rounded-2xl border-2 border-[#D6AE5A]/60 bg-white p-1.5 text-left shadow-md transition hover:-translate-y-1"
-                  >
-                    <div className="aspect-[3/4] overflow-hidden rounded-xl">
-                      <img
-                        src={photoUrl}
-                        alt={caption || `${sender} & ${partner} wedding memory`}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    {caption && (
-                      <p className="mt-2 truncate px-1 text-[11px] font-medium text-[#5C463A]">
-                        {caption}
-                      </p>
-                    )}
-                  </motion.button>
-                );
-              })}
+            <div className="md:col-span-5">
+              <a
+                href={weddingMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block overflow-hidden rounded-2xl border-2 border-[#C9963B]/60 bg-[#FFFDF8]/90 p-5 text-center text-[#1A2E5A] shadow-sm backdrop-blur-sm transition hover:scale-[1.02] hover:border-[#7E281B]/60"
+              >
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#C9963B]/60 bg-gradient-to-br from-[#F7DDA1] to-[#C9963B] text-[#4E120A] shadow">
+                  <MapPin className="h-6 w-6" />
+                </div>
+                <p className={`mt-3 text-base font-bold text-[#7E281B] ${cinzel.className}`}>
+                  TAP FOR DIRECTIONS
+                </p>
+                <p className="mt-1 text-xs text-[#6B5A4E]">
+                  Exact pin on Google Maps
+                </p>
+              </a>
             </div>
           </div>
-        </section>
+        </div>
+      </ScrollZoomStage>
+      </div>
+
+      {/* 6. SCROLL-DRIVEN ZOOM COUPLE GALLERY */}
+      {website.photos && website.photos.length > 0 && (
+        <div
+          onClick={onEditSection ? () => onEditSection("gallery") : undefined}
+          className={onEditSection ? "relative cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : undefined}
+        >
+          {onEditSection && (
+            <EditSectionBadge label="Gallery Photos" onClick={() => onEditSection("gallery")} />
+          )}
+          <GalleryScrollStage
+            photos={website.photos}
+            photoNotes={extra.photoNotes}
+            sender={sender}
+            partner={partner}
+            onSelectPhoto={(url) => setLightboxUrl(url)}
+            scrollContainerRef={scrollContainerRef}
+          />
+        </div>
       )}
 
-      {/* 7. WARM ROYAL WHATSAPP RSVP */}
-      <section className="relative overflow-hidden bg-transparent px-9 py-16 pb-24 text-[#2A1A14] sm:px-4">
-        <div className="relative z-10 mx-auto max-w-xl text-center">
-          <Heart className="mx-auto h-7 w-7 text-[#8B3124]" />
-          <p className="mt-2 text-2xl text-[#8B3124] sm:text-3xl">
-            <CalligraphyWrite>With warmth &amp; joy</CalligraphyWrite>
-          </p>
-          <h2
-            className={`mt-1 text-3xl font-bold uppercase tracking-[0.12em] text-[#1A2E5A] sm:text-4xl ${cinzel.className}`}
-          >
-            RSVP WITH BLESSINGS
-          </h2>
-          <p className="mt-2 text-sm text-[#5C463A]">
+      {/* 7. SCROLL-DRIVEN ZOOM: ROYAL PARCHMENT WHATSAPP RSVP */}
+      <div
+        onClick={onEditSection ? () => onEditSection("rsvp") : undefined}
+        className={onEditSection ? "relative cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#C9963B]/70" : undefined}
+      >
+        {onEditSection && (
+          <EditSectionBadge label="WhatsApp RSVP" onClick={() => onEditSection("rsvp")} />
+        )}
+        <ScrollZoomStage
+          eyebrow="With warmth & joy"
+          title="RSVP WITH BLESSINGS"
+          icon={<Heart className="mx-auto mb-2 h-6 w-6 text-[#8B3124]" />}
+          scrollContainerRef={scrollContainerRef}
+        >
+        <div className="mx-auto max-w-xl text-center">
+          <p className="mt-2 text-xs text-[#5C463A] sm:text-sm">
             Kindly confirm your presence so our families can welcome you warmly.
           </p>
 
-          <div className="mt-7 space-y-3.5 rounded-3xl border-2 border-[#D6AE5A]/60 bg-[#FFFDF8] p-6 text-left shadow-[0_20px_55px_rgba(78,26,20,0.08)] sm:p-8">
-            <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#8B3124]">
+          <div className="relative mt-6 space-y-4 overflow-hidden rounded-3xl border-2 border-[#C9963B]/80 bg-gradient-to-b from-[#FFFDF7] via-[#FAF1E0] to-[#F3E1C0] p-6 text-left shadow-[0_24px_65px_rgba(78,26,20,0.14)] sm:p-8">
+            {/* Dashed Antique Gold Filigree Inner Frame */}
+            <div className="pointer-events-none absolute inset-2.5 rounded-2xl border border-dashed border-[#C9963B]/55" />
+
+            {/* Subtle Mandala Crest Watermark */}
+            <img
+              src="/images/gateway/gateway-mandala-crest.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 opacity-[0.07]"
+            />
+
+            <div className="relative z-10">
+              <label className={`mb-1.5 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#7E281B] ${cinzel.className}`}>
                 Your Name
               </label>
               <input
@@ -1350,18 +1775,18 @@ export function RoyalGatewayTemplate({
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
                 placeholder="e.g. Vikram & Family"
-                className="min-h-[46px] w-full rounded-xl border border-[#DFCFAF] bg-[#FAF6EF] px-4 text-sm text-[#1A2E5A] outline-none focus:border-[#8B3124]"
+                className="min-h-[46px] w-full rounded-xl border border-[#C9963B]/55 bg-[#FFFDF8] px-4 text-sm text-[#1A2E5A] shadow-inner outline-none focus:border-[#7E281B]"
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#8B3124]">
+            <div className="relative z-10">
+              <label className={`mb-1.5 block text-[11px] font-bold uppercase tracking-[0.2em] text-[#7E281B] ${cinzel.className}`}>
                 Number of Guests
               </label>
               <select
                 value={guestCount}
                 onChange={(e) => setGuestCount(e.target.value)}
-                className="min-h-[46px] w-full rounded-xl border border-[#DFCFAF] bg-[#FAF6EF] px-4 text-sm text-[#1A2E5A] outline-none focus:border-[#8B3124]"
+                className="min-h-[46px] w-full rounded-xl border border-[#C9963B]/55 bg-[#FFFDF8] px-4 text-sm text-[#1A2E5A] shadow-inner outline-none focus:border-[#7E281B]"
               >
                 {["1", "2", "3", "4", "5+"].map((n) => (
                   <option key={n} value={n}>
@@ -1374,7 +1799,7 @@ export function RoyalGatewayTemplate({
             <button
               type="button"
               onClick={handleRsvp}
-              className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7E281B] via-[#681E13] to-[#4E120A] px-6 py-3 text-sm font-bold text-[#F7DDA1] shadow-lg transition hover:brightness-110"
+              className={`relative z-10 mt-2 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full border-2 border-[#E5BE67] bg-gradient-to-r from-[#6E1F14] via-[#8F2C1E] to-[#6E1F14] px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#F7DDA1] shadow-lg transition hover:brightness-110 ${cinzel.className}`}
             >
               {rsvpSent ? (
                 <>
@@ -1389,25 +1814,26 @@ export function RoyalGatewayTemplate({
           </div>
 
           {isDemo && (
-            <div className="mt-8 rounded-2xl border border-[#C9963B]/50 bg-[#FFFDF8]/90 p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#8B3124]">
+            <div className="mt-6 rounded-2xl border-2 border-[#C9963B]/60 bg-[#FFFDF8]/95 p-4 shadow-sm">
+              <p className={`text-xs font-bold uppercase tracking-[0.18em] text-[#7E281B] ${cinzel.className}`}>
                 Want this Royal Gateway Invite for your Wedding?
               </p>
               <Link
                 href="/create/royal-gateway"
-                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#1A2E5A] px-6 py-2.5 text-sm font-bold text-[#FAF6EF] shadow transition hover:bg-[#27407A]"
+                className="mt-2.5 inline-flex min-h-[42px] items-center justify-center rounded-full bg-gradient-to-r from-[#1A2E5A] to-[#27407A] px-6 py-2 text-xs font-bold text-[#FAF6EF] shadow transition hover:brightness-110 sm:text-sm"
               >
                 Create Your Royal Gateway Invite (₹199) →
               </Link>
             </div>
           )}
         </div>
-      </section>
+      </ScrollZoomStage>
+      </div>
         </div>
       </div>
 
       {/* 8. SEAMLESS FULL-BLEED RAJASTHANI DESERT VILLAGE & CAMEL CARAVAN FOOTER */}
-      <footer className="relative overflow-hidden bg-[#FAF6EF]">
+      <footer className="relative z-10 overflow-hidden bg-[#FAF6EF]">
         <div className="relative w-full">
           {/* Full-Bleed AI Storybook Desert Caravan Illustration */}
           <img
@@ -1469,15 +1895,7 @@ export function RoyalGatewayTemplate({
       </footer>
 
       {/* Compact Sticky Voice Note Play/Pause Pill */}
-      {(extra.voiceNoteUrl || isDemo) && (
-        <RoyalVoiceNoteCard
-          url={extra.voiceNoteUrl || "/audio/reel.mp3"}
-          coupleLabel={`${sender} & ${partner}`}
-        />
-      )}
-
-      {/* Compact Sticky Voice Note Play/Pause Pill */}
-      {(extra.voiceNoteUrl || isDemo) && (
+      {!containedMode && (extra.voiceNoteUrl || isDemo) && (
         <RoyalVoiceNoteCard
           url={extra.voiceNoteUrl || "/audio/reel.mp3"}
           coupleLabel={`${sender} & ${partner}`}
