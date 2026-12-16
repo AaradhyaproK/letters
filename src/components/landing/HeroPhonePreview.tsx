@@ -6,6 +6,7 @@ import { ExternalLink, Heart, RotateCcw, Wifi } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
 type SimTab =
+  | "royal-gateway"
   | "proposal"
   | "birthday"
   | "gallery"
@@ -19,6 +20,12 @@ const SIM_TABS: {
   demoSlug: string;
   badge: string;
 }[] = [
+  {
+    id: "royal-gateway",
+    label: "Royal Wedding",
+    demoSlug: "demo-gateway",
+    badge: "ROYAL PALACE WEDDING INVITATION",
+  },
   {
     id: "proposal",
     label: "Proposal",
@@ -58,8 +65,8 @@ const SIM_TABS: {
 ];
 
 export function HeroPhonePreview() {
-  const [activeTab, setActiveTab] = useState<SimTab>("proposal");
-  const [iframeActive, setIframeActive] = useState(false);
+  const [activeTab, setActiveTab] = useState<SimTab>("royal-gateway");
+  const [iframeActive, setIframeActive] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
 
   const currentTab = SIM_TABS.find((t) => t.id === activeTab) || SIM_TABS[0];
@@ -157,14 +164,22 @@ export function HeroPhonePreview() {
                   <div className="relative flex h-full w-full flex-col items-center justify-center p-5 text-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/editorial/romantic-letter-backdrop.webp"
-                      alt="LoveLink wax-sealed letter preview"
+                      src={
+                        activeTab === "royal-gateway"
+                          ? "/images/gateway/gateway-peacock-arch.webp"
+                          : "/images/editorial/romantic-letter-backdrop.webp"
+                      }
+                      alt={
+                        activeTab === "royal-gateway"
+                          ? "LoveLink Royal Palace Wedding Invitation preview"
+                          : "LoveLink wax-sealed letter preview"
+                      }
                       fetchPriority="high"
                       className="pointer-events-none absolute inset-0 h-full w-full object-cover"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1B0308]/35 via-transparent to-[#1B0308]/55" />
 
-                    <div className="relative z-10 w-full rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7] px-5 py-7 text-[#3D101A] shadow-2xl">
+                    <div className="relative z-10 w-full rounded-2xl border border-[#E5D7C6] bg-[#F8F2E7]/95 px-5 py-7 text-[#3D101A] shadow-2xl backdrop-blur-sm">
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-2 rounded-xl border border-[#C9B39B]/45"
@@ -174,7 +189,9 @@ export function HeroPhonePreview() {
                           {currentTab.badge}
                         </p>
                         <h3 className="mt-2 font-serif text-3xl font-bold text-[#3D101A]">
-                          Hey Priya,
+                          {activeTab === "royal-gateway"
+                            ? "Rahul & Priya"
+                            : "Hey Priya,"}
                         </h3>
 
                         <div className="relative my-5 flex items-center justify-center">
@@ -185,7 +202,9 @@ export function HeroPhonePreview() {
                         </div>
 
                         <p className="font-serif text-[11px] italic text-[#3D101A]/75">
-                          Sealed with love by Aarav
+                          {activeTab === "royal-gateway"
+                            ? "18 Dec 2026 • Udaipur, Rajasthan"
+                            : "Sealed with love by Aarav"}
                         </p>
 
                         <button

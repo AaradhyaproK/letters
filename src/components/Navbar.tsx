@@ -18,9 +18,15 @@ import { AnimatePresence, motion } from "framer-motion";
 
 const NAV_ITEMS = [
   {
+    href: "/s/demo-gateway",
+    label: "Wedding Invites",
+    subtitle: "3D Royal Palace wedding invitation",
+    icon: Sparkles,
+  },
+  {
     href: "/templates",
     label: "Templates",
-    subtitle: "5 handcrafted interactive designs",
+    subtitle: "Handcrafted interactive designs",
     icon: LayoutGrid,
   },
   {
@@ -44,6 +50,7 @@ const NAV_ITEMS = [
 ];
 
 const QUICK_DEMOS = [
+  { label: "Royal Wedding", href: "/s/demo-gateway" },
   { label: "Proposal", href: "/s/demo-proposal" },
   { label: "Birthday", href: "/s/demo-birthday" },
   { label: "Story", href: "/s/demo-timeline" },
@@ -129,6 +136,12 @@ export function Navbar() {
               className="transition-colors hover:text-[#6E162B]"
             >
               Templates
+            </Link>
+            <Link
+              href="/s/demo-gateway"
+              className="transition-colors hover:text-[#6E162B]"
+            >
+              Wedding Invites
             </Link>
             <Link
               href="/games"

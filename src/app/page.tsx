@@ -25,9 +25,9 @@ import {
 } from "@/lib/schema-offers";
 
 const HOME_TITLE =
-  "Personalised Gift Website for Girlfriend & Wife | LoveLink";
+  "Royal 3D Wedding Invitations & Personalised Gift Websites | LoveLink";
 const HOME_DESCRIPTION =
-  "Make a private love-letter website with your photos and 60-second voice note, plus a printable QR card. Starts at ₹49, no subscription.";
+  "Create a 3D Royal Gateway Palace wedding invitation with peacock doors, Haldi-Mehendi-Sangeet itinerary & WhatsApp RSVP, or a personalised love-letter website with voice note & QR card. Starts at ₹49.";
 
 export const metadata: Metadata = {
   title: {
@@ -260,15 +260,69 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* All 6 Template Previews */}
+          {/* All 7 Template Previews */}
           <div className="mx-auto mt-16 max-w-6xl">
+            {/* Featured Royal Gateway Palace Wedding Spotlight (SEO & Conversion) */}
+            <div className="mb-10 overflow-hidden rounded-3xl border border-[#C9963B]/45 bg-gradient-to-br from-[#FFFDF7] via-[#FAF2E4] to-[#F3E1C0]/70 p-6 shadow-xl shadow-[#4E1818]/10 sm:p-8">
+              <div className="grid items-center gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9963B]/60 bg-[#7E281B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F7DDA1]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    New • Viral 3D Indian Wedding Invitation
+                  </span>
+                  <h2 className="mt-3 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
+                    Royal Gateway Palace — 3D Peacock Doors Digital Wedding Invite
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#2A1118]/80">
+                    Share a cinematic WhatsApp wedding invitation link featuring 3D
+                    swinging peacock palace doors, golden Udaipur sunset sky,
+                    interactive gold Save-the-Date scratch card, scrolling vintage
+                    car ceremony itinerary (Haldi, Mehendi, Sangeet, Shubh Vivah),
+                    Google Maps directions, and 1-tap WhatsApp RSVP — just ₹199
+                    one-time.
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <Link
+                      href="/s/demo-gateway"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#C9963B] bg-white px-5 py-2.5 text-sm font-semibold text-[#7E281B] shadow-sm transition hover:bg-[#FAF0DE]"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Open Live 3D Wedding Demo
+                    </Link>
+                    <Link
+                      href="/create/royal-gateway"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02]"
+                    >
+                      Create Royal Wedding Invite
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
+                <div className="lg:col-span-5">
+                  <Link
+                    href="/s/demo-gateway"
+                    className="group relative block overflow-hidden rounded-2xl border-2 border-[#C9963B]/70 shadow-lg"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/gateway/gateway-peacock-arch-desktop.webp"
+                      alt="Royal Gateway Palace 3D peacock doors Indian digital wedding invitation"
+                      width={800}
+                      height={450}
+                      className="aspect-video w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
                   Choose 1 Design Per Purchase
                 </p>
                 <h2 className="mt-1 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                  All 6 Interactive Gift &amp; Wedding Templates
+                  All 7 Interactive Wedding &amp; Gift Templates
                 </h2>
               </div>
               <Link

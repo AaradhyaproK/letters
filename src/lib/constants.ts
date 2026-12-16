@@ -2,6 +2,23 @@ import { PricingPlan, TemplateMeta, WebsiteData } from "@/types/website";
 
 export const TEMPLATES: TemplateMeta[] = [
   {
+    id: "royal-gateway",
+    name: "Royal Gateway Palace",
+    tagline: "3D peacock palace doors, sunset hero & gold scratch date",
+    description:
+      "An extraordinary 3D Rajasthani palace invitation: tap the brass seal to swing open carved peacock doors onto a golden palace sky, rotating indigo mandalas, 4-arch countdown, gold Save-the-Date scratch card, and hanging scroll festivities.",
+    badge: "Viral 3D Edition",
+    gradient: "from-indigo-900 via-amber-700 to-rose-900",
+    accentColor: "#1e3a5f",
+    demoSlug: "demo-gateway",
+    previewImage: "/images/gateway/gateway-peacock-arch.webp",
+    features: [
+      "3D swinging peacock palace doors intro",
+      "4-arch countdown & gold Save-the-Date scratch",
+      "Hanging scroll festivities & Google Maps venue",
+    ],
+  },
+  {
     id: "proposal",
     name: "Will You Marry Me?",
     tagline: "Playful & unforgettable proposal",
@@ -101,23 +118,6 @@ export const TEMPLATES: TemplateMeta[] = [
       "Sacred kalash crest & live countdown",
       "Haldi, Mehendi, Sangeet & Pheras schedule",
       "Google Maps venue & 1-tap WhatsApp RSVP",
-    ],
-  },
-  {
-    id: "royal-gateway",
-    name: "Royal Gateway Palace",
-    tagline: "3D peacock palace doors, sunset hero & gold scratch date",
-    description:
-      "An extraordinary 3D Rajasthani palace invitation: tap the brass seal to swing open carved peacock doors onto a golden palace sky, rotating indigo mandalas, 4-arch countdown, gold Save-the-Date scratch card, and hanging scroll festivities.",
-    badge: "Viral 3D Edition",
-    gradient: "from-indigo-900 via-amber-700 to-rose-900",
-    accentColor: "#1e3a5f",
-    demoSlug: "demo-gateway",
-    previewImage: "/images/gateway/gateway-peacock-arch.webp",
-    features: [
-      "3D swinging peacock palace doors intro",
-      "4-arch countdown & gold Save-the-Date scratch",
-      "Hanging scroll festivities & Google Maps venue",
     ],
   },
 ];

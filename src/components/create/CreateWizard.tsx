@@ -2676,7 +2676,11 @@ export function CreateWizard({
               <p className="mt-1 text-sm text-rose-950/70">
                 Upload up to {selectedPlan.maxPhotos} photos ({photos.length}/
                 {selectedPlan.maxPhotos} added). First {FREE_PHOTOS_LIMIT}{" "}
-                photos are included in ₹{BASE_PRICE}; every extra{" "}
+                photos are included in ₹
+                {template === "wedding" || template === "royal-gateway"
+                  ? WEDDING_BASE_PRICE
+                  : BASE_PRICE}
+                ; every extra{" "}
                 {EXTRA_PHOTOS_PACK_SIZE} photos is +₹{EXTRA_PHOTOS_PACK_FEE}.
               </p>
 
