@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DEMO_WEBSITES, TEMPLATES } from "@/lib/constants";
 import { getWebsiteBySlug } from "@/lib/website-service";
+import { isWeddingTemplate } from "@/lib/pricing";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
 
 interface PageProps {
@@ -38,6 +39,11 @@ const DEMO_META: Record<string, { title: string; description: string }> = {
     title: "Live Digital Indian Wedding Invitation Demo | LoveLink",
     description:
       "Interactive live demo of LoveLink's Royal Indian Wedding website featuring Shubh Vivah & Nikah schedule, Google Maps venue, WhatsApp RSVP, and QR invite card.",
+  },
+  "demo-kedarnath": {
+    title: "Kedarnath Wedding Invitation • Live Demo | LoveLink",
+    description:
+      "Open the temple doors to a Himalayan sunrise, reveal the wedding date and explore a personalised Kedarnath wedding invitation with ceremony details, photos and RSVP.",
   },
   "demo-gateway": {
     title: "Live Royal Gateway 3D Palace Wedding Invitation Demo | LoveLink",
@@ -121,8 +127,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const sender = website.names.sender;
   const partner = website.names.partner;
-  const isWedding =
-    website.template === "wedding" || website.template === "royal-gateway";
+  const isWedding = isWeddingTemplate(website.template);
   const isGame =
     website.template === "quiz" ||
     website.template === "scratch" ||
@@ -131,7 +136,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     website.template === "wrapped";
 
   const title = isWedding
-    ? `${sender} weds ${partner} — Royal Wedding Invitation`
+    ? `${sender} weds ${partner} — ${website.template === "kedarnath" ? "Kedarnath" : "Royal"} Wedding Invitation`
     : isGame
     ? `${sender} ♥ ${partner} — Couple Game Challenge`
     : `${sender} ♥ ${partner} — A Special Surprise For You`;

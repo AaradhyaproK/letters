@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, Check, Eye, Mic, QrCode, ShieldCheck } from "lucide-react";
 import { TEMPLATES } from "@/lib/constants";
+import { BASE_PRICE, isWeddingTemplate, WEDDING_BASE_PRICE } from "@/lib/pricing";
 import { TEMPLATE_SEO_CONTENT } from "@/lib/template-seo";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -66,7 +67,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
     TEMPLATE_SEO_CONTENT[tpl.id as keyof typeof TEMPLATE_SEO_CONTENT];
   if (!seo) notFound();
   const canonicalUrl = `https://www.lovelink.in/templates/${tpl.id}`;
-  const basePrice = tpl.id === "wedding" ? 199 : 49;
+  const basePrice = isWeddingTemplate(tpl.id) ? WEDDING_BASE_PRICE : BASE_PRICE;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -233,7 +234,7 @@ export default function TemplateDetailPage({ params }: PageProps) {
         {/* Step-by-Step Experience */}
         <section className="mt-10 rounded-3xl border border-[#E8DAD0] bg-white p-7 shadow-sm sm:p-9">
           <h2 className="font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-            What Your Partner Experiences Step by Step
+            {isWeddingTemplate(tpl.id) ? "What Your Guests Will See" : "What Your Partner Experiences Step by Step"}
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {seo.recipientSteps.map((step) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Lock, Sparkles } from "lucide-react";
@@ -39,6 +40,10 @@ import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
 import { QrCardsTrioPreview } from "@/components/create/KeepsakeQrCard";
 import { TEMPLATES } from "@/lib/constants";
 import { WebsiteData } from "@/types/website";
+
+const KedarnathTemplate = dynamic(() =>
+  import("./templates/KedarnathTemplate").then(mod => mod.KedarnathTemplate)
+);
 
 interface SurpriseRendererProps {
   slug: string;
@@ -297,6 +302,18 @@ export function SurpriseRenderer({
         website={website}
         previewMode={previewMode}
         isDemo={slug.startsWith("demo-")}
+      />
+    );
+  }
+
+  if (website.template === "kedarnath") {
+    return (
+      <KedarnathTemplate
+        website={website}
+        isDemo={slug === "demo-kedarnath" && !previewMode}
+        previewMode={previewMode}
+        initialOpened={initialOpened}
+        onEditSection={onEditSection}
       />
     );
   }

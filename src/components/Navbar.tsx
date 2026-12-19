@@ -51,6 +51,7 @@ const NAV_ITEMS = [
 
 const QUICK_DEMOS = [
   { label: "Royal Wedding", href: "/s/demo-gateway" },
+  { label: "Kedarnath", href: "/s/demo-kedarnath" },
   { label: "Proposal", href: "/s/demo-proposal" },
   { label: "Birthday", href: "/s/demo-birthday" },
   { label: "Story", href: "/s/demo-timeline" },

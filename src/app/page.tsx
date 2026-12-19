@@ -260,7 +260,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* All 7 Template Previews */}
+          {/* Template Previews */}
           <div className="mx-auto mt-16 max-w-6xl">
             {/* Featured Royal Gateway Palace Wedding Spotlight (SEO & Conversion) */}
             <div className="mb-10 overflow-hidden rounded-3xl border border-[#C9963B]/45 bg-gradient-to-br from-[#FFFDF7] via-[#FAF2E4] to-[#F3E1C0]/70 p-6 shadow-xl shadow-[#4E1818]/10 sm:p-8">
@@ -322,7 +322,7 @@ export default function HomePage() {
                   Choose 1 Design Per Purchase
                 </p>
                 <h2 className="mt-1 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                  All 7 Interactive Wedding &amp; Gift Templates
+                  All {TEMPLATES.length} Interactive Wedding &amp; Gift Templates
                 </h2>
               </div>
               <Link

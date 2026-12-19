@@ -271,6 +271,27 @@ export const TEMPLATE_SEO_CONTENT: Record<
       },
     ],
   },
+  kedarnath: {
+    title: "Kedarnath Wedding Invitation Website | LoveLink",
+    description:
+      "Create a Kedarnath wedding invitation with animated temple doors, a Himalayan sunrise, your family blessings, ceremony schedule, venue map and WhatsApp RSVP.",
+    h1: "Kedarnath Wedding Invitation",
+    keywordTarget: "Kedarnath wedding invitation website",
+    whoItIsFor:
+      "For couples who want to bring a little of the Himalayas to their wedding. The artwork celebrates Kedarnath, while the invitation shows your own venue and directions, wherever you are getting married.",
+    recipientSteps: [
+      { title: "Open the temple doors", detail: "Guests tap the gold invitation button to see your names above Kedarnath at dawn." },
+      { title: "Discover the date", detail: "Your invitation and family blessing accompany a countdown and a gold scratch card that reveals the wedding date and time." },
+      { title: "Plan the visit", detail: "Guests can browse the ceremonies, look through your photos, get directions and reply on WhatsApp." },
+    ],
+    includedSummary:
+      "Personalise your invitation with a portrait, a voice note, up to six ceremonies, directions and an optional WhatsApp RSVP number. Preview your changes on mobile or desktop before checkout.",
+    faqs: [
+      { q: "Can I use the Kedarnath theme for a wedding in another city?", a: "Yes. Enter the actual venue, city, address and map link. The Himalayan artwork stays the same." },
+      { q: "Can we add a separate time and dress code for each event?", a: "Yes. Give each ceremony its own name, date, time, venue and dress code in the editor." },
+      { q: "How do guests confirm attendance?", a: "Add your WhatsApp number, including the country code. Guests can enter their name and party size, then review and send the reply in WhatsApp." },
+    ],
+  },
   "royal-gateway": {
     title: "Royal Gateway — 3D Palace Doors Wedding Invitation | LoveLink",
     description:

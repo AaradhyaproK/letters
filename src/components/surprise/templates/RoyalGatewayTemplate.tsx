@@ -129,7 +129,7 @@ const ARCH_COLORS = [
   },
 ];
 
-function format12Hour(time24?: string): string {
+export function format12Hour(time24?: string): string {
   if (!time24) return "";
   const [hStr, mStr] = time24.split(":");
   const h = Number(hStr);
@@ -164,16 +164,18 @@ function formatLongDate(raw?: string): string {
   });
 }
 
-function SaveTheDateScratchCard({
+export function SaveTheDateScratchCard({
   formattedDate,
   weddingTime,
   city,
   coupleName,
+  autoReveal = false,
 }: {
   formattedDate: string;
   weddingTime: string;
   city: string;
   coupleName: string;
+  autoReveal?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -209,10 +211,10 @@ function SaveTheDateScratchCard({
     ctx.fillStyle = "#3E2605";
     ctx.font = "600 13px serif";
     ctx.textAlign = "center";
-    ctx.fillText("SCRATCH TO REVEAL", w / 2, h / 2 - 4);
+    ctx.fillText(autoReveal ? "✦" : "SCRATCH TO REVEAL", w / 2, h / 2 - 4);
     ctx.font = "500 11px sans-serif";
     ctx.fillText("OUR WEDDING DATE", w / 2, h / 2 + 16);
-  }, [revealed]);
+  }, [revealed, autoReveal]);
 
   const checkProgress = () => {
     const canvas = canvasRef.current;
@@ -235,6 +237,7 @@ function SaveTheDateScratchCard({
     if (revealed) return;
     setRevealed(true);
     confetti({
+      disableForReducedMotion: true,
       particleCount: 55,
       spread: 65,
       origin: { y: 0.65 },
@@ -272,7 +275,9 @@ function SaveTheDateScratchCard({
         SAVE THE DATE
       </h3>
       <p className="mt-1 text-xs text-[#6B5A4E]">
-        Scratch the gold foil below to reveal when {coupleName} tie the knot
+        {autoReveal || revealed
+          ? `Join us as ${coupleName} tie the knot`
+          : `Scratch the gold foil below to reveal when ${coupleName} tie the knot`}
       </p>
 
       <div className="relative mx-auto mt-5 h-36 w-full max-w-[260px] overflow-hidden rounded-2xl border-2 border-[#C9963B]/50 bg-gradient-to-br from-[#FAF3E3] to-[#FFFDF8] shadow-inner">
@@ -290,8 +295,18 @@ function SaveTheDateScratchCard({
         </div>
 
         {!revealed && (
-          <canvas
+          <motion.canvas
+            key={autoReveal ? "reel" : "scratch"}
             ref={canvasRef}
+            initial={false}
+            whileInView={autoReveal ? {
+              clipPath: ["circle(142% at 100% 100%)", "circle(0% at 100% 100%)"],
+            } : undefined}
+            viewport={{ once: true, amount: 0.9 }}
+            transition={{ delay: 0.48, duration: 1.1, ease: "easeInOut" }}
+            onAnimationComplete={() => {
+              if (autoReveal) setRevealed(true);
+            }}
             width={260}
             height={144}
             onPointerDown={(e) => {
@@ -317,7 +332,9 @@ function SaveTheDateScratchCard({
         )}
       </div>
 
-      {!revealed ? (
+      {autoReveal ? (
+        <p className="mt-3 text-xs font-semibold text-[#8A6D3B]">With the blessings of Mahadev</p>
+      ) : !revealed ? (
         <button
           type="button"
           onClick={triggerReveal}

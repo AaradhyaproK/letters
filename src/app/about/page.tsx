@@ -151,7 +151,7 @@ export default function AboutPage() {
               href="/templates"
               className="inline-flex min-h-[44px] items-center rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-5 py-2 text-sm font-bold text-[#4E1818] hover:bg-[#F1E6DB]"
             >
-              Browse All 6 Templates
+              Browse All Templates
             </Link>
             <Link
               href="/create"

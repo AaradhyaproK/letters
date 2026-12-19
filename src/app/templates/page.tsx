@@ -12,9 +12,9 @@ import {
 } from "@/lib/schema-offers";
 
 const TITLE =
-  "6 Personalised Gift & Wedding Website Templates | LoveLink";
+  `${TEMPLATES.length} Personalised Gift & Wedding Website Templates | LoveLink`;
 const DESCRIPTION =
-  "Compare all 6 LoveLink templates: Proposal, Birthday Surprise, Love Story Timeline, Reasons I Love You, 3D Photo Album, and Royal Indian Wedding Invite. From ₹49.";
+  "Preview the Kedarnath and Royal Gateway wedding invitations, birthday surprises, proposals, photo albums and other personalised LoveLink templates. From ₹49.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
         url: "/images/og-cover.webp",
         width: 1200,
         height: 630,
-        alt: "LoveLink 6 Personalised Gift & Wedding Templates",
+        alt: "LoveLink Personalised Gift & Wedding Templates",
       },
     ],
   },
@@ -105,7 +105,7 @@ export default function TemplatesPage() {
         <div className="mx-auto max-w-2xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#DFCFC3] bg-white px-4 py-1.5 text-xs font-semibold text-[#5E1423] shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-[#7A1830]" />
-            6 Interactive Gift &amp; Wedding Experiences
+            {TEMPLATES.length} Interactive Gift &amp; Wedding Experiences
           </div>
           <h1 className="font-serif text-3xl font-bold text-[#2A1118] sm:text-5xl">
             Every{" "}

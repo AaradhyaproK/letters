@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -42,6 +42,7 @@ import {
 import {
   BASE_PRICE,
   calculateOrderPricing,
+  isWeddingTemplate,
   CUSTOM_LINK_FEE,
   EXTRA_PHOTOS_PACK_FEE,
   EXTRA_PHOTOS_PACK_SIZE,
@@ -50,7 +51,7 @@ import {
   WEDDING_BASE_PRICE,
 } from "@/lib/pricing";
 import { sanitizeCustomSlug } from "@/lib/slug";
-import { PlanId, TemplateId, WebsiteData } from "@/types/website";
+import { PlanId, TemplateId, WebsiteData, WebsiteExtraData } from "@/types/website";
 import { KeepsakeQrCard } from "@/components/create/KeepsakeQrCard";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
 import type { GatewayEditSection } from "@/components/surprise/templates/RoyalGatewayTemplate";
@@ -181,7 +182,12 @@ export function CreateWizard({
   const [studioStageSize, setStudioStageSize] = useState({ width: 760, height: 680 });
   const livePreviewWebsiteRef = useRef<WebsiteData | null>(null);
   const handleJumpFromPreviewRef = useRef<((section: GatewayEditSection) => void) | null>(null);
-  const isSideBySide = template === "royal-gateway" && step >= 2;
+  const isWedding = isWeddingTemplate(template);
+  const isKedarnath = template === "kedarnath";
+  const hasStudio = template === "royal-gateway" || isKedarnath;
+  const isSideBySide = hasStudio && step >= 2;
+  const weddingTitle = isKedarnath ? "Kedarnath Wedding" : "Royal Wedding";
+  const studioDemo = DEMO_WEBSITES[isKedarnath ? "demo-kedarnath" : "demo-gateway"];
 
   useEffect(() => {
     if (!isSideBySide) return;
@@ -237,7 +243,7 @@ export function CreateWizard({
     );
   });
 
-  const gatewayPrefilledRef = useRef(false);
+  const lastStudioDemo = useRef<WebsiteData | null>(null);
   const [pendingVoiceBlob, setPendingVoiceBlob] = useState<Blob | null>(null);
   const [pendingVoicePreviewUrl, setPendingVoicePreviewUrl] = useState("");
   const [isRecording, setIsRecording] = useState(false);
@@ -325,12 +331,27 @@ export function CreateWizard({
 
   useEffect(() => {
     if (
-      (template === "wedding" || template === "royal-gateway") &&
+      isWedding &&
       (specialDayType === "Our Anniversary" || specialDayType === "Her Birthday")
     ) {
       setSpecialDayType("Shubh Vivah");
     }
-  }, [template, specialDayType]);
+  }, [isWedding, specialDayType]);
+
+  // Shift only the sample itinerary. Manually edited ceremony dates stay independent.
+  const changeWeddingDate = (next: string) => {
+    setSpecialDate(next);
+    if (!isKedarnath || !specialDate || !next) return;
+    const demoDay = Date.parse(studioDemo.specialDate.split("|")[0]);
+    const sample = studioDemo.extraData?.weddingEvents ?? [];
+    const shift = Date.parse(next) - Date.parse(specialDate);
+    if (!Number.isFinite(shift)) return;
+    setWeddingEvents(events => events.map(event => {
+      const original = sample.find(item => item.title === event.title);
+      if (!original || Date.parse(event.date) - Date.parse(specialDate) !== Date.parse(original.date) - demoDay) return event;
+      return { ...event, date: new Date(Date.parse(event.date) + shift).toISOString().slice(0, 10) };
+    }));
+  };
 
   const handlePortraitUpload = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -367,52 +388,83 @@ export function CreateWizard({
   const [copied, setCopied] = useState(false);
   const [copiedEdit, setCopiedEdit] = useState(false);
 
-  // Pre-fill Royal Gateway with demo-gateway editable data & sample photos on first selection
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const draftKey = initialTemplate === "kedarnath"
+    ? "lovelink_create_draft_v1_kedarnath"
+    : "lovelink_create_draft_v1";
+
+  const loadWeddingDetails = useCallback((extra: WebsiteExtraData) => {
+    setWeddingTime(extra.weddingTime ?? "");
+    setWeddingVenue(extra.weddingVenue ?? "");
+    setWeddingCity(extra.weddingCity ?? "");
+    setWeddingAddress(extra.weddingAddress ?? "");
+    setWeddingMapUrl(extra.weddingMapUrl ?? "");
+    setWeddingBlessing(extra.weddingBlessing ?? "");
+    setGroomParents(extra.groomParents ?? "");
+    setBrideParents(extra.brideParents ?? "");
+    setTravelNote(extra.travelNote ?? "");
+    setRsvpPhone(extra.rsvpPhone ?? "");
+    setWeddingEvents((extra.weddingEvents ?? []).map(ev => ({
+      ...ev, dressCode: ev.dressCode ?? "",
+    })));
+  }, []);
+
+  // Keep the preview, checkout and restored invitation on the same wedding data.
+  const weddingDetails = useMemo(() => ({
+    weddingVenue: weddingVenue.trim(),
+    weddingCity: weddingCity.trim(),
+    weddingAddress: weddingAddress.trim(),
+    weddingMapUrl: weddingMapUrl.trim(),
+    weddingTime: weddingTime.trim(),
+    weddingBlessing: weddingBlessing.trim(),
+    groomParents: groomParents.trim(),
+    brideParents: brideParents.trim(),
+    travelNote: travelNote.trim(),
+    rsvpPhone: rsvpPhone.trim(),
+    weddingEvents,
+  }), [weddingVenue, weddingCity, weddingAddress, weddingMapUrl, weddingTime,
+    weddingBlessing, groomParents, brideParents, travelNote, rsvpPhone, weddingEvents]);
+
   useEffect(() => {
-    if (
-      template === "royal-gateway" &&
-      !gatewayPrefilledRef.current &&
-      !editToken &&
-      !senderName.trim() &&
-      !partnerName.trim()
-    ) {
-      gatewayPrefilledRef.current = true;
-      const demo = DEMO_WEBSITES["demo-gateway"];
-      if (demo) {
-        setSenderName(demo.names.sender);
-        setPartnerName(demo.names.partner);
-        setMessage(demo.message);
-        setSpecialDate("2026-12-18");
-        setSpecialDayType("Shubh Vivah");
-        setWeddingTime(demo.extraData?.weddingTime || "18:30");
-        setWeddingVenue(demo.extraData?.weddingVenue || "Jagmandir Island Palace, Lake Pichola");
-        setWeddingCity(demo.extraData?.weddingCity || "Udaipur, Rajasthan");
-        setWeddingAddress(demo.extraData?.weddingAddress || "Lake Pichola, Udaipur, Rajasthan 313001");
-        setWeddingMapUrl(demo.extraData?.weddingMapUrl || "");
-        setWeddingBlessing(demo.extraData?.weddingBlessing || "");
-        setGroomParents(demo.extraData?.groomParents || "");
-        setBrideParents(demo.extraData?.brideParents || "");
-        setRsvpPhone(demo.extraData?.rsvpPhone || "");
-        if (demo.extraData?.weddingEvents) {
-          setWeddingEvents(
-            demo.extraData.weddingEvents.map((ev) => ({
-              title: ev.title,
-              date: ev.date,
-              time: ev.time,
-              venue: ev.venue,
-              dressCode: ev.dressCode || "",
-            }))
-          );
-        }
-        if (photos.length === 0 && demo.photos.length > 0) {
-          setPhotos(demo.photos);
-        }
-        if (demo.extraData?.photoNotes) {
-          setPhotoNotes(demo.extraData.photoNotes);
-        }
+    if (!draftLoaded || !isSideBySide || editSlugParam || editToken || lastStudioDemo.current === studioDemo) return;
+    const previous = lastStudioDemo.current;
+    lastStudioDemo.current = studioDemo;
+    // Replace untouched examples when switching designs, preserving personal edits.
+    if (!senderName || senderName === previous?.names.sender) setSenderName(studioDemo.names.sender);
+    if (!partnerName || partnerName === previous?.names.partner) setPartnerName(studioDemo.names.partner);
+    if (!message || message === previous?.message) setMessage(studioDemo.message);
+    if (!specialDate || specialDate === previous?.specialDate.split("|")[0]) {
+      const [date, occasion] = studioDemo.specialDate.split("|");
+      setSpecialDate(date);
+      setSpecialDayType(occasion);
+    }
+    if (!previous) {
+      loadWeddingDetails(studioDemo.extraData ?? {});
+    } else {
+      const original = previous.extraData ?? {};
+      const next = studioDemo.extraData ?? {};
+      if (weddingDetails.weddingTime === original.weddingTime) setWeddingTime(next.weddingTime ?? "");
+      if (weddingDetails.weddingVenue === original.weddingVenue) setWeddingVenue(next.weddingVenue ?? "");
+      if (weddingDetails.weddingCity === original.weddingCity) setWeddingCity(next.weddingCity ?? "");
+      if (weddingDetails.weddingAddress === original.weddingAddress) setWeddingAddress(next.weddingAddress ?? "");
+      if (weddingDetails.weddingMapUrl === (original.weddingMapUrl ?? "")) setWeddingMapUrl(next.weddingMapUrl ?? "");
+      if (weddingDetails.weddingBlessing === original.weddingBlessing) setWeddingBlessing(next.weddingBlessing ?? "");
+      if (weddingDetails.groomParents === original.groomParents) setGroomParents(next.groomParents ?? "");
+      if (weddingDetails.brideParents === original.brideParents) setBrideParents(next.brideParents ?? "");
+      if (weddingDetails.rsvpPhone === (original.rsvpPhone ?? "")) setRsvpPhone(next.rsvpPhone ?? "");
+      if (JSON.stringify(weddingDetails.weddingEvents) === JSON.stringify(original.weddingEvents)) {
+        setWeddingEvents((next.weddingEvents ?? []).map(ev => ({ ...ev, dressCode: ev.dressCode ?? "" })));
       }
     }
-  }, [template, editToken, senderName, partnerName, photos.length]);
+    if (!weddingPortrait || weddingPortrait === previous?.extraData?.weddingPortrait) {
+      setWeddingPortrait(isKedarnath ? studioDemo.extraData?.weddingPortrait ?? "" : "");
+    }
+    if (!photos.length || JSON.stringify(photos) === JSON.stringify(previous?.photos)) {
+      setPhotos(studioDemo.photos);
+      setPhotoNotes(studioDemo.extraData?.photoNotes ?? []);
+    }
+  }, [draftLoaded, isSideBySide, editSlugParam, editToken, studioDemo, senderName,
+    partnerName, message, specialDate, weddingDetails, weddingPortrait, isKedarnath, photos, loadWeddingDetails]);
 
   const selectedPlan =
     PRICING_PLANS.find((p) => p.id === plan) || PRICING_PLANS[0];
@@ -562,17 +614,24 @@ export function CreateWizard({
   }, [useCustomSlug, cleanCustomSlug]);
 
   // Restore saved draft from localStorage on refresh (unless in edit mode)
-  const [draftLoaded, setDraftLoaded] = useState(false);
   useEffect(() => {
     if (editSlugParam && editTokenParam) {
       setDraftLoaded(true);
       return;
     }
     try {
-      const raw = localStorage.getItem("lovelink_create_draft_v1");
+      const raw = localStorage.getItem(draftKey);
       if (raw) {
         const d = JSON.parse(raw);
-        if (!defaultTemplate && d.template) setTemplate(d.template);
+        if (hasPreselectedTemplate && d.template !== initialTemplate) return;
+        if (!hasPreselectedTemplate && d.template) setTemplate(d.template);
+        if (d.weddingDetails && isWeddingTemplate(d.template)) {
+          loadWeddingDetails(d.weddingDetails);
+          setWeddingPortrait(d.weddingDetails.weddingPortrait || "");
+          if (d.step !== 1 && (d.template === "kedarnath" || d.template === "royal-gateway")) {
+            lastStudioDemo.current = DEMO_WEBSITES[d.template === "kedarnath" ? "demo-kedarnath" : "demo-gateway"];
+          }
+        }
         if (typeof d.step === "number" && d.step >= 1 && d.step <= 5)
           setStep(d.step);
         if (typeof d.senderName === "string") setSenderName(d.senderName);
@@ -609,17 +668,21 @@ export function CreateWizard({
     } finally {
       setDraftLoaded(true);
     }
-  }, [editSlugParam, editTokenParam, defaultTemplate]);
+  }, [editSlugParam, editTokenParam, hasPreselectedTemplate, initialTemplate, draftKey, loadWeddingDetails]);
 
   // Auto-save draft to localStorage so refreshing never loses progress
   useEffect(() => {
     if (!draftLoaded || createdSlug || (editSlugParam && editTokenParam)) return;
     try {
       localStorage.setItem(
-        "lovelink_create_draft_v1",
+        draftKey,
         JSON.stringify({
           step,
           template,
+          weddingDetails: isWedding ? {
+            ...weddingDetails,
+            weddingPortrait: weddingPortrait.startsWith("blob:") ? "" : weddingPortrait,
+          } : undefined,
           senderName,
           partnerName,
           message,
@@ -646,6 +709,10 @@ export function CreateWizard({
     }
   }, [
     draftLoaded,
+    draftKey,
+    isWedding,
+    weddingDetails,
+    weddingPortrait,
     createdSlug,
     editSlugParam,
     editTokenParam,
@@ -690,6 +757,10 @@ export function CreateWizard({
         if (!w || !active) return;
 
         setTemplate(w.template);
+        if (isWeddingTemplate(w.template) && w.extraData) {
+          loadWeddingDetails(w.extraData);
+          setWeddingPortrait(w.extraData.weddingPortrait ?? "");
+        }
         setSenderName(w.names?.sender || "");
         setPartnerName(w.names?.partner || "");
         setMessage(w.message || "");
@@ -728,7 +799,7 @@ export function CreateWizard({
     return () => {
       active = false;
     };
-  }, [editSlugParam, editTokenParam]);
+  }, [editSlugParam, editTokenParam, loadWeddingDetails]);
 
   const goToStep = (nextStep: number) => {
     setError(null);
@@ -744,6 +815,14 @@ export function CreateWizard({
       trackEvent("create_start", { template });
     }
     if (step === 2) {
+      if (isKedarnath && (!specialDate || !weddingVenue.trim() || !weddingCity.trim())) {
+        setError("Please add the wedding date, venue and city.");
+        return;
+      }
+      if (isKedarnath && rsvpPhone.trim() && !/^\d{10,15}$/.test(rsvpPhone.replace(/\D/g, ""))) {
+        setError("Enter a WhatsApp number with country code, or leave the RSVP field blank.");
+        return;
+      }
       if (!senderName.trim() || !partnerName.trim() || !message.trim()) {
         setError("Please enter your name, your partner's name, and a message.");
         return;
@@ -1045,21 +1124,12 @@ export function CreateWizard({
             ...(template === "timeline"
               ? { milestones: milestones.filter((m) => m.title.trim()) }
               : {}),
-            ...((template === "wedding" || template === "royal-gateway")
+            ...(isWedding
               ? {
-                  weddingVenue: weddingVenue.trim(),
-                  weddingCity: weddingCity.trim(),
-                  weddingAddress: weddingAddress.trim(),
-                  weddingMapUrl: weddingMapUrl.trim(),
-                  weddingTime: weddingTime.trim(),
-                  weddingBlessing: weddingBlessing.trim(),
+                  ...weddingDetails,
                   ...(uploadedPortraitUrl
                     ? { weddingPortrait: uploadedPortraitUrl }
                     : {}),
-                  groomParents: groomParents.trim(),
-                  brideParents: brideParents.trim(),
-                  travelNote: travelNote.trim(),
-                  rsvpPhone: rsvpPhone.trim(),
                   weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
                 }
               : {}),
@@ -1104,7 +1174,7 @@ export function CreateWizard({
     setEmailSent(Boolean(data.emailSent));
     setIsEditingCreated(false);
     try {
-      localStorage.removeItem("lovelink_create_draft_v1");
+      localStorage.removeItem(draftKey);
     } catch {
       // ignore
     }
@@ -1151,21 +1221,12 @@ export function CreateWizard({
           ...(template === "timeline"
             ? { milestones: milestones.filter((m) => m.title.trim()) }
             : {}),
-          ...((template === "wedding" || template === "royal-gateway")
+          ...(isWedding
             ? {
-                weddingVenue: weddingVenue.trim(),
-                weddingCity: weddingCity.trim(),
-                weddingAddress: weddingAddress.trim(),
-                weddingMapUrl: weddingMapUrl.trim(),
-                weddingTime: weddingTime.trim(),
-                weddingBlessing: weddingBlessing.trim(),
+                ...weddingDetails,
                 ...(uploadedPortraitUrl
                   ? { weddingPortrait: uploadedPortraitUrl }
                   : {}),
-                groomParents: groomParents.trim(),
-                brideParents: brideParents.trim(),
-                travelNote: travelNote.trim(),
-                rsvpPhone: rsvpPhone.trim(),
                 weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
               }
             : {}),
@@ -1531,7 +1592,7 @@ export function CreateWizard({
       string
     > = {
       names: "sender-name",
-      message: "message",
+      message: "love-message",
       couple: "groom-parents",
       events: "wedding-events-section",
       venue: "wedding-venue",
@@ -1545,36 +1606,20 @@ export function CreateWizard({
     template,
     plan,
     names: {
-      sender: senderName.trim() || "Rahul",
-      partner: partnerName.trim() || "Priya",
+      sender: senderName.trim() || studioDemo.names.sender,
+      partner: partnerName.trim() || studioDemo.names.partner,
     },
-    message:
-      message.trim() ||
-      "Together with our families, we joyfully invite you to witness the beginning of our forever beneath the golden skies of Udaipur.",
+    message: message.trim() || studioDemo.message,
     specialDate: specialDate
       ? `${specialDate}|${specialDayType.trim() || "Shubh Vivah"}`
-      : "2026-12-18|Shubh Vivah",
-    photos:
-      photos.length > 0
-        ? photos
-        : DEMO_WEBSITES["demo-gateway"]?.photos || [],
+      : isKedarnath ? "" : studioDemo.specialDate,
+    photos: photos.length || isKedarnath ? photos : studioDemo.photos,
     music: "none",
     password: null,
     extraData: {
       ...(voiceNoteUrl.trim() ? { voiceNoteUrl: voiceNoteUrl.trim() } : {}),
-      weddingVenue: weddingVenue.trim() || "Jagmandir Island Palace, Lake Pichola",
-      weddingCity: weddingCity.trim() || "Udaipur, Rajasthan",
-      weddingAddress: weddingAddress.trim() || "Lake Pichola, Udaipur, Rajasthan",
-      weddingMapUrl: weddingMapUrl.trim(),
-      weddingTime: weddingTime.trim() || "18:30",
-      weddingBlessing:
-        weddingBlessing.trim() ||
-        "With the heartfelt blessings of our parents, elders, and beloved families",
+      ...weddingDetails,
       ...(weddingPortrait.trim() ? { weddingPortrait: weddingPortrait.trim() } : {}),
-      groomParents: groomParents.trim() || "Son of Smt. Anita & Shri Suresh Verma",
-      brideParents: brideParents.trim() || "Daughter of Smt. Sunita & Shri Rakesh Sharma",
-      travelNote: travelNote.trim(),
-      rsvpPhone: rsvpPhone.trim(),
       weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
       ...(photoNotes.some((n) => n.trim())
         ? { photoNotes: photoNotes.map((n) => n.trim()) }
@@ -1807,13 +1852,13 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                {(template === "wedding" || template === "royal-gateway")
-                  ? "Step 2: Royal Wedding Details"
+                {isWedding
+                  ? `Step 2: ${weddingTitle} Details`
                   : "Step 2: Personalize Your Message"}
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                {(template === "wedding" || template === "royal-gateway")
-                  ? "Enter bride & groom names, wedding date, and family invitation details."
+                {isWedding
+                  ? "Replace the sample names, venue, dates and family details with your own."
                   : "Tell us who this surprise is for and write from the heart."}
               </p>
 
@@ -1824,7 +1869,7 @@ export function CreateWizard({
                       htmlFor="sender-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {(template === "wedding" || template === "royal-gateway") ? "Groom's Name" : "Your Name"}{" "}
+                      {isWedding ? "Groom's Name" : "Your Name"}{" "}
                       <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -1834,7 +1879,7 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder={(template === "wedding" || template === "royal-gateway") ? "e.g. Arjun" : "e.g. Aarav"}
+                      placeholder={isWedding ? "e.g. Arjun" : "e.g. Aarav"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
@@ -1844,7 +1889,7 @@ export function CreateWizard({
                       htmlFor="partner-name"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {(template === "wedding" || template === "royal-gateway") ? "Bride's Name" : "Partner's Name"}{" "}
+                      {isWedding ? "Bride's Name" : "Partner's Name"}{" "}
                       <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -1854,34 +1899,30 @@ export function CreateWizard({
                       enterKeyHint="next"
                       value={partnerName}
                       onChange={(e) => setPartnerName(e.target.value)}
-                      placeholder={(template === "wedding" || template === "royal-gateway") ? "e.g. Kavya" : "e.g. Priya"}
+                      placeholder={isWedding ? "e.g. Kavya" : "e.g. Priya"}
                       className="min-h-[48px] w-full rounded-xl border border-rose-200 bg-rose-50/30 px-4 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
                     />
                   </div>
                 </div>
 
-                <div
-                  className={`grid gap-4 ${
-                    (template === "wedding" || template === "royal-gateway") ? "sm:grid-cols-3" : "sm:grid-cols-2"
-                  }`}
-                >
+                <div className="grid items-end gap-4 sm:grid-cols-2">
                   <div className="min-w-0">
                     <label
                       htmlFor="special-date"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {(template === "wedding" || template === "royal-gateway") ? "Wedding Date" : "Special Date"}
+                      {isWedding ? "Wedding Date" : "Special Date"}
                     </label>
                     <input
                       id="special-date"
                       type="date"
                       value={specialDate}
-                      onChange={(e) => setSpecialDate(e.target.value)}
+                      onChange={(e) => changeWeddingDate(e.target.value)}
                       className="block min-h-[48px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 sm:px-4"
                     />
                   </div>
 
-                  {(template === "wedding" || template === "royal-gateway") && (
+                  {isWedding && (
                     <div className="min-w-0">
                       <label
                         htmlFor="wedding-time"
@@ -1893,18 +1934,27 @@ export function CreateWizard({
                         id="wedding-time"
                         type="time"
                         value={weddingTime}
-                        onChange={(e) => setWeddingTime(e.target.value)}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          if (isKedarnath) {
+                            setWeddingEvents(events => events.map(event =>
+                              event.title === "Shubh Vivah" && event.time === weddingTime
+                                ? { ...event, time: next } : event
+                            ));
+                          }
+                          setWeddingTime(next);
+                        }}
                         className="block min-h-[48px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 text-rose-950 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 sm:px-4"
                       />
                     </div>
                   )}
 
-                  <div className="min-w-0">
+                  <div className={isWedding ? "min-w-0 sm:col-span-2" : "min-w-0"}>
                     <label
                       htmlFor="special-day-type"
                       className="mb-1.5 block text-sm font-semibold text-rose-950"
                     >
-                      {(template === "wedding" || template === "royal-gateway")
+                      {isWedding
                         ? "Ceremony Occasion"
                         : "Which Day Is This?"}
                     </label>
@@ -1914,7 +1964,7 @@ export function CreateWizard({
                       value={specialDayType}
                       onChange={(e) => setSpecialDayType(e.target.value)}
                       placeholder={
-                        (template === "wedding" || template === "royal-gateway")
+                        isWedding
                           ? "e.g. Shubh Vivah, Nikah, Reception"
                           : "e.g. Our Anniversary, First Met, Birthday"
                       }
@@ -1924,7 +1974,7 @@ export function CreateWizard({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {((template === "wedding" || template === "royal-gateway")
+                  {(isWedding
                     ? [
                         "Shubh Vivah",
                         "Wedding Ceremony",
@@ -1946,7 +1996,7 @@ export function CreateWizard({
                       onClick={() => setSpecialDayType(tag)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         specialDayType === tag
-                          ? (template === "wedding" || template === "royal-gateway")
+                          ? isWedding
                             ? "bg-[#4E1818] text-[#FAF6F0]"
                             : "bg-rose-500 text-white"
                           : "border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100"
@@ -1962,7 +2012,7 @@ export function CreateWizard({
                     htmlFor="love-message"
                     className="mb-1.5 block text-sm font-semibold text-rose-950"
                   >
-                    {(template === "wedding" || template === "royal-gateway")
+                    {isWedding
                       ? "Wedding Invitation Note"
                       : "Your Love Message"}{" "}
                     <span className="text-rose-500">*</span>
@@ -1974,7 +2024,7 @@ export function CreateWizard({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={
-                      (template === "wedding" || template === "royal-gateway")
+                      isWedding
                         ? "With joy in our hearts and the blessings of our elders, we warmly invite you to grace our wedding celebrations..."
                         : "Write something unforgettable..."
                     }
@@ -1983,10 +2033,10 @@ export function CreateWizard({
                 </div>
 
                 {/* Template-Specific Fields */}
-                {(template === "wedding" || template === "royal-gateway") && (
+                {isWedding && (
                   <div className="space-y-4 border-t border-rose-100 pt-5">
                     <p className="text-sm font-bold text-[#4E1818]">
-                      Royal Wedding Invitation Details
+                      {weddingTitle} Invitation Details
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
@@ -2000,8 +2050,17 @@ export function CreateWizard({
                           id="wedding-venue"
                           type="text"
                           value={weddingVenue}
-                          onChange={(e) => setWeddingVenue(e.target.value)}
-                          placeholder="e.g. The Taj Lake Palace"
+                          onChange={(e) => {
+                            const next = e.target.value;
+                            if (isKedarnath) {
+                              setWeddingEvents(events => events.map(event =>
+                                event.title === "Shubh Vivah" && event.venue === weddingVenue
+                                  ? { ...event, venue: next } : event
+                              ));
+                            }
+                            setWeddingVenue(next);
+                          }}
+                          placeholder={isKedarnath ? "e.g. Mandakini Courtyard" : "e.g. The Taj Lake Palace"}
                           className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                         />
                       </div>
@@ -2017,7 +2076,7 @@ export function CreateWizard({
                           type="text"
                           value={weddingCity}
                           onChange={(e) => setWeddingCity(e.target.value)}
-                          placeholder="e.g. Udaipur, Rajasthan"
+                          placeholder={isKedarnath ? "e.g. Kedarnath, Uttarakhand" : "e.g. Udaipur, Rajasthan"}
                           className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                         />
                       </div>
@@ -2090,7 +2149,7 @@ export function CreateWizard({
                         />
                       </div>
                     </div>
-                      <div className={template === "wedding" ? "grid gap-3 sm:grid-cols-2" : ""}>
+                      <div className={template !== "royal-gateway" ? "grid gap-3 sm:grid-cols-2" : ""}>
                         <div>
                           <label
                             htmlFor="wedding-address"
@@ -2107,7 +2166,7 @@ export function CreateWizard({
                             className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                           />
                         </div>
-                        {template === "wedding" && (
+                        {template !== "royal-gateway" && (
                           <div>
                             <label
                               htmlFor="wedding-travel"
@@ -2151,7 +2210,7 @@ export function CreateWizard({
                           <img
                             src={
                               weddingPortrait ||
-                              "/images/wedding/wedding-cartoon-couple.webp"
+                              (isKedarnath ? "/images/kedarnath/sunrise-mobile.webp" : studioDemo.extraData?.weddingPortrait)
                             }
                             alt="Bride and Groom portrait preview"
                             className="h-14 w-14 rounded-full border-2 border-[#D4AF37]/70 object-cover"
@@ -2161,7 +2220,7 @@ export function CreateWizard({
                               Bride &amp; Groom Portrait Photo
                             </p>
                             <p className="text-[11px] text-[#2A1118]/65">
-                              Shown in the invitation medallion &amp; QR card.
+                              Shown alongside your family blessings.
                             </p>
                           </div>
                         </div>
@@ -2677,7 +2736,7 @@ export function CreateWizard({
                 Upload up to {selectedPlan.maxPhotos} photos ({photos.length}/
                 {selectedPlan.maxPhotos} added). First {FREE_PHOTOS_LIMIT}{" "}
                 photos are included in ₹
-                {template === "wedding" || template === "royal-gateway"
+                {isWedding
                   ? WEDDING_BASE_PRICE
                   : BASE_PRICE}
                 ; every extra{" "}
@@ -2896,12 +2955,12 @@ export function CreateWizard({
                 tabIndex={-1}
                 className="font-serif text-2xl font-bold text-rose-950 outline-none sm:text-3xl"
               >
-                {template === "royal-gateway"
+                {hasStudio
                   ? "Step 4: Personal Voice Note & Audio"
                   : "Step 4: Personal Voice Note & Lock"}
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                {template === "royal-gateway"
+                {hasStudio
                   ? "Record a welcome voice message or upload an audio / song file (MP3, M4A, WAV)."
                   : "Record a sweet voice message in real time for your partner, listen to it, and optionally protect your page with a secret password."}
               </p>
@@ -3029,7 +3088,7 @@ export function CreateWizard({
                 </div>
 
                 {/* Password Lock (+₹10 Add-on) */}
-                {template !== "royal-gateway" && (
+                {!hasStudio && (
                   <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
                       <label
@@ -3092,8 +3151,8 @@ export function CreateWizard({
                 Step 5: Review &amp; Pay (Starts at ₹{pricing.basePrice})
               </h1>
               <p className="mt-1 text-sm text-rose-950/70">
-                {(template === "wedding" || template === "royal-gateway")
-                  ? `Royal Wedding Edition is ₹${WEDDING_BASE_PRICE} (includes crest, schedule, Maps & RSVP).`
+                {isWedding
+                  ? `${weddingTitle} Edition is ₹${WEDDING_BASE_PRICE} (includes crest, schedule, Maps & RSVP).`
                   : `Base surprise website is just ₹${BASE_PRICE}. Add optional ₹10 upgrades below.`}
               </p>
 
@@ -3125,25 +3184,25 @@ export function CreateWizard({
               <div className="mt-4 flex items-center justify-between rounded-2xl border-2 border-[#7A1830] bg-[#FAF6F0] p-4 shadow-sm">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
-                    {(template === "wedding" || template === "royal-gateway")
-                      ? "Royal Wedding Invite Edition"
+                    {isWedding
+                      ? `${weddingTitle} Invite Edition`
                       : "Base LoveLink Website"}
                   </span>
                   <p className="mt-0.5 text-xs text-rose-950/70">
-                    {(template === "wedding" || template === "royal-gateway")
-                      ? "Royal wedding card • Ceremony schedule • WhatsApp RSVP & QR card"
+                    {isWedding
+                      ? "Wedding card • Ceremony schedule • WhatsApp RSVP & QR card"
                       : "All templates • Up to 20 photos • Instant link"}
                   </p>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm font-semibold text-rose-950/45 line-through">
-                    {(template === "wedding" || template === "royal-gateway") ? "₹499" : "₹99"}
+                    {isWedding ? "₹499" : "₹99"}
                   </span>
                   <span className="text-2xl font-extrabold text-rose-950">
                     ₹{pricing.basePrice}
                   </span>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    {(template === "wedding" || template === "royal-gateway") ? "60% OFF" : "50% OFF"}
+                    {isWedding ? "60% OFF" : "50% OFF"}
                   </span>
                 </div>
               </div>
@@ -3377,13 +3436,13 @@ export function CreateWizard({
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-rose-950/65">
-                      {(template === "wedding" || template === "royal-gateway")
-                        ? `Royal Wedding Invite (includes ${FREE_PHOTOS_LIMIT} photos)`
+                      {isWedding
+                        ? `${weddingTitle} Invite (includes ${FREE_PHOTOS_LIMIT} photos)`
                         : `Base LoveLink (includes ${FREE_PHOTOS_LIMIT} photos)`}
                     </dt>
                     <dd className="flex items-center gap-1.5 font-semibold text-rose-950">
                       <span className="text-xs text-rose-950/45 line-through">
-                        {(template === "wedding" || template === "royal-gateway") ? "₹499" : "₹99"}
+                        {isWedding ? "₹499" : "₹99"}
                       </span>
                       <span>₹{pricing.basePrice}</span>
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
@@ -3471,7 +3530,7 @@ export function CreateWizard({
                 Live View
               </button>
             )}
-            {step >= 2 && template !== "royal-gateway" && (
+            {step >= 2 && !hasStudio && (
               <button
                 type="button"
                 onClick={openLivePreview}
@@ -3547,7 +3606,7 @@ export function CreateWizard({
       </div>
       </div>
 
-      {/* Right Column: Clean Frameless Live Royal Gateway Studio */}
+      {/* Wedding preview studio */}
       {isSideBySide && (
         <aside className="hidden lg:sticky lg:top-20 lg:col-span-7 lg:flex lg:h-[calc(100vh-6rem)] lg:flex-col">
           {/* Minimal Floating Toolbar */}
@@ -3614,8 +3673,8 @@ export function CreateWizard({
               >
                 <iframe
                   ref={studioIframeRef}
-                  src="/preview/royal-gateway"
-                  title="Royal Gateway Laptop Live Preview"
+                  src={`/preview/${template}`}
+                  title={`${weddingTitle} Laptop Live Preview`}
                   onLoad={() => {
                     studioIframeRef.current?.contentWindow?.postMessage(
                       { type: "STUDIO_UPDATE", website: livePreviewWebsite },
@@ -3635,8 +3694,8 @@ export function CreateWizard({
               <div className="relative h-full w-[390px] max-w-full overflow-hidden rounded-[2.25rem] border border-[#DFD1B8] bg-[#FAF6EF] shadow-[0_28px_70px_-15px_rgba(62,36,24,0.2)]">
                 <iframe
                   ref={studioIframeRef}
-                  src="/preview/royal-gateway"
-                  title="Royal Gateway Mobile Live Preview"
+                  src={`/preview/${template}`}
+                  title={`${weddingTitle} Mobile Live Preview`}
                   onLoad={() => {
                     studioIframeRef.current?.contentWindow?.postMessage(
                       { type: "STUDIO_UPDATE", website: livePreviewWebsite },
@@ -3683,8 +3742,8 @@ export function CreateWizard({
           </div>
           <iframe
             ref={mobileStudioIframeRef}
-            src="/preview/royal-gateway"
-            title="Royal Gateway Mobile Live Preview"
+            src={`/preview/${template}`}
+            title={`${weddingTitle} Mobile Live Preview`}
             onLoad={() => {
               mobileStudioIframeRef.current?.contentWindow?.postMessage(
                 { type: "STUDIO_UPDATE", website: livePreviewWebsite },
@@ -3838,21 +3897,12 @@ export function CreateWizard({
                             reasons: reasons.filter((r) => r.trim()),
                           }
                         : {}),
-                      ...((template === "wedding" || template === "royal-gateway")
+                      ...(isWedding
                         ? {
-                            weddingVenue: weddingVenue.trim(),
-                            weddingCity: weddingCity.trim(),
-                            weddingAddress: weddingAddress.trim(),
-                            weddingMapUrl: weddingMapUrl.trim(),
-                            weddingTime: weddingTime.trim(),
-                            weddingBlessing: weddingBlessing.trim(),
+                            ...weddingDetails,
                             ...(weddingPortrait.trim()
                               ? { weddingPortrait: weddingPortrait.trim() }
                               : {}),
-                            groomParents: groomParents.trim(),
-                            brideParents: brideParents.trim(),
-                            travelNote: travelNote.trim(),
-                            rsvpPhone: rsvpPhone.trim(),
                             weddingEvents: weddingEvents.filter((ev) =>
                               ev.title.trim()
                             ),

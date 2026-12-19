@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
+import { isWeddingTemplate } from "@/lib/pricing";
 
 export const runtime = "edge";
 
@@ -10,7 +11,9 @@ export async function GET(req: NextRequest) {
   const template = searchParams.get("template") || "proposal";
 
   const eyebrow =
-    template === "wedding"
+    template === "kedarnath"
+      ? "KEDARNATH WEDDING INVITATION"
+      : isWeddingTemplate(template)
       ? "ROYAL WEDDING INVITATION"
       : template === "quiz" ||
         template === "scratch" ||
@@ -21,7 +24,7 @@ export async function GET(req: NextRequest) {
       : "A PRIVATE KEEPSAKE FOR YOU";
 
   const subtitle =
-    template === "wedding"
+    isWeddingTemplate(template)
       ? "Tap to view ceremony schedule, venue map & RSVP"
       : "Tap to open your personalised surprise on LoveLink";
 

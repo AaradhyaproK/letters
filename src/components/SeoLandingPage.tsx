@@ -192,7 +192,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
               href="/templates"
               className="text-xs font-bold text-[#7A1830] hover:underline"
             >
-              Compare all 6 templates →
+              Compare all templates →
             </Link>
           </div>
 

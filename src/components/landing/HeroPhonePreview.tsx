@@ -7,6 +7,7 @@ import { trackEvent } from "@/lib/analytics";
 
 type SimTab =
   | "royal-gateway"
+  | "kedarnath"
   | "proposal"
   | "birthday"
   | "gallery"
@@ -25,6 +26,12 @@ const SIM_TABS: {
     label: "Royal Wedding",
     demoSlug: "demo-gateway",
     badge: "ROYAL PALACE WEDDING INVITATION",
+  },
+  {
+    id: "kedarnath",
+    label: "Kedarnath",
+    demoSlug: "demo-kedarnath",
+    badge: "KEDARNATH WEDDING INVITATION",
   },
   {
     id: "proposal",

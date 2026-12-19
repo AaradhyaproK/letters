@@ -37,3 +37,6 @@ razorpay-keys.env
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local source artwork. The WebP versions are served from public/images.
+/generated_images/

@@ -6,9 +6,9 @@ import type { WebsiteData } from "@/types/website";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
 import type { GatewayEditSection } from "@/components/surprise/templates/RoyalGatewayTemplate";
 
-export function RoyalGatewayStudioFrame() {
+export function RoyalGatewayStudioFrame({ demoSlug = "demo-gateway" }: { demoSlug?: string }) {
   const [website, setWebsite] = useState<WebsiteData>(
-    () => DEMO_WEBSITES["demo-gateway"]
+    () => DEMO_WEBSITES[demoSlug]
   );
   const [resetKey, setResetKey] = useState(0);
   const [startOpened, setStartOpened] = useState(true);

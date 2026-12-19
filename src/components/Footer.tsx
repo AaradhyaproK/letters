@@ -33,7 +33,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-xs font-medium">
               <li>
                 <Link href="/templates" className="hover:text-rose-700">
-                  All 6 Templates
+                  All Templates
                 </Link>
               </li>
               <li>

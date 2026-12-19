@@ -9,6 +9,10 @@ export const EXTRA_PHOTOS_PACK_FEE = 10;
 export const CUSTOM_LINK_FEE = 10;
 export const PASSWORD_LOCK_FEE = 10;
 
+export function isWeddingTemplate(template?: string) {
+  return template === "wedding" || template === "royal-gateway" || template === "kedarnath";
+}
+
 export function calculateOrderPricing({
   template,
   hasCustomSlug,
@@ -27,7 +31,7 @@ export function calculateOrderPricing({
     template === "likely" ||
     template === "wrapped";
   const basePrice =
-    template === "wedding" || template === "royal-gateway"
+    isWeddingTemplate(template)
       ? WEDDING_BASE_PRICE
       : isGame
       ? GAME_BASE_PRICE
