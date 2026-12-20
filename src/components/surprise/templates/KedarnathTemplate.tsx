@@ -604,6 +604,7 @@ export function KedarnathTemplate({
   const stage = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: stage, offset: ["start start", "end start"] });
   const mountainY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
+  const ramHorizonY = useTransform(scrollYProgress, [0, 1], ["0%", "10%"]);
   const skyY = useTransform(scrollYProgress, [0, 1], ["0%", "54%"]);
   const skyOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
   const haze = useTransform(scrollYProgress, [0, 0.65, 1], [0, 0.18, 0.95]);
@@ -667,7 +668,15 @@ export function KedarnathTemplate({
       >
         <header ref={stage} className={styles.stage} data-open={open}>
           <div className={`${styles.sunrise} ${open ? styles.reveal : ""}`} aria-hidden={!open}>
-            <motion.picture style={reduce ? undefined : { y: mountainY }}>
+            {isRamMandir && open && (
+              <motion.div className={styles.ramDepth} style={reduce ? undefined : { y: ramHorizonY }} aria-hidden="true">
+                <div className={styles.ramDepthScene} />
+              </motion.div>
+            )}
+            <motion.picture
+              className={isRamMandir ? styles.ramHeroArt : undefined}
+              style={reduce || isRamMandir ? undefined : { y: mountainY }}
+            >
               <source media={isRamMandir ? ramPortraitMedia : "(max-aspect-ratio: 4/5)"} srcSet={heroMobile} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -678,6 +687,7 @@ export function KedarnathTemplate({
             </motion.picture>
             {open && (
               <>
+                {isRamMandir && <span className={styles.ramGlow} aria-hidden="true" />}
                 <span className={styles.sunlight} aria-hidden="true" />
                 <motion.div
                   className={styles.sky}

@@ -1012,28 +1012,67 @@
   min-height: 475px;
 }
 [data-theme="ram-mandir"] .sunrise {
+  --ram-reveal-art: url("/images/ram-mandir/ayodhya-blue-hour.webp");
   background: #111b65;
   color: #fff4db;
+  isolation: isolate;
 }
+[data-theme="ram-mandir"] .ramHeroArt { z-index: 1; }
 [data-theme="ram-mandir"] .sunrise img {
-  object-fit: cover;
-  object-position: center 69%;
+  object-fit: contain;
+  object-position: center;
 }
-[data-theme="ram-mandir"] .reveal img {
-  animation: ram-clear-arrival 1.35s cubic-bezier(.22,.58,.26,1) both;
+[data-theme="ram-mandir"] .reveal img { animation: none; }
+[data-theme="ram-mandir"] .reveal .ramHeroArt {
+  transform-origin: 50% 59%;
+  animation: ram-scene-enter 1.25s cubic-bezier(.2,.62,.25,1) both;
 }
-@keyframes ram-clear-arrival {
-  from { transform: scale(1.028); }
-  to { transform: scale(1); }
+[data-theme="ram-mandir"] .ramDepth {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-theme="ram-mandir"] .ramDepthScene {
+  position: absolute;
+  inset: -12%;
+  background: var(--ram-reveal-art) center / cover;
+  filter: blur(24px) brightness(.74) saturate(.92);
+  animation: ram-background-depth 1.6s cubic-bezier(.22,.68,.28,1) both;
+}
+[data-theme="ram-mandir"] .ramGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 76%, #ffe6ac50, transparent 23%),
+    radial-gradient(ellipse at 28% 80%, #ffab3729, transparent 22%),
+    radial-gradient(ellipse at 77% 79%, #ffc67225, transparent 23%);
+  mix-blend-mode: screen;
+  animation: ram-lamp-depth 3.7s ease-in-out infinite alternate;
+}
+@keyframes ram-scene-enter {
+  from { opacity: .8; transform: perspective(1300px) translateZ(-40px) rotateX(2deg) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ram-background-depth {
+  from { transform: perspective(1100px) translateZ(-22px) rotateX(-3deg) scale(1.11); opacity: .70; }
+  to { transform: scale(1.025); opacity: 1; }
+}
+@keyframes ram-lamp-depth {
+  from { opacity: .12; transform: translateY(1%); }
+  to { opacity: .52; transform: translateY(-1%); }
 }
 [data-theme="ram-mandir"] .sky {
-  z-index: 1;
+  z-index: 2;
   height: 33%;
   color: #fff1ce;
   text-shadow: 0 2px 18px #0c103d, 0 5px 34px #12174d;
 }
 [data-theme="ram-mandir"] .sky p:first-child,
 [data-theme="ram-mandir"] .sky h1 em { color: var(--gold); }
+[data-theme="ram-mandir"] .down { z-index: 2; }
 [data-theme="ram-mandir"] :is(.sunlight,.mist) { display: none; }
 [data-theme="ram-mandir"] .leaf {
   border: 0;
@@ -1214,15 +1253,16 @@
   [data-theme="ram-mandir"] .sky h1.compact { font-size: min(10.7vw,6.1svh); }
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  [data-theme="ram-mandir"] .sky { height: 32%; }
-  [data-theme="ram-mandir"] .sunrise img {
+  /* Match the picture’s own ratio instead of filling the gap below Safari’s toolbar with a solid strip. */
+  [data-theme="ram-mandir"] .stage[data-open="true"] {
     height: auto;
-    max-height: 100%;
-    top: auto;
-    bottom: 0;
-    object-fit: contain;
-    object-position: center bottom;
+    min-height: 0;
+    aspect-ratio: 2 / 3;
   }
+  [data-theme="ram-mandir"] .sunrise {
+    --ram-reveal-art: url("/images/ram-mandir/ayodhya-mobile.webp");
+  }
+  [data-theme="ram-mandir"] .sky { height: 38%; }
   [data-theme="ram-mandir"] :is(.ramCeremonyArt,.ramClosingArt) img { max-height: none; }
   [data-theme="ram-mandir"] .letter .prose { max-width: 93%; padding-inline: .55em; }
 }
@@ -1252,7 +1292,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="ram-mandir"] .reveal img { animation: none; }
+  [data-theme="ram-mandir"] :is(.reveal .ramHeroArt,.ramDepthScene,.ramGlow) { animation: none; }
+  [data-theme="ram-mandir"] .ramGlow { opacity: 0; }
 }
 
 
