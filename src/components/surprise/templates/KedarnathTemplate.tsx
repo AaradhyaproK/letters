@@ -34,6 +34,7 @@ import {
   SaveTheDateScratchCard,
   type GatewayEditSection,
 } from "./RoyalGatewayTemplate";
+import { trackEvent } from "@/lib/analytics";
 import { useInvitationReel } from "./useInvitationReel";
 import styles from "./KedarnathTemplate.module.css";
 
@@ -65,6 +66,16 @@ function Trishul() {
         d="m90 0 4 11-3 6v10c11-1 12-9 10-15l-3 3 2-11 7 9-4-1c5 11-3 17-12 18v20l-1 6-1-6V30c-9-1-17-7-12-18l-4 1 7-9 2 11-3-3c-2 6-1 14 10 15V17l-3-6zM12 26l6 3-6 3-6-3zm156 0 6 3-6 3-6-3z"
       />
       <path d="m83 33 14 9v-9l-14 9zM85 35v5m10-5v5" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Diya({ decorative = true }: { decorative?: boolean }) {
+  return (
+    <svg viewBox="0 0 180 56" className={styles.trishul} fill="none" stroke="currentColor" aria-hidden={decorative}>
+      <path d="M3 31h57m60 0h57M27 30l4-3 4 3-4 3-4-3zm118 0 4-3 4 3-4 3-4-3z" />
+      <path d="M90 3c7 9 10 12 10 17a10 10 0 1 1-20 0c0-5 3-8 10-17Z" fill="currentColor" stroke="none" />
+      <path d="M64 31h52c-5 12-15 17-26 17S69 43 64 31Zm12 21h28" strokeWidth="2" />
     </svg>
   );
 }
@@ -550,6 +561,10 @@ export function KedarnathTemplate({
   previewMode,
   onEditSection,
 }: Props) {
+  const isRamMandir = website.template === "ram-mandir";
+  const crest = isRamMandir ? <Diya /> : <Trishul />;
+  const hero = isRamMandir ? "/images/ram-mandir/temple.webp" : `${art}/sunrise.webp`;
+  const heroMobile = isRamMandir ? hero : `${art}/sunrise-mobile.webp`;
   const [open, setOpen] = useState(initialOpened);
   const top = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -574,7 +589,7 @@ export function KedarnathTemplate({
   const mapLink = /^https?:\/\//i.test(extra.weddingMapUrl || "")
     ? extra.weddingMapUrl
     : `https://maps.google.com/?q=${encodeURIComponent(location)}`;
-  const portrait = extra.weddingPortrait || `${art}/sunrise-mobile.webp`;
+  const portrait = extra.weddingPortrait || heroMobile;
   const longNames = Math.max(sender.length, partner.length) > 8;
   const smallTitle = sender.length + partner.length > 12;
   const replay = () => {
@@ -616,16 +631,17 @@ export function KedarnathTemplate({
       <div
         ref={top}
         data-playing={reel.playing}
+        data-theme={isRamMandir ? "ram-mandir" : undefined}
         className={`${styles.invite} ${script.variable} ${capitals.variable}`}
       >
         <header ref={stage} className={styles.stage} data-open={open}>
           <div className={`${styles.sunrise} ${open ? styles.reveal : ""}`} aria-hidden={!open}>
             <motion.picture style={reduce ? undefined : { y: mountainY }}>
-              <source media="(max-aspect-ratio: 4/5)" srcSet={`${art}/sunrise-mobile.webp`} />
+              <source media="(max-aspect-ratio: 4/5)" srcSet={heroMobile} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`${art}/sunrise.webp`}
-                alt="Kedarnath temple at sunrise with a newlywed couple and the Himalayas beyond"
+                src={hero}
+                alt={isRamMandir ? "Illustration of Ayodhya’s Shri Ram Mandir lit by golden diyas at dusk" : "Kedarnath temple at sunrise with a newlywed couple and the Himalayas beyond"}
                 fetchPriority={open ? "high" : "auto"}
               />
             </motion.picture>
@@ -637,7 +653,7 @@ export function KedarnathTemplate({
                   style={reduce ? undefined : { y: skyY, opacity: skyOpacity }}
                   onClick={() => onEditSection?.("names")}
                 >
-                  <p lang="hi">॥ ॐ नमः शिवाय ॥</p>
+                  <p lang="hi">{isRamMandir ? "॥ श्री राम जय राम ॥" : "॥ ॐ नमः शिवाय ॥"}</p>
                   <Names sender={sender} partner={partner} compact={smallTitle} />
                   <p className={styles.date}>
                     {shortDate && <span>{shortDate}</span>}
@@ -691,12 +707,15 @@ export function KedarnathTemplate({
                 exit={{ opacity: 0, scale: 0.93 }}
                 transition={{ duration: reduce ? 0 : 0.25 }}
               >
-                <Trishul />
+                {crest}
                 <p className={styles.eyebrow}>{occasion || "Shubh Vivah"}</p>
                 <Names sender={sender} partner={partner} compact={longNames} />
                 {shortDate && <p className={styles.date}>{shortDate}</p>}
                 {city && <p className={styles.city}>{city}</p>}
-                <button type="button" onClick={() => setOpen(true)}>
+                <button type="button" onClick={() => {
+                  setOpen(true);
+                  if (isRamMandir && isDemo) trackEvent("invitation_demo_open", { template: website.template });
+                }}>
                   Open invitation <ArrowRight size={16} />
                 </button>
               </motion.div>
@@ -713,13 +732,10 @@ export function KedarnathTemplate({
                 "invitation",
                 styles.letter,
                 <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    className={styles.crest}
-                    src={`${art}/kedarnath-mandala-crest.webp`}
-                    loading="lazy"
-                    alt=""
-                  />
+                  {isRamMandir ? <span className={styles.ramCrest}><Diya /></span> : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className={styles.crest} src={`${art}/kedarnath-mandala-crest.webp`} loading="lazy" alt="" />
+                  )}
                   <p className={styles.eyebrow}>{occasion || "Shubh Vivah"}</p>
                   <h2>With love, we invite you</h2>
                   <p className={styles.prose} data-reel-stop="1800">
@@ -855,7 +871,7 @@ export function KedarnathTemplate({
               )}
             <footer className={styles.footer} data-reel-stop="2200">
               <Scene>
-                <Trishul />
+                {crest}
                 <p className={styles.eyebrow}>With love and gratitude</p>
                 <h2>
                   <Signature name={couple} />
@@ -890,7 +906,11 @@ export function KedarnathTemplate({
           />
         )}
         {isDemo && !reel.playing && (
-          <Link className={styles.create} href="/create/kedarnath">
+          <Link
+            className={styles.create}
+            href={isRamMandir ? "/create/ram-mandir" : "/create/kedarnath"}
+            onClick={isRamMandir ? () => trackEvent("invitation_demo_create_click", { template: website.template }) : undefined}
+          >
             Use this template <span>₹{WEDDING_BASE_PRICE}</span>
             <ArrowRight size={15} />
           </Link>

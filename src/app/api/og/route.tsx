@@ -11,7 +11,9 @@ export async function GET(req: NextRequest) {
   const template = searchParams.get("template") || "proposal";
 
   const eyebrow =
-    template === "kedarnath"
+    template === "ram-mandir"
+      ? "RAM MANDIR WEDDING INVITATION"
+      : template === "kedarnath"
       ? "KEDARNATH WEDDING INVITATION"
       : isWeddingTemplate(template)
       ? "ROYAL WEDDING INVITATION"

@@ -183,11 +183,12 @@ export function CreateWizard({
   const livePreviewWebsiteRef = useRef<WebsiteData | null>(null);
   const handleJumpFromPreviewRef = useRef<((section: GatewayEditSection) => void) | null>(null);
   const isWedding = isWeddingTemplate(template);
-  const isKedarnath = template === "kedarnath";
-  const hasStudio = template === "royal-gateway" || isKedarnath;
+  const isRamMandir = template === "ram-mandir";
+  const isTempleStudio = template === "kedarnath" || isRamMandir;
+  const hasStudio = template === "royal-gateway" || isTempleStudio;
   const isSideBySide = hasStudio && step >= 2;
-  const weddingTitle = isKedarnath ? "Kedarnath Wedding" : "Royal Wedding";
-  const studioDemo = DEMO_WEBSITES[isKedarnath ? "demo-kedarnath" : "demo-gateway"];
+  const weddingTitle = isRamMandir ? "Ram Mandir Wedding" : isTempleStudio ? "Kedarnath Wedding" : "Royal Wedding";
+  const studioDemo = DEMO_WEBSITES[isRamMandir ? "demo-ram-mandir" : isTempleStudio ? "demo-kedarnath" : "demo-gateway"];
 
   useEffect(() => {
     if (!isSideBySide) return;
@@ -341,7 +342,7 @@ export function CreateWizard({
   // Shift only the sample itinerary. Manually edited ceremony dates stay independent.
   const changeWeddingDate = (next: string) => {
     setSpecialDate(next);
-    if (!isKedarnath || !specialDate || !next) return;
+    if (!isTempleStudio || !specialDate || !next) return;
     const demoDay = Date.parse(studioDemo.specialDate.split("|")[0]);
     const sample = studioDemo.extraData?.weddingEvents ?? [];
     const shift = Date.parse(next) - Date.parse(specialDate);
@@ -389,8 +390,8 @@ export function CreateWizard({
   const [copiedEdit, setCopiedEdit] = useState(false);
 
   const [draftLoaded, setDraftLoaded] = useState(false);
-  const draftKey = initialTemplate === "kedarnath"
-    ? "lovelink_create_draft_v1_kedarnath"
+  const draftKey = initialTemplate === "kedarnath" || initialTemplate === "ram-mandir"
+    ? `lovelink_create_draft_v1_${initialTemplate.replace("-", "_")}`
     : "lovelink_create_draft_v1";
 
   const loadWeddingDetails = useCallback((extra: WebsiteExtraData) => {
@@ -457,14 +458,14 @@ export function CreateWizard({
       }
     }
     if (!weddingPortrait || weddingPortrait === previous?.extraData?.weddingPortrait) {
-      setWeddingPortrait(isKedarnath ? studioDemo.extraData?.weddingPortrait ?? "" : "");
+      setWeddingPortrait(isTempleStudio ? studioDemo.extraData?.weddingPortrait ?? "" : "");
     }
     if (!photos.length || JSON.stringify(photos) === JSON.stringify(previous?.photos)) {
       setPhotos(studioDemo.photos);
       setPhotoNotes(studioDemo.extraData?.photoNotes ?? []);
     }
   }, [draftLoaded, isSideBySide, editSlugParam, editToken, studioDemo, senderName,
-    partnerName, message, specialDate, weddingDetails, weddingPortrait, isKedarnath, photos, loadWeddingDetails]);
+    partnerName, message, specialDate, weddingDetails, weddingPortrait, isTempleStudio, photos, loadWeddingDetails]);
 
   const selectedPlan =
     PRICING_PLANS.find((p) => p.id === plan) || PRICING_PLANS[0];
@@ -628,8 +629,8 @@ export function CreateWizard({
         if (d.weddingDetails && isWeddingTemplate(d.template)) {
           loadWeddingDetails(d.weddingDetails);
           setWeddingPortrait(d.weddingDetails.weddingPortrait || "");
-          if (d.step !== 1 && (d.template === "kedarnath" || d.template === "royal-gateway")) {
-            lastStudioDemo.current = DEMO_WEBSITES[d.template === "kedarnath" ? "demo-kedarnath" : "demo-gateway"];
+          if (d.step !== 1 && (d.template === "kedarnath" || d.template === "ram-mandir" || d.template === "royal-gateway")) {
+            lastStudioDemo.current = DEMO_WEBSITES[d.template === "ram-mandir" ? "demo-ram-mandir" : d.template === "kedarnath" ? "demo-kedarnath" : "demo-gateway"];
           }
         }
         if (typeof d.step === "number" && d.step >= 1 && d.step <= 5)
@@ -815,11 +816,11 @@ export function CreateWizard({
       trackEvent("create_start", { template });
     }
     if (step === 2) {
-      if (isKedarnath && (!specialDate || !weddingVenue.trim() || !weddingCity.trim())) {
+      if (isTempleStudio && (!specialDate || !weddingVenue.trim() || !weddingCity.trim())) {
         setError("Please add the wedding date, venue and city.");
         return;
       }
-      if (isKedarnath && rsvpPhone.trim() && !/^\d{10,15}$/.test(rsvpPhone.replace(/\D/g, ""))) {
+      if (isTempleStudio && rsvpPhone.trim() && !/^\d{10,15}$/.test(rsvpPhone.replace(/\D/g, ""))) {
         setError("Enter a WhatsApp number with country code, or leave the RSVP field blank.");
         return;
       }
@@ -1612,8 +1613,8 @@ export function CreateWizard({
     message: message.trim() || studioDemo.message,
     specialDate: specialDate
       ? `${specialDate}|${specialDayType.trim() || "Shubh Vivah"}`
-      : isKedarnath ? "" : studioDemo.specialDate,
-    photos: photos.length || isKedarnath ? photos : studioDemo.photos,
+      : isTempleStudio ? "" : studioDemo.specialDate,
+    photos: photos.length || isTempleStudio ? photos : studioDemo.photos,
     music: "none",
     password: null,
     extraData: {
@@ -1936,7 +1937,7 @@ export function CreateWizard({
                         value={weddingTime}
                         onChange={(e) => {
                           const next = e.target.value;
-                          if (isKedarnath) {
+                          if (isTempleStudio) {
                             setWeddingEvents(events => events.map(event =>
                               event.title === "Shubh Vivah" && event.time === weddingTime
                                 ? { ...event, time: next } : event
@@ -2052,7 +2053,7 @@ export function CreateWizard({
                           value={weddingVenue}
                           onChange={(e) => {
                             const next = e.target.value;
-                            if (isKedarnath) {
+                            if (isTempleStudio) {
                               setWeddingEvents(events => events.map(event =>
                                 event.title === "Shubh Vivah" && event.venue === weddingVenue
                                   ? { ...event, venue: next } : event
@@ -2060,7 +2061,7 @@ export function CreateWizard({
                             }
                             setWeddingVenue(next);
                           }}
-                          placeholder={isKedarnath ? "e.g. Mandakini Courtyard" : "e.g. The Taj Lake Palace"}
+                          placeholder={isTempleStudio ? "e.g. Mandakini Courtyard" : "e.g. The Taj Lake Palace"}
                           className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                         />
                       </div>
@@ -2076,7 +2077,7 @@ export function CreateWizard({
                           type="text"
                           value={weddingCity}
                           onChange={(e) => setWeddingCity(e.target.value)}
-                          placeholder={isKedarnath ? "e.g. Kedarnath, Uttarakhand" : "e.g. Udaipur, Rajasthan"}
+                          placeholder={isTempleStudio ? "e.g. Kedarnath, Uttarakhand" : "e.g. Udaipur, Rajasthan"}
                           className="min-h-[44px] w-full rounded-xl border border-amber-200 bg-white px-3.5 text-sm text-[#2A1118] outline-none focus:border-[#7A1830]"
                         />
                       </div>
@@ -2210,7 +2211,7 @@ export function CreateWizard({
                           <img
                             src={
                               weddingPortrait ||
-                              (isKedarnath ? "/images/kedarnath/sunrise-mobile.webp" : studioDemo.extraData?.weddingPortrait)
+                              (isRamMandir ? "/images/ram-mandir/temple.webp" : isTempleStudio ? "/images/kedarnath/sunrise-mobile.webp" : studioDemo.extraData?.weddingPortrait)
                             }
                             alt="Bride and Groom portrait preview"
                             className="h-14 w-14 rounded-full border-2 border-[#D4AF37]/70 object-cover"

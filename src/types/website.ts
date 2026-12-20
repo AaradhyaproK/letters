@@ -7,6 +7,7 @@ export type TemplateId =
   | "wedding"
   | "royal-gateway"
   | "kedarnath"
+  | "ram-mandir"
   | "quiz"
   | "scratch"
   | "wheel"

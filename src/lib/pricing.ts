@@ -10,7 +10,7 @@ export const CUSTOM_LINK_FEE = 10;
 export const PASSWORD_LOCK_FEE = 10;
 
 export function isWeddingTemplate(template?: string) {
-  return template === "wedding" || template === "royal-gateway" || template === "kedarnath";
+  return template === "wedding" || template === "royal-gateway" || template === "kedarnath" || template === "ram-mandir";
 }
 
 export function calculateOrderPricing({

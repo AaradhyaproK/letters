@@ -9,6 +9,7 @@ const INDEXABLE_DEMO_SLUGS = new Set([
   "/s/demo-wedding",
   "/s/demo-gateway",
   "/s/demo-kedarnath",
+  "/s/demo-ram-mandir",
   "/s/demo-quiz",
   "/s/demo-scratch",
   "/s/demo-wheel",

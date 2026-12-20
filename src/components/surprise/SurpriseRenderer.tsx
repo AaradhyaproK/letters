@@ -306,11 +306,11 @@ export function SurpriseRenderer({
     );
   }
 
-  if (website.template === "kedarnath") {
+  if (website.template === "kedarnath" || website.template === "ram-mandir") {
     return (
       <KedarnathTemplate
         website={website}
-        isDemo={slug === "demo-kedarnath" && !previewMode}
+        isDemo={(slug === "demo-kedarnath" || slug === "demo-ram-mandir") && !previewMode}
         previewMode={previewMode}
         initialOpened={initialOpened}
         onEditSection={onEditSection}

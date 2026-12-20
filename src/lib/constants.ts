@@ -36,6 +36,23 @@ export const TEMPLATES: TemplateMeta[] = [
     ],
   },
   {
+    id: "ram-mandir",
+    name: "Ram Mandir Wedding",
+    tagline: "An Ayodhya-inspired reveal with sandstone arches and golden diyas",
+    description:
+      "Open carved invitation doors to a lamp-lit illustration of Shri Ram Mandir. Add your own names, ceremony schedule, venue, photos and RSVP.",
+    badge: "Ayodhya Edition",
+    gradient: "from-red-950 via-orange-900 to-amber-600",
+    accentColor: "#661e25",
+    demoSlug: "demo-ram-mandir",
+    previewImage: "/images/ram-mandir/share.webp",
+    features: [
+      "Cinematic Ayodhya temple reveal",
+      "Gold scratch card, countdown and ceremony schedule",
+      "Photo gallery, directions and WhatsApp RSVP",
+    ],
+  },
+  {
     id: "proposal",
     name: "Will You Marry Me?",
     tagline: "Playful & unforgettable proposal",
@@ -780,6 +797,13 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
       ],
     },
   },
+};
+
+// A new visual theme for the same sample wedding, not a different event or venue.
+DEMO_WEBSITES["demo-ram-mandir"] = {
+  ...DEMO_WEBSITES["demo-kedarnath"],
+  slug: "demo-ram-mandir",
+  template: "ram-mandir",
 };
 
 export const TESTIMONIALS = [

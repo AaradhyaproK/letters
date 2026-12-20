@@ -271,6 +271,27 @@ export const TEMPLATE_SEO_CONTENT: Record<
       },
     ],
   },
+  "ram-mandir": {
+    title: "Ram Mandir Wedding Invitation Website | LoveLink",
+    description:
+      "Create an Ayodhya-inspired digital wedding invitation with a lamp-lit temple reveal, countdown, ceremony schedule, map and WhatsApp RSVP from ₹199.",
+    h1: "Ram Mandir Wedding Invitation",
+    keywordTarget: "Ram Mandir wedding invitation",
+    whoItIsFor:
+      "For couples who want Ayodhya-inspired artwork on a digital wedding invitation. Enter your actual venue and directions, wherever you are getting married. The temple is illustrated and is not the wedding venue or an endorsement.",
+    recipientSteps: [
+      { title: "Open the invitation", detail: "Tap to open the doors and see the couple’s names and wedding date above the lamp-lit temple illustration." },
+      { title: "Reveal the date", detail: "Discover the countdown, family message and scratch-to-reveal date." },
+      { title: "Plan the visit", detail: "Browse the ceremony schedule and photos, open the venue map or RSVP on WhatsApp." },
+    ],
+    includedSummary:
+      "Starts at ₹199. Personalise names, date, venue, family details, photos and ceremony times in the same mobile and desktop wedding editor.",
+    faqs: [
+      { q: "Does my wedding have to take place in Ayodhya?", a: "No. The temple is the design. Add the city, address and directions for your actual wedding venue." },
+      { q: "Can I replace the sample names and dates?", a: "Yes. Edit the names, wedding date, ceremonies, venues, dress codes and other details before checkout." },
+      { q: "How much is the Ram Mandir wedding invitation?", a: "The base invitation is a one-time ₹199. Optional extras are shown before payment." },
+    ],
+  },
   kedarnath: {
     title: "Kedarnath Wedding Invitation Website | LoveLink",
     description:

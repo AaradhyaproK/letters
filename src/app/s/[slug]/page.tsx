@@ -45,6 +45,11 @@ const DEMO_META: Record<string, { title: string; description: string }> = {
     description:
       "Open the temple doors to a Himalayan sunrise, reveal the wedding date and explore a personalised Kedarnath wedding invitation with ceremony details, photos and RSVP.",
   },
+  "demo-ram-mandir": {
+    title: "Ram Mandir Wedding Invitation • Live Demo | LoveLink",
+    description:
+      "Open a lamp-lit Ayodhya wedding invitation. Personalise the names, date, venue and RSVP for your own wedding. From ₹199.",
+  },
   "demo-gateway": {
     title: "Live Royal Gateway 3D Palace Wedding Invitation Demo | LoveLink",
     description:
@@ -103,7 +108,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         type: "website",
         siteName: "LoveLink",
         locale: "en_IN",
-        images: [{ url: coverPhoto, width: 1200, height: 750, alt: title }],
+        images: [{ url: coverPhoto, width: 1200, height: params.slug === "demo-ram-mandir" ? 630 : 750, alt: title }],
       },
       twitter: {
         card: "summary_large_image",
@@ -136,7 +141,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     website.template === "wrapped";
 
   const title = isWedding
-    ? `${sender} weds ${partner} — ${website.template === "kedarnath" ? "Kedarnath" : "Royal"} Wedding Invitation`
+    ? `${sender} weds ${partner} — ${website.template === "ram-mandir" ? "Ram Mandir" : website.template === "kedarnath" ? "Kedarnath" : "Royal"} Wedding Invitation`
     : isGame
     ? `${sender} ♥ ${partner} — Couple Game Challenge`
     : `${sender} ♥ ${partner} — A Special Surprise For You`;
