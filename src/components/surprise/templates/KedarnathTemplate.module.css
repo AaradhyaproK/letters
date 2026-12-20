@@ -1254,3 +1254,47 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="ram-mandir"] .reveal img { animation: none; }
 }
+
+
+/* Keep the captions on the image, not across its existing full-width color band. */
+[data-theme="ram-mandir"] :is(.ramCeremonyArt,.ramClosingArt) {
+  position: relative;
+  margin: 0 auto;
+}
+[data-theme="ram-mandir"] .ramCeremonyArt { width: min(100%,96svh,1080px); }
+[data-theme="ram-mandir"] .ramClosingArt { width: min(100%,105svh,1140px); }
+[data-theme="ram-mandir"] .ramArtworkCaption {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: .28rem;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: .62rem clamp(.9rem,2vw,1.35rem);
+  border: 1px solid #e8ba74a0;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px #10143440;
+  background: #101938f2;
+  color: #fff3dc;
+  line-height: 1.2;
+}
+[data-theme="ram-mandir"] .ramCeremonyArt .ramArtworkCaption {
+  inset: auto auto clamp(.75rem,2.6vw,2rem) 50%;
+  transform: translateX(-50%);
+}
+[data-theme="ram-mandir"] .ramClosingArt .ramArtworkCaption {
+  inset: clamp(.75rem,2.6vw,2rem) clamp(.75rem,2.6vw,2rem) auto auto;
+}
+[data-theme="ram-mandir"] .ramArtworkCaption span {
+  color: #f5cb80;
+  font: 650 clamp(.54rem,1.4vw,.72rem)/1.35 var(--caps);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+[data-theme="ram-mandir"] .ramArtworkCaption strong {
+  font: 550 clamp(.97rem,2.5vw,1.65rem)/1.15 var(--serif);
+  text-wrap: balance;
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  [data-theme="ram-mandir"] :is(.ramCeremonyArt,.ramClosingArt) { width: 100%; }
+}

@@ -48,23 +48,29 @@ const ramPortraitMedia = "(max-width: 767px) and (orientation: portrait)";
 function RamScenery({ scene }: { scene: "mandap" | "sarayu" }) {
   const closing = scene === "sarayu";
   return (
-    <picture className={closing ? styles.ramClosingArt : styles.ramCeremonyArt}>
-      <source
-        media={ramPortraitMedia}
-        width={720}
-        height={1080}
-        srcSet={`${ramArtDir}/${closing ? "river-ghats-mobile" : "mandap-courtyard-mobile"}.webp`}
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`${ramArtDir}/${closing ? "river-ghats" : "mandap-courtyard"}.webp`}
-        alt={closing ? "Illustrated Sarayu ghats and floating diyas at dusk" : "Illustrated sandstone wedding mandap decorated with marigolds"}
-        width={1200}
-        height={800}
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
+    <figure className={closing ? styles.ramClosingArt : styles.ramCeremonyArt}>
+      <picture>
+        <source
+          media={ramPortraitMedia}
+          width={720}
+          height={1080}
+          srcSet={`${ramArtDir}/${closing ? "river-ghats-mobile" : "mandap-courtyard-mobile"}.webp`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${ramArtDir}/${closing ? "river-ghats" : "mandap-courtyard"}.webp`}
+          alt={closing ? "Illustrated Sarayu ghats and floating diyas at dusk" : "Illustrated sandstone wedding mandap decorated with marigolds"}
+          width={1200}
+          height={800}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <figcaption className={styles.ramArtworkCaption}>
+        <span>{closing ? "By the Sarayu" : "The wedding celebrations"}</span>
+        <strong>{closing ? "A Blessing in Every Light" : "Under the Marigolds"}</strong>
+      </figcaption>
+    </figure>
   );
 }
 type Props = {
