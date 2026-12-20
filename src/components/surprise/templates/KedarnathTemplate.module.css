@@ -997,114 +997,238 @@
   .ink { mask-image: none; }
 }
 
-/* Only the Ram Mandir skin: the wedding layout and controls are shared. */
+/* Ayodhya edition only. Keep all shared wedding styles above unchanged. */
 .invite[data-theme="ram-mandir"] {
-  --ink: #4b1921;
-  --copper: #8e3c24;
-  --gold: #ffdb92;
-  --paper: #fff3de;
-  --ram-dark: #280c17;
-  --ram-paper: radial-gradient(ellipse at 50% 22%, #fff8e9, transparent 68%),
-    repeating-linear-gradient(135deg, #ba773711 0 1px, transparent 1px 20px),
-    linear-gradient(145deg,#f3cc9c,#fff3de 72%,#efceac);
+  --ink: #18224e;
+  --copper: #8a3b24;
+  --gold: #ffe0a4;
+  --paper: #fff2df;
+  --ram-night: #11193c;
+  --ram-brass: linear-gradient(115deg,#a35424,#ffd68d 26%,#fff2ca 44%,#bd793a 76%,#ffdb93);
+  --ram-paper: url("/images/ram-mandir/marigold-letter.webp");
 }
-[data-theme="ram-mandir"] .stage,
-[data-theme="ram-mandir"] .sunrise { background: var(--ram-dark); }
-[data-theme="ram-mandir"] .sunrise img { object-position: 50% 63%; }
+[data-theme="ram-mandir"] .stage {
+  background: var(--ram-night);
+  min-height: 475px;
+}
+[data-theme="ram-mandir"] .sunrise {
+  background: #101954;
+  color: #fff4db;
+}
+[data-theme="ram-mandir"] .sunrise img {
+  object-fit: cover;
+  object-position: center 69%;
+}
 [data-theme="ram-mandir"] .sunrise::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#21080fc2, #21080f2b 39%, transparent 58%, #21080f54);
+  background: linear-gradient(#090d38a6, #11175b35 34%, transparent 55%, #160d2140);
   pointer-events: none;
 }
 [data-theme="ram-mandir"] .sky {
   z-index: 1;
-  color: #fff4d7;
-  text-shadow: 0 2px 14px #1c080e, 0 4px 30px #1c080e;
+  height: 33%;
+  color: #fff1ce;
+  text-shadow: 0 2px 18px #0c103d, 0 5px 34px #12174d;
 }
 [data-theme="ram-mandir"] .sky p:first-child,
 [data-theme="ram-mandir"] .sky h1 em { color: var(--gold); }
 [data-theme="ram-mandir"] .sunlight {
-  background: radial-gradient(ellipse at 50% 64%, #ffd18291, transparent 65%);
+  background: radial-gradient(ellipse at 50% 66%,#ffe4a4b0,transparent 56%);
 }
 [data-theme="ram-mandir"] .mist {
-  background: linear-gradient(transparent 30%, #2e101b);
+  background: linear-gradient(transparent 28%, #e49b65);
 }
 [data-theme="ram-mandir"] .leaf {
-  background:
-    radial-gradient(ellipse at 100% 50%, #913e296e, transparent 68%),
-    repeating-linear-gradient(90deg,#15070f20 0 1px,transparent 1px 9px),
-    linear-gradient(100deg,#1e0911,#6b2530 55%,#2d0e18);
-  border-inline-end: 2px solid #e3a94c;
-  box-shadow: inset 0 0 50px #18050e;
+  border: 0;
+  background: #172957 url("/images/ram-mandir/lapis-doors.webp") left center / 200% 100% no-repeat;
+  box-shadow: none;
 }
-[data-theme="ram-mandir"] .right {
-  background:
-    radial-gradient(ellipse at 0 50%, #913e296e, transparent 68%),
-    repeating-linear-gradient(90deg,#15070f20 0 1px,transparent 1px 9px),
-    linear-gradient(260deg,#1e0911,#6b2530 55%,#2d0e18);
-  border-inline-end: 0;
-  border-inline-start: 2px solid #e3a94c;
+[data-theme="ram-mandir"] .right { background-position: right center; }
+[data-theme="ram-mandir"] .cover {
+  inset: 12% 27% 10%;
+  color: #fff4da;
+  text-shadow: 0 2px 14px #0a1027, 0 4px 26px #0b1028;
 }
-[data-theme="ram-mandir"] .leaf::before {
+[data-theme="ram-mandir"] .cover::before {
   content: "";
   position: absolute;
-  inset: 5% 8%;
-  border: 3px double #e4b56996;
-  border-radius: 48% 48% 5% 5% / 19% 19% 2% 2%;
-  box-shadow: inset 0 0 0 5px #351321, inset 0 0 0 6px #e4b56955;
-  background: repeating-linear-gradient(58deg,transparent 0 24px,#ffc97418 24px 25px,transparent 25px 48px);
+  inset: 4% -9% 6%;
+  background: radial-gradient(ellipse,#071535c9, #101b4439 61%, transparent 76%);
+  z-index: -1;
+  pointer-events: none;
 }
-[data-theme="ram-mandir"] .cover {
-  text-shadow: 0 2px 18px #18060c;
+[data-theme="ram-mandir"] .cover .eyebrow {
+  margin-bottom: 2.5svh;
+  color: #ffe2b4;
 }
+[data-theme="ram-mandir"] .cover h1 { font-size: min(9.9svh,8.5vw,111px); }
+[data-theme="ram-mandir"] .cover h1.compact { font-size: min(6.9svh,5.9vw,81px); }
 [data-theme="ram-mandir"] .cover button {
-  color: #4b1921;
-  box-shadow: 0 0 0 3px #450f1c, 0 0 0 4px #dfa957, 0 8px 30px #1f0810;
+  color: #14224c;
+  border-color: #fff3cc;
+  background: var(--ram-brass);
+  box-shadow: 0 0 0 3px #1a2550, 0 0 0 4px #e1b061, 0 10px 35px #09112dcf;
 }
 [data-theme="ram-mandir"] .ramCrest {
-  display: block;
-  width: 110px;
-  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 86px;
+  margin: 0 auto 16px;
+  border-radius: 52% 52% 8% 8% / 56% 56% 8% 8%;
+  border: 3px double #ebba76;
+  box-shadow: inset 0 3px 11px #7586b950,0 8px 20px #3023462b;
+  background: radial-gradient(ellipse at 50% 15%,#304885,#142047 70%);
 }
-[data-theme="ram-mandir"] .ramCrest svg { width: 100%; color: #a26227; }
-[data-theme="ram-mandir"] :is(.create, .playReel, .down, .edit) {
-  background: #461523;
-  color: #fff3de;
+[data-theme="ram-mandir"] .ramCrest svg {
+  width: 82px;
+  color: #ffe0a4;
+  filter: drop-shadow(0 0 8px #ffd68a65);
 }
-[data-theme="ram-mandir"] :is(.letter, .family, .ceremonyPanel)::before,
-[data-theme="ram-mandir"] :is(.letter, .family) { background-image: var(--ram-paper); }
-[data-theme="ram-mandir"] .valley {
-  background: url("/images/ram-mandir/share.webp") center bottom/cover no-repeat;
-  opacity: .27;
+[data-theme="ram-mandir"] .ramSignature {
+  color: var(--copper);
+  letter-spacing: .25em;
+  font: 700 10px/1.25 var(--caps);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  margin: 0 auto 12px;
 }
+[data-theme="ram-mandir"] :is(.create,.playReel,.down,.edit) {
+  background: #172754f7;
+  color: #fff3d9;
+}
+[data-theme="ram-mandir"] .letter {
+  background-color: var(--paper);
+  background-image: linear-gradient(transparent 32%, var(--paper) 84%),var(--ram-paper);
+  background-size: 100% 100%, min(100%, 980px) auto;
+  background-position: top center;
+}
+[data-theme="ram-mandir"] .letter > div {
+  padding-inline: min(6vw,42px);
+}
+[data-theme="ram-mandir"] .countdown > div::before {
+  background: radial-gradient(ellipse at 37% 32%,#4b65ad,#172d67 56%,#111f48);
+}
+[data-theme="ram-mandir"] .countdown > div:nth-child(even)::before {
+  background: radial-gradient(ellipse at 37% 32%,#bb6843,#7b302a 67%,#532224);
+}
+[data-theme="ram-mandir"] .countdown :is(dt,dd) {
+  color: #ffe7b4;
+  text-shadow: 0 1px 2px #101a3c;
+}
+[data-theme="ram-mandir"] .family {
+  background-color: #edc698;
+  background-image: linear-gradient(110deg,#fff2dfcb,#fff5e7cf),var(--ram-paper);
+  background-size: cover,100% auto;
+}
+[data-theme="ram-mandir"] .family::before { background-image: none; }
+[data-theme="ram-mandir"] .portrait h3 { color: #1b2a62; }
+[data-theme="ram-mandir"] .frame {
+  background: var(--ram-brass);
+}
+.invite[data-theme="ram-mandir"] .events {
+  background: #eab47d;
+}
+[data-theme="ram-mandir"] .ceremonyPanel {
+  background: linear-gradient(180deg,#ffead2e8,#ffe9ccc7 48%,#e0a67561),url("/images/ram-mandir/mandap-courtyard.webp") center center/cover no-repeat;
+}
+[data-theme="ram-mandir"] .ceremonyPanel::before,
+[data-theme="ram-mandir"] .valley { background-image: none; }
+[data-theme="ram-mandir"] .scroll {
+  background: linear-gradient(#fff9e7cb,#fff2dce8),var(--ram-paper) center center / 100% 100%;
+  border: 4px double #ae6f3a;
+  border-radius: 46% 46% 10px 10px / 25% 25% 10px 10px;
+  box-shadow: 0 16px 55px #632b214a, inset 0 0 22px #a65c2c25;
+  width: min(75vw,90svh,780px);
+}
+[data-theme="ram-mandir"] :is(.upper,.lower) > div { background-image: none; }
+[data-theme="ram-mandir"] .when { color: #793523; }
 .invite[data-theme="ram-mandir"] .venue {
-  background-image: linear-gradient(#fff3de 19%,transparent 83%), url("/images/ram-mandir/share.webp");
-  background-size: 100% 100%, max(100%,570px) auto;
+  background-color: var(--paper);
+  background-image: linear-gradient(#fff2df 30%,#fff2df85 63%,transparent 86%),url("/images/ram-mandir/river-ghats.webp");
+  background-size: 100% 100%, max(100%,680px) auto;
+  background-position: center bottom;
 }
 [data-theme="ram-mandir"] .venue::before { background-image: none; }
-[data-theme="ram-mandir"] .footer {
-  background: linear-gradient(#fff3de 15%,#fff3dec9 46%,transparent 73%),
-    url("/images/ram-mandir/share.webp") center bottom / max(100%,590px) auto no-repeat,
-    #fff3de;
-}
-[data-theme="ram-mandir"] .footer::before { background-image: none; }
-.invite[data-theme="ram-mandir"] .memories {
-  background: linear-gradient(150deg,#290e1a,#61212c);
+.invite[data-theme="ram-mandir"] .memories,
+.invite[data-theme="ram-mandir"] .response {
+  background: radial-gradient(ellipse at 50% 4%,#334782,#17254f 57%,#0e193a);
+  color: #fff2da;
   animation-name: none;
 }
-@media (max-width: 600px) {
-  [data-theme="ram-mandir"] .sunrise img { object-position: center bottom; }
-  [data-theme="ram-mandir"] .sky { height: 32%; }
+[data-theme="ram-mandir"] :is(.memories,.response) :is(h2,.eyebrow,small) {
+  color: var(--gold);
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="ram-mandir"] .leaf { transform: none; }
+[data-theme="ram-mandir"] .response :is(input,select) {
+  color: #142047;
+  background: #fff4e0;
 }
-@media (min-aspect-ratio: 1/1) {
-  [data-theme="ram-mandir"] .sunrise img {
-    object-fit: contain;
-    object-position: center bottom;
-    mask-image: linear-gradient(90deg, transparent calc(50% - 34svh), black calc(50% - 26svh), black calc(50% + 26svh), transparent calc(50% + 34svh));
+[data-theme="ram-mandir"] .response .button,
+[data-theme="ram-mandir"] .footer button {
+  color: #17224b;
+  background: var(--ram-brass);
+}
+[data-theme="ram-mandir"] .footer {
+  min-height: max(580px,95svh);
+  color: #fff3df;
+  background: linear-gradient(#111a43 3%,#111a437d 47%,transparent 75%),
+    url("/images/ram-mandir/river-ghats.webp") center bottom / cover no-repeat,
+    #111a43;
+}
+[data-theme="ram-mandir"] .footer::before { background-image: none; }
+[data-theme="ram-mandir"] .footer :is(.trishul,.eyebrow,.date) { color: var(--gold); }
+@media (min-aspect-ratio: 4/5) {
+  [data-theme="ram-mandir"] .leaf {
+    background-size: max(100vw, 83svh) 100%;
+    background-position: calc(50% + 25vw) center;
   }
+  [data-theme="ram-mandir"] .right { background-position: calc(50% - 25vw) center; }
+}
+@media (min-aspect-ratio: 5/4) {
+  [data-theme="ram-mandir"] .leaf {
+    background-color: #0d1b3d;
+    background-size: min(100vw, 92svh) 100%;
+    background-position: calc(100% + min(50vw, 46svh)) center;
+  }
+  [data-theme="ram-mandir"] .right {
+    background-position: calc(0% - min(50vw, 46svh)) center;
+  }
+  [data-theme="ram-mandir"] .stage:not([data-open="true"]) {
+    background: radial-gradient(ellipse at 50% 55%, #4a4961, #111839 70%);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  [data-theme="ram-mandir"] .cover { inset: 15% 14% 11%; }
+  [data-theme="ram-mandir"] .cover h1 { font-size: min(18vw,9svh); }
+  [data-theme="ram-mandir"] .cover h1.compact { font-size: min(11.7vw,6.5svh); }
+  [data-theme="ram-mandir"] .sky { height: 35%; }
+  [data-theme="ram-mandir"] .sky h1 { font-size: min(14vw,8svh); }
+  [data-theme="ram-mandir"] .sky h1.compact { font-size: min(10.7vw,6.1svh); }
+  [data-theme="ram-mandir"] .sunrise img { object-position: center bottom; }
+}
+@media (max-width: 760px) {
+  [data-theme="ram-mandir"] .letter {
+    background-size: 100% 100%,100% auto;
+  }
+  [data-theme="ram-mandir"] .letter > div { padding-inline: 4vw; }
+  [data-theme="ram-mandir"] .scroll {
+    width: calc(93vw - 24px);
+    min-height: clamp(265px,38svh,400px);
+  }
+  [data-theme="ram-mandir"] .inkwell { width: 79%; }
+  [data-theme="ram-mandir"] .footer { background-position: center,55% bottom; }
+}
+[data-theme="ram-mandir"] .ramEdition {
+  display: inline-block;
+  font: 700 clamp(9px,1.38svh,13px)/1.35 var(--caps);
+  color: #ffe7ba;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  padding: .45em 1em;
+  border: 1px solid #eac07880;
+  border-radius: 50px;
+  margin: .75svh 0 0;
+  background: #19284f91;
 }

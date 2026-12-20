@@ -563,8 +563,8 @@ export function KedarnathTemplate({
 }: Props) {
   const isRamMandir = website.template === "ram-mandir";
   const crest = isRamMandir ? <Diya /> : <Trishul />;
-  const hero = isRamMandir ? "/images/ram-mandir/temple.webp" : `${art}/sunrise.webp`;
-  const heroMobile = isRamMandir ? hero : `${art}/sunrise-mobile.webp`;
+  const hero = isRamMandir ? "/images/ram-mandir/ayodhya-blue-hour.webp" : `${art}/sunrise.webp`;
+  const heroMobile = isRamMandir ? "/images/ram-mandir/ayodhya-mobile.webp" : `${art}/sunrise-mobile.webp`;
   const [open, setOpen] = useState(initialOpened);
   const top = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -708,6 +708,7 @@ export function KedarnathTemplate({
                 transition={{ duration: reduce ? 0 : 0.25 }}
               >
                 {crest}
+                {isRamMandir && <span className={styles.ramEdition}>Ayodhya Edition</span>}
                 <p className={styles.eyebrow}>{occasion || "Shubh Vivah"}</p>
                 <Names sender={sender} partner={partner} compact={longNames} />
                 {shortDate && <p className={styles.date}>{shortDate}</p>}
@@ -736,6 +737,7 @@ export function KedarnathTemplate({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className={styles.crest} src={`${art}/kedarnath-mandala-crest.webp`} loading="lazy" alt="" />
                   )}
+                  {isRamMandir && <p className={styles.ramSignature}>A celebration in light</p>}
                   <p className={styles.eyebrow}>{occasion || "Shubh Vivah"}</p>
                   <h2>With love, we invite you</h2>
                   <p className={styles.prose} data-reel-stop="1800">

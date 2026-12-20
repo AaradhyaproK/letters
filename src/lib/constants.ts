@@ -42,10 +42,10 @@ export const TEMPLATES: TemplateMeta[] = [
     description:
       "Open carved invitation doors to a lamp-lit illustration of Shri Ram Mandir. Add your own names, ceremony schedule, venue, photos and RSVP.",
     badge: "Ayodhya Edition",
-    gradient: "from-red-950 via-orange-900 to-amber-600",
-    accentColor: "#661e25",
+    gradient: "from-indigo-950 via-blue-900 to-amber-600",
+    accentColor: "#18224e",
     demoSlug: "demo-ram-mandir",
-    previewImage: "/images/ram-mandir/share.webp",
+    previewImage: "/images/ram-mandir/ayodhya-share.webp",
     features: [
       "Cinematic Ayodhya temple reveal",
       "Gold scratch card, countdown and ceremony schedule",
