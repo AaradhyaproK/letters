@@ -44,35 +44,6 @@ const art = "/images/kedarnath";
 const ceremonyMs = 1550;
 const ramArtDir = "/images/ram-mandir";
 const ramPortraitMedia = "(max-width: 767px) and (orientation: portrait)";
-
-function RamScenery({ scene }: { scene: "mandap" | "sarayu" }) {
-  const closing = scene === "sarayu";
-  return (
-    <figure className={closing ? styles.ramClosingArt : styles.ramCeremonyArt}>
-      <picture>
-        <source
-          media={ramPortraitMedia}
-          width={720}
-          height={1080}
-          srcSet={`${ramArtDir}/${closing ? "river-ghats-mobile" : "mandap-courtyard-mobile"}.webp`}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${ramArtDir}/${closing ? "river-ghats" : "mandap-courtyard"}.webp`}
-          alt={closing ? "Illustrated Sarayu ghats and floating diyas at dusk" : "Illustrated sandstone wedding mandap decorated with marigolds"}
-          width={1200}
-          height={800}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      <figcaption className={styles.ramArtworkCaption}>
-        <span>{closing ? "By the Sarayu" : "The wedding celebrations"}</span>
-        <strong>{closing ? "A Blessing in Every Light" : "Under the Marigolds"}</strong>
-      </figcaption>
-    </figure>
-  );
-}
 type Props = {
   website: WebsiteData;
   initialOpened: boolean;
@@ -594,8 +565,8 @@ export function KedarnathTemplate({
 }: Props) {
   const isRamMandir = website.template === "ram-mandir";
   const crest = isRamMandir ? <Diya /> : <Trishul />;
-  const hero = isRamMandir ? "/images/ram-mandir/ayodhya-blue-hour.webp" : `${art}/sunrise.webp`;
-  const heroMobile = isRamMandir ? "/images/ram-mandir/ayodhya-mobile.webp" : `${art}/sunrise-mobile.webp`;
+  const hero = isRamMandir ? "/images/ram-mandir/ayodhya-sunrise.webp" : `${art}/sunrise.webp`;
+  const heroMobile = isRamMandir ? "/images/ram-mandir/ayodhya-sunrise-mobile.webp" : `${art}/sunrise-mobile.webp`;
   const [open, setOpen] = useState(initialOpened);
   const top = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -768,16 +739,26 @@ export function KedarnathTemplate({
 
         {open && (
           <>
+            <div className={isRamMandir ? styles.ramStickyWrap : undefined}>
+              {isRamMandir && <div className={styles.ramStickyCanvas} aria-hidden="true" />}
+              <div className={isRamMandir ? styles.ramStickyBody : undefined}>
             <div ref={letter}>
               {section(
                 "message",
                 "invitation",
                 styles.letter,
                 <>
-                  {isRamMandir ? <span className={styles.ramCrest}><Diya /></span> : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className={styles.crest} src={`${art}/kedarnath-mandala-crest.webp`} loading="lazy" alt="" />
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className={styles.crest}
+                    src={
+                      isRamMandir
+                        ? `${ramArtDir}/ram-mandala-crest.webp`
+                        : `${art}/kedarnath-mandala-crest.webp`
+                    }
+                    loading="lazy"
+                    alt=""
+                  />
                   {isRamMandir && <p className={styles.ramSignature}>A celebration in light</p>}
                   <p className={styles.eyebrow}>{occasion || "Shubh Vivah"}</p>
                   <h2>With love, we invite you</h2>
@@ -855,10 +836,7 @@ export function KedarnathTemplate({
                 "events",
                 "ceremonies",
                 styles.events,
-                <>
-                  {isRamMandir && <RamScenery scene="mandap" />}
-                  <Ceremonies events={extra.weddingEvents} playing={reel.playing} />
-                </>
+                <Ceremonies events={extra.weddingEvents} playing={reel.playing} />
               )}
             {location &&
               section(
@@ -915,6 +893,8 @@ export function KedarnathTemplate({
                   )}
                 </>
               )}
+              </div>
+            </div>
             <footer className={styles.footer} data-reel-stop="2200">
               <Scene>
                 {crest}
@@ -930,7 +910,6 @@ export function KedarnathTemplate({
                   </button>
                 )}
               </Scene>
-              {isRamMandir && <RamScenery scene="sarayu" />}
             </footer>
           </>
         )}
