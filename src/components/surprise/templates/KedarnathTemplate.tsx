@@ -42,6 +42,31 @@ const script = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--k-s
 const capitals = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable: "--k-caps" });
 const art = "/images/kedarnath";
 const ceremonyMs = 1550;
+const ramArtDir = "/images/ram-mandir";
+const ramPortraitMedia = "(max-width: 767px) and (orientation: portrait)";
+
+function RamScenery({ scene }: { scene: "mandap" | "sarayu" }) {
+  const closing = scene === "sarayu";
+  return (
+    <picture className={closing ? styles.ramClosingArt : styles.ramCeremonyArt}>
+      <source
+        media={ramPortraitMedia}
+        width={720}
+        height={1080}
+        srcSet={`${ramArtDir}/${closing ? "river-ghats-mobile" : "mandap-courtyard-mobile"}.webp`}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${ramArtDir}/${closing ? "river-ghats" : "mandap-courtyard"}.webp`}
+        alt={closing ? "Illustrated Sarayu ghats and floating diyas at dusk" : "Illustrated sandstone wedding mandap decorated with marigolds"}
+        width={1200}
+        height={800}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  );
+}
 type Props = {
   website: WebsiteData;
   initialOpened: boolean;
@@ -637,12 +662,12 @@ export function KedarnathTemplate({
         <header ref={stage} className={styles.stage} data-open={open}>
           <div className={`${styles.sunrise} ${open ? styles.reveal : ""}`} aria-hidden={!open}>
             <motion.picture style={reduce ? undefined : { y: mountainY }}>
-              <source media="(max-aspect-ratio: 4/5)" srcSet={heroMobile} />
+              <source media={isRamMandir ? ramPortraitMedia : "(max-aspect-ratio: 4/5)"} srcSet={heroMobile} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={hero}
                 alt={isRamMandir ? "Illustration of Ayodhya’s Shri Ram Mandir lit by golden diyas at dusk" : "Kedarnath temple at sunrise with a newlywed couple and the Himalayas beyond"}
-                fetchPriority={open ? "high" : "auto"}
+                fetchPriority={open ? "high" : isRamMandir ? "low" : "auto"}
               />
             </motion.picture>
             {open && (
@@ -814,7 +839,10 @@ export function KedarnathTemplate({
                 "events",
                 "ceremonies",
                 styles.events,
-                <Ceremonies events={extra.weddingEvents} playing={reel.playing} />
+                <>
+                  {isRamMandir && <RamScenery scene="mandap" />}
+                  <Ceremonies events={extra.weddingEvents} playing={reel.playing} />
+                </>
               )}
             {location &&
               section(
@@ -886,6 +914,7 @@ export function KedarnathTemplate({
                   </button>
                 )}
               </Scene>
+              {isRamMandir && <RamScenery scene="sarayu" />}
             </footer>
           </>
         )}
