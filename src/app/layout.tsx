@@ -99,12 +99,6 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${playfair.variable} ${dancingScript.variable}`}
     >
       <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/images/editorial/keepsake-spread.webp"
-          type="image/webp"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(sitewideJsonLd) }}

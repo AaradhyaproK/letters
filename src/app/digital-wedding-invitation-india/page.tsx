@@ -4,6 +4,7 @@ import { SeoLandingPage } from "@/components/SeoLandingPage";
 
 const cfg = SEO_LANDING_PAGES["digital-wedding-invitation-india"];
 const url = `https://www.lovelink.in/${cfg.slug}`;
+const SHARE_IMAGE = "/images/wedding/wedding-invite.webp";
 
 export const metadata: Metadata = {
   title: { absolute: cfg.title },
@@ -18,9 +19,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/images/wedding/royal-wedding-hero.webp",
-        width: 1200,
-        height: 750,
+        url: SHARE_IMAGE,
+        width: 1152,
+        height: 864,
         alt: cfg.h1,
       },
     ],
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: cfg.title,
     description: cfg.description,
-    images: ["/images/wedding/royal-wedding-hero.webp"],
+    images: [SHARE_IMAGE],
   },
 };
 
