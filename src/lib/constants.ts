@@ -96,7 +96,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-pink-500 via-rose-500 to-purple-600",
     accentColor: "#db2777",
     demoSlug: "demo-timeline",
-    previewImage: "/images/editorial/birthday-keepsake-card.webp",
+    previewImage: "/images/timeline/timeline-hero-desktop.webp",
     features: [
       "Scroll-animated vertical timeline",
       "Milestone dates & chapter cards",

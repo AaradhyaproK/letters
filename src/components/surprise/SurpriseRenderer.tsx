@@ -319,6 +319,18 @@ export function SurpriseRenderer({
     );
   }
 
+  if (website.template === "timeline") {
+    return (
+      <TimelineTemplate
+        website={website}
+        isDemo={slug.startsWith("demo-") && !previewMode}
+        previewMode={previewMode}
+        initialOpened={initialOpened}
+        slug={slug}
+      />
+    );
+  }
+
   if (website.template === "kedarnath" || website.template === "ram-mandir") {
     return (
       <KedarnathTemplate
@@ -615,11 +627,9 @@ export function SurpriseRenderer({
       ? `${weddingOccasion.toUpperCase()} INVITATION`
       : website.template === "proposal"
         ? "A PROPOSAL NOTE FOR YOU"
-        : website.template === "timeline"
-          ? "OUR LOVE STORY FOR YOU"
-          : website.template === "reasons"
-            ? "REASONS I LOVE YOU"
-            : "A NOTE FOR YOU";
+        : website.template === "reasons"
+          ? "REASONS I LOVE YOU"
+          : "A NOTE FOR YOU";
 
   return (
     <div
@@ -1024,9 +1034,6 @@ export function SurpriseRenderer({
                 )}
               {website.template === "proposal" && (
                 <ProposalTemplate website={website} nightMode={nightMode} />
-              )}
-              {website.template === "timeline" && (
-                <TimelineTemplate website={website} nightMode={nightMode} />
               )}
               {website.template === "reasons" && (
                 <ReasonsTemplate website={website} nightMode={nightMode} />
