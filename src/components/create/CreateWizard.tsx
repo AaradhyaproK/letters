@@ -186,24 +186,33 @@ export function CreateWizard({
   const isRamMandir = template === "ram-mandir";
   const isTempleStudio = template === "kedarnath" || isRamMandir;
   const isBirthdayStudio = template === "birthday";
-  const hasStudio = template === "royal-gateway" || isTempleStudio || isBirthdayStudio;
+  const isTimelineStudio = template === "timeline";
+  const hasStudio =
+    template === "royal-gateway" ||
+    isTempleStudio ||
+    isBirthdayStudio ||
+    isTimelineStudio;
   const isSideBySide = hasStudio && step >= 2;
-  const weddingTitle = isBirthdayStudio
-    ? "Northern Lights Birthday"
-    : isRamMandir
-      ? "Ram Mandir Wedding"
-      : isTempleStudio
-        ? "Kedarnath Wedding"
-        : "Royal Wedding";
+  const weddingTitle = isTimelineStudio
+    ? "Love Story Timeline"
+    : isBirthdayStudio
+      ? "Northern Lights Birthday"
+      : isRamMandir
+        ? "Ram Mandir Wedding"
+        : isTempleStudio
+          ? "Kedarnath Wedding"
+          : "Royal Wedding";
   const studioDemo =
     DEMO_WEBSITES[
-      isBirthdayStudio
-        ? "demo-birthday"
-        : isRamMandir
-          ? "demo-ram-mandir"
-          : isTempleStudio
-            ? "demo-kedarnath"
-            : "demo-gateway"
+      isTimelineStudio
+        ? "demo-timeline"
+        : isBirthdayStudio
+          ? "demo-birthday"
+          : isRamMandir
+            ? "demo-ram-mandir"
+            : isTempleStudio
+              ? "demo-kedarnath"
+              : "demo-gateway"
     ];
 
   useEffect(() => {
@@ -428,16 +437,16 @@ export function CreateWizard({
 
   // Keep the preview, checkout and restored invitation on the same wedding data.
   const weddingDetails = useMemo(() => ({
-    weddingVenue: weddingVenue.trim(),
-    weddingCity: weddingCity.trim(),
-    weddingAddress: weddingAddress.trim(),
-    weddingMapUrl: weddingMapUrl.trim(),
-    weddingTime: weddingTime.trim(),
-    weddingBlessing: weddingBlessing.trim(),
-    groomParents: groomParents.trim(),
-    brideParents: brideParents.trim(),
-    travelNote: travelNote.trim(),
-    rsvpPhone: rsvpPhone.trim(),
+    weddingVenue: (weddingVenue || "").trim(),
+    weddingCity: (weddingCity || "").trim(),
+    weddingAddress: (weddingAddress || "").trim(),
+    weddingMapUrl: (weddingMapUrl || "").trim(),
+    weddingTime: (weddingTime || "").trim(),
+    weddingBlessing: (weddingBlessing || "").trim(),
+    groomParents: (groomParents || "").trim(),
+    brideParents: (brideParents || "").trim(),
+    travelNote: (travelNote || "").trim(),
+    rsvpPhone: (rsvpPhone || "").trim(),
     weddingEvents,
   }), [weddingVenue, weddingCity, weddingAddress, weddingMapUrl, weddingTime,
     weddingBlessing, groomParents, brideParents, travelNote, rsvpPhone, weddingEvents]);
@@ -1613,7 +1622,9 @@ export function CreateWizard({
       couple: "groom-parents",
       events: isBirthdayStudio
         ? "birthday-wishes-section"
-        : "wedding-events-section",
+        : isTimelineStudio
+          ? "timeline-milestones-section"
+          : "wedding-events-section",
       venue: "wedding-venue",
       rsvp: "wedding-rsvp",
     };
@@ -1625,10 +1636,10 @@ export function CreateWizard({
     template,
     plan,
     names: {
-      sender: senderName.trim() || studioDemo.names.sender,
-      partner: partnerName.trim() || studioDemo.names.partner,
+      sender: (senderName || "").trim() || studioDemo.names.sender,
+      partner: (partnerName || "").trim() || studioDemo.names.partner,
     },
-    message: message.trim() || studioDemo.message,
+    message: (message || "").trim() || studioDemo.message,
     specialDate: specialDate
       ? `${specialDate}|${(specialDayType || "").trim() || (isBirthdayStudio ? "Birthday" : "Shubh Vivah")}`
       : isTempleStudio ? "" : studioDemo.specialDate,
@@ -1636,21 +1647,25 @@ export function CreateWizard({
     music: "none",
     password: null,
     extraData: {
-      ...(voiceNoteUrl.trim() ? { voiceNoteUrl: voiceNoteUrl.trim() } : {}),
+      ...((voiceNoteUrl || "").trim() ? { voiceNoteUrl: (voiceNoteUrl || "").trim() } : {}),
       ...(isBirthdayStudio
         ? {
-            birthdayAge: birthdayAge.trim(),
-            birthdayWishes: birthdayWishes.filter((w) => w.label.trim()),
+            birthdayAge: (birthdayAge || "").trim(),
+            birthdayWishes: birthdayWishes.filter((w) => (w?.label || "").trim()),
           }
-        : {
+        : isTimelineStudio
+          ? {
+              milestones: milestones.filter((m) => (m?.title || "").trim()),
+            }
+          : {
             ...weddingDetails,
-            ...(weddingPortrait.trim()
-              ? { weddingPortrait: weddingPortrait.trim() }
+            ...((weddingPortrait || "").trim()
+              ? { weddingPortrait: (weddingPortrait || "").trim() }
               : {}),
-            weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
+            weddingEvents: weddingEvents.filter((ev) => (ev?.title || "").trim()),
           }),
-      ...(photoNotes.some((n) => n.trim())
-        ? { photoNotes: photoNotes.map((n) => n.trim()) }
+      ...(photoNotes.some((n) => (n || "").trim())
+        ? { photoNotes: photoNotes.map((n) => (n || "").trim()) }
         : {}),
     },
     views: 1,
@@ -2575,7 +2590,10 @@ export function CreateWizard({
                 )}
 
                 {template === "timeline" && (
-                  <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+                  <div
+                    id="timeline-milestones-section"
+                    className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4"
+                  >
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
                         4 Love Story Milestones
@@ -2585,42 +2603,71 @@ export function CreateWizard({
                         short title and a 1-line memory note.
                       </p>
                     </div>
-                    {milestones.map((m, i) => (
-                      <div
-                        key={i}
-                        className="rounded-xl border border-rose-200/80 bg-white/80 p-3"
-                      >
-                        <p className="mb-1.5 text-[11px] font-bold text-rose-700">
-                          Chapter #{i + 1}
-                        </p>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          <input
-                            type="text"
-                            aria-label={`Chapter ${i + 1} title`}
-                            value={m.title}
-                            onChange={(e) => {
-                              const next = [...milestones];
-                              next[i] = { ...next[i], title: e.target.value };
-                              setMilestones(next);
-                            }}
-                            placeholder="Title (e.g. First Meet)"
-                            className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
-                          />
-                          <input
-                            type="text"
-                            aria-label={`Chapter ${i + 1} note`}
-                            value={m.subtitle}
-                            onChange={(e) => {
-                              const next = [...milestones];
-                              next[i] = { ...next[i], subtitle: e.target.value };
-                              setMilestones(next);
-                            }}
-                            placeholder="Memory Note (e.g. A new beginning...)"
-                            className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
-                          />
+                    {milestones.map((m, i) => {
+                      const chapterThumb =
+                        photos[i] ||
+                        studioDemo.photos[i % Math.max(1, studioDemo.photos.length)];
+                      return (
+                        <div
+                          key={i}
+                          className="rounded-xl border border-rose-200/80 bg-white/80 p-3"
+                        >
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              {chapterThumb && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={chapterThumb}
+                                  alt={`Chapter ${i + 1} photo`}
+                                  className="h-9 w-9 rounded-lg border border-rose-200 object-cover"
+                                />
+                              )}
+                              <div>
+                                <p className="text-[11px] font-bold text-rose-700">
+                                  Chapter #{i + 1}
+                                </p>
+                                <p className="text-[10px] text-rose-950/60">
+                                  Hangs on rope with Photo #{i + 1}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => goToStep(3)}
+                              className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 transition hover:bg-rose-100"
+                            >
+                              Change Photo
+                            </button>
+                          </div>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <input
+                              type="text"
+                              aria-label={`Chapter ${i + 1} title`}
+                              value={m.title}
+                              onChange={(e) => {
+                                const next = [...milestones];
+                                next[i] = { ...next[i], title: e.target.value };
+                                setMilestones(next);
+                              }}
+                              placeholder="Title (e.g. First Meet)"
+                              className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
+                            />
+                            <input
+                              type="text"
+                              aria-label={`Chapter ${i + 1} note`}
+                              value={m.subtitle}
+                              onChange={(e) => {
+                                const next = [...milestones];
+                                next[i] = { ...next[i], subtitle: e.target.value };
+                                setMilestones(next);
+                              }}
+                              placeholder="Memory Note (e.g. A new beginning...)"
+                              className="min-h-[42px] rounded-xl border border-rose-200 bg-white px-3 text-sm"
+                            />
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
@@ -2779,6 +2826,18 @@ export function CreateWizard({
                 </div>
               )}
 
+              {template === "timeline" && (
+                <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-xs text-rose-900">
+                  <span className="font-bold">How photos map to your story:</span>{" "}
+                  Photos #1–#4 hang directly on your rope chapters (
+                  {milestones
+                    .slice(0, 4)
+                    .map((m, i) => `#${i + 1} ${m.title || `Chapter ${i + 1}`}`)
+                    .join(" • ")}
+                  ), and all uploaded photos roll through your 35mm filmstrips.
+                </div>
+              )}
+
               <div className="mt-7 space-y-6">
                 <label
                   htmlFor="photo-upload"
@@ -2874,6 +2933,11 @@ export function CreateWizard({
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
+                            {template === "timeline" && idx < 4 && (
+                              <span className="absolute bottom-1.5 left-1.5 right-1.5 truncate rounded-md bg-[#12070B]/85 px-2 py-0.5 text-center text-[10px] font-bold text-[#F7DDA1] backdrop-blur-sm">
+                                Ch. #{idx + 1}: {milestones[idx]?.title || `Chapter ${idx + 1}`}
+                              </span>
+                            )}
                           </div>
                           <input
                             type="text"

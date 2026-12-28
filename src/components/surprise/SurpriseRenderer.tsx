@@ -327,6 +327,7 @@ export function SurpriseRenderer({
         previewMode={previewMode}
         initialOpened={initialOpened}
         slug={slug}
+        onEditSection={onEditSection}
       />
     );
   }

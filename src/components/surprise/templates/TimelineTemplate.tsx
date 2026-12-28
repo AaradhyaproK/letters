@@ -23,6 +23,7 @@ import {
 import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
 import { downloadKeepsakeBookCard } from "@/lib/download-book-card";
 import { BASE_PRICE } from "@/lib/pricing";
+import type { GatewayEditSection } from "@/components/surprise/templates/RoyalGatewayTemplate";
 import { WebsiteData } from "@/types/website";
 
 const greatVibes = Great_Vibes({
@@ -90,6 +91,7 @@ interface TimelineTemplateProps {
   previewMode?: boolean;
   initialOpened?: boolean;
   slug?: string;
+  onEditSection?: (section: GatewayEditSection) => void;
 }
 
 export function TimelineTemplate({
@@ -98,6 +100,7 @@ export function TimelineTemplate({
   previewMode = false,
   initialOpened = false,
   slug = "demo-timeline",
+  onEditSection,
 }: TimelineTemplateProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
 
@@ -270,7 +273,24 @@ export function TimelineTemplate({
 
         {/* Hero Typography (Once Doors Open) */}
         {isOpened && (
-          <div className="relative z-10 flex min-h-screen flex-col items-center justify-between px-4 pb-12 pt-16 text-center sm:pt-20">
+          <div
+            onClick={onEditSection ? () => onEditSection("names") : undefined}
+            className={`relative z-10 flex min-h-screen flex-col items-center justify-between px-4 pb-12 pt-16 text-center sm:pt-20 ${
+              onEditSection ? "cursor-pointer" : ""
+            }`}
+          >
+            {onEditSection && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEditSection("names");
+                }}
+                className="absolute right-4 top-4 z-30 rounded-full border border-[#F7DDA1]/60 bg-[#1B0A10]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-md backdrop-blur-md transition hover:scale-105"
+              >
+                ✎ Edit Names &amp; Date
+              </button>
+            )}
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
@@ -461,7 +481,24 @@ export function TimelineTemplate({
             {(website.extraData?.voiceNoteUrl ||
               previewMode ||
               slug.startsWith("demo-")) && (
-              <div className="mx-auto max-w-2xl px-4">
+              <div
+                onClick={onEditSection ? () => onEditSection("voice") : undefined}
+                className={`mx-auto max-w-2xl px-4 ${
+                  onEditSection ? "relative cursor-pointer" : ""
+                }`}
+              >
+                {onEditSection && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEditSection("voice");
+                    }}
+                    className="mb-2 inline-flex items-center gap-1 rounded-full border border-[#F7DDA1]/60 bg-[#1B0A10]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-md"
+                  >
+                    ✎ Edit Voice Note
+                  </button>
+                )}
                 <VoiceNoteCard
                   url={
                     website.extraData?.voiceNoteUrl || "/audio/sampleaudio.mp3"
@@ -491,19 +528,29 @@ export function TimelineTemplate({
                   </h2>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (
-                      !isPlayingStory &&
-                      activeChapter >= chapters.length - 1
-                    ) {
-                      setActiveChapter(0);
-                    }
-                    setIsPlayingStory((v) => !v);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#C89238] via-[#F7DDA1] to-[#D49B42] px-5 py-2.5 text-xs font-extrabold text-[#2A0912] shadow-[0_0_24px_rgba(247,221,161,0.35)] transition hover:scale-105 active:scale-95"
-                >
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {onEditSection && (
+                    <button
+                      type="button"
+                      onClick={() => onEditSection("events")}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#F7DDA1]/60 bg-[#1B0A10]/90 px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-md"
+                    >
+                      ✎ Edit Chapters
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        !isPlayingStory &&
+                        activeChapter >= chapters.length - 1
+                      ) {
+                        setActiveChapter(0);
+                      }
+                      setIsPlayingStory((v) => !v);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#C89238] via-[#F7DDA1] to-[#D49B42] px-5 py-2.5 text-xs font-extrabold text-[#2A0912] shadow-[0_0_24px_rgba(247,221,161,0.35)] transition hover:scale-105 active:scale-95"
+                  >
                   {isPlayingStory ? (
                     <>
                       <Pause className="h-3.5 w-3.5" />
@@ -515,7 +562,8 @@ export function TimelineTemplate({
                       Play Story Reel
                     </>
                   )}
-                </button>
+                  </button>
+                </div>
               </div>
 
               {/* Edge-to-Edge Curved Golden Rope + Glowing Fairy Lights */}
@@ -639,6 +687,25 @@ export function TimelineTemplate({
                               <Icon className="h-2.5 w-2.5" />
                               {m.tag}
                             </span>
+                            {onEditSection && (
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEditSection("gallery");
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.stopPropagation();
+                                    onEditSection("gallery");
+                                  }
+                                }}
+                                className="absolute bottom-2 right-2 z-20 rounded-full border border-[#F7DDA1]/75 bg-[#12070B]/90 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-md transition hover:scale-105"
+                              >
+                                ✎ Change Photo
+                              </span>
+                            )}
                           </div>
                           <p
                             className={`mt-2.5 truncate text-center text-2xl font-normal leading-tight text-[#4E1818] ${greatVibes.className}`}
@@ -687,7 +754,26 @@ export function TimelineTemplate({
                 />
 
                 {/* Left Page: 1 or 2 Polaroid Photos */}
-                <div className="flex items-center justify-center gap-3 p-5 sm:p-7">
+                <div
+                  onClick={
+                    onEditSection ? () => onEditSection("gallery") : undefined
+                  }
+                  className={`relative flex items-center justify-center gap-3 p-5 sm:p-7 ${
+                    onEditSection ? "cursor-pointer hover:bg-[#EFE5D6]/60" : ""
+                  }`}
+                >
+                  {onEditSection && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEditSection("gallery");
+                      }}
+                      className="absolute left-4 top-4 z-20 rounded-full border border-[#9E1E2B]/30 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#9E1E2B] shadow-sm transition hover:scale-105"
+                    >
+                      ✎ Change Photo
+                    </button>
+                  )}
                   {website.photos.length >= 2 ? (
                     <>
                       <div className="w-1/2 -rotate-2 rounded-md border border-[#E6DAC8] bg-white p-2 pb-5 shadow-md transition-transform hover:rotate-0">
@@ -720,7 +806,26 @@ export function TimelineTemplate({
                 </div>
 
                 {/* Right Page: Handwritten Crimson Script Story Letter */}
-                <div className="flex flex-col items-center justify-center p-6 text-center sm:p-8">
+                <div
+                  onClick={
+                    onEditSection ? () => onEditSection("message") : undefined
+                  }
+                  className={`flex flex-col items-center justify-center p-6 text-center sm:p-8 ${
+                    onEditSection ? "cursor-pointer hover:bg-[#EFE5D6]/60" : ""
+                  }`}
+                >
+                  {onEditSection && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEditSection("message");
+                      }}
+                      className="mb-2 inline-flex items-center gap-1 rounded-full border border-[#9E1E2B]/30 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#9E1E2B] shadow-sm"
+                    >
+                      ✎ Edit Letter
+                    </button>
+                  )}
                   <p
                     className={`text-2xl text-[#9E1E2B]/85 ${greatVibes.className}`}
                   >
@@ -853,6 +958,15 @@ export function TimelineTemplate({
                     >
                       Captured on Celluloid ({website.photos.length} Frames)
                     </h3>
+                    {onEditSection && (
+                      <button
+                        type="button"
+                        onClick={() => onEditSection("gallery")}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#F7DDA1]/60 bg-[#1B0A10]/90 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F7DDA1] shadow-md transition hover:scale-105"
+                      >
+                        ✎ Change Filmstrip Photos
+                      </button>
+                    )}
                   </div>
 
                   {/* 1. Horizontal Auto-Scrolling 35mm Filmstrip */}
@@ -891,7 +1005,16 @@ export function TimelineTemplate({
                                 <span>KODAK 400TX</span>
                                 <span>0{realIdx + 1}A</span>
                               </div>
-                              <div className="aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-black bg-black">
+                              <div
+                                onClick={
+                                  onEditSection
+                                    ? () => onEditSection("gallery")
+                                    : undefined
+                                }
+                                className={`aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-black bg-black ${
+                                  onEditSection ? "cursor-pointer" : ""
+                                }`}
+                              >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={photo}
