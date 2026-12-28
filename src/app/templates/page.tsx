@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Check, Eye, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { TemplatesCatalog } from "@/components/templates/TemplatesCatalog";
 import { TEMPLATES } from "@/lib/constants";
 import {
   DIGITAL_RETURN_POLICY,
@@ -120,76 +120,7 @@ export default function TemplatesPage() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {TEMPLATES.map((tpl, idx) => (
-            <article
-              key={tpl.id}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-[#E8DAD0] bg-white shadow-lg shadow-[#4E1818]/5 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-[#4E1818]/10"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F5EFE6]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={tpl.previewImage}
-                  alt={`${tpl.name} personalised gift website preview`}
-                  width={900}
-                  height={560}
-                  fetchPriority={idx === 0 ? "high" : "auto"}
-                  loading={idx > 2 ? "lazy" : "eager"}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                <span className="absolute left-4 top-4 rounded-full bg-[#FAF6F0]/95 px-3 py-1 text-xs font-bold text-[#5E1423] shadow-sm">
-                  {tpl.badge}
-                </span>
-                <div className="absolute bottom-3 left-4 right-4 text-white">
-                  <h2 className="font-serif text-2xl font-bold">{tpl.name}</h2>
-                  <p className="text-xs text-white/85">{tpl.tagline}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <p className="text-sm leading-relaxed text-[#2A1118]/75">
-                    {tpl.description}
-                  </p>
-                  <ul className="mt-4 space-y-2 text-xs font-medium text-[#2A1118]/80">
-                    {tpl.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2">
-                        <Check className="h-4 w-4 shrink-0 text-[#7A1830]" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 space-y-2.5">
-                  <div className="flex items-center gap-3">
-                    <Link
-                      href={`/s/${tpl.demoSlug}`}
-                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DFCFC3] bg-[#FAF6F0] px-4 py-2.5 text-sm font-semibold text-[#4E1818] transition-colors hover:bg-[#F1E6DB]"
-                    >
-                      <Eye className="h-4 w-4" />
-                      Live Demo
-                    </Link>
-                    <Link
-                      href={`/create/${tpl.id}`}
-                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-romantic px-4 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md shadow-[#4E1818]/20 transition-transform hover:scale-[1.02]"
-                    >
-                      Create This
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                  <Link
-                    href={`/templates/${tpl.id}`}
-                    className="block text-center text-xs font-semibold text-[#7A1830] hover:underline"
-                  >
-                    Read {tpl.name} guide &amp; FAQs →
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <TemplatesCatalog />
       </main>
 
       <Footer />

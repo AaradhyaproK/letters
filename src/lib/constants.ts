@@ -45,7 +45,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-indigo-950 via-blue-900 to-amber-600",
     accentColor: "#18224e",
     demoSlug: "demo-ram-mandir",
-    previewImage: "/images/ram-mandir/ayodhya-share.webp",
+    previewImage: "/images/ram-mandir/ram-mandir-thumbnail.webp",
     features: [
       "Cinematic Ayodhya temple reveal",
       "Gold scratch card, countdown and ceremony schedule",
@@ -71,19 +71,19 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "birthday",
-    name: "Birthday Surprise",
-    tagline: "Blow out candles & light 5 wish lanterns",
+    name: "Northern Lights Royal Birthday",
+    tagline: "3D aurora palace doors, wish lanterns & royal cake",
     description:
-      "A candlelit birthday celebration where your partner taps to blow out the cake candles for confetti, lights 5 personal wish lanterns, and unlocks your birthday keepsake card.",
-    badge: "Bestseller",
-    gradient: "from-purple-500 via-pink-500 to-rose-500",
-    accentColor: "#9333ea",
+      "Opens with 3D celestial aurora palace doors onto swirling Northern Lights, floating golden sky lanterns, a candlelit midnight-velvet birthday cake you can blow out, 5 interactive wish lanterns, and a downloadable keepsake card.",
+    badge: "Royal Aurora",
+    gradient: "from-emerald-500 via-teal-600 to-indigo-900",
+    accentColor: "#10b981",
     demoSlug: "demo-birthday",
-    previewImage: "/images/editorial/birthday-cake-editorial.webp",
+    previewImage: "/images/birthday/aurora-hero-desktop.webp",
     features: [
-      "Interactive tap-to-blow cake candles",
-      "Birthday wish celebration reveal",
-      "Polaroid memory wall",
+      "3D Aurora palace doors & floating lanterns",
+      "Blow-out-candles royal Northern Lights cake",
+      "5 interactive wish lanterns & keepsake card",
     ],
   },
   {

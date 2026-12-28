@@ -185,10 +185,26 @@ export function CreateWizard({
   const isWedding = isWeddingTemplate(template);
   const isRamMandir = template === "ram-mandir";
   const isTempleStudio = template === "kedarnath" || isRamMandir;
-  const hasStudio = template === "royal-gateway" || isTempleStudio;
+  const isBirthdayStudio = template === "birthday";
+  const hasStudio = template === "royal-gateway" || isTempleStudio || isBirthdayStudio;
   const isSideBySide = hasStudio && step >= 2;
-  const weddingTitle = isRamMandir ? "Ram Mandir Wedding" : isTempleStudio ? "Kedarnath Wedding" : "Royal Wedding";
-  const studioDemo = DEMO_WEBSITES[isRamMandir ? "demo-ram-mandir" : isTempleStudio ? "demo-kedarnath" : "demo-gateway"];
+  const weddingTitle = isBirthdayStudio
+    ? "Northern Lights Birthday"
+    : isRamMandir
+      ? "Ram Mandir Wedding"
+      : isTempleStudio
+        ? "Kedarnath Wedding"
+        : "Royal Wedding";
+  const studioDemo =
+    DEMO_WEBSITES[
+      isBirthdayStudio
+        ? "demo-birthday"
+        : isRamMandir
+          ? "demo-ram-mandir"
+          : isTempleStudio
+            ? "demo-kedarnath"
+            : "demo-gateway"
+    ];
 
   useEffect(() => {
     if (!isSideBySide) return;
@@ -434,10 +450,10 @@ export function CreateWizard({
     if (!senderName || senderName === previous?.names.sender) setSenderName(studioDemo.names.sender);
     if (!partnerName || partnerName === previous?.names.partner) setPartnerName(studioDemo.names.partner);
     if (!message || message === previous?.message) setMessage(studioDemo.message);
-    if (!specialDate || specialDate === previous?.specialDate.split("|")[0]) {
-      const [date, occasion] = studioDemo.specialDate.split("|");
-      setSpecialDate(date);
-      setSpecialDayType(occasion);
+    if (!specialDate || specialDate === (previous?.specialDate || "").split("|")[0]) {
+      const [date, occasion] = (studioDemo.specialDate || "").split("|");
+      setSpecialDate(date || "");
+      setSpecialDayType(occasion || "");
     }
     if (!previous) {
       loadWeddingDetails(studioDemo.extraData ?? {});
@@ -1595,7 +1611,9 @@ export function CreateWizard({
       names: "sender-name",
       message: "love-message",
       couple: "groom-parents",
-      events: "wedding-events-section",
+      events: isBirthdayStudio
+        ? "birthday-wishes-section"
+        : "wedding-events-section",
       venue: "wedding-venue",
       rsvp: "wedding-rsvp",
     };
@@ -1612,16 +1630,25 @@ export function CreateWizard({
     },
     message: message.trim() || studioDemo.message,
     specialDate: specialDate
-      ? `${specialDate}|${specialDayType.trim() || "Shubh Vivah"}`
+      ? `${specialDate}|${(specialDayType || "").trim() || (isBirthdayStudio ? "Birthday" : "Shubh Vivah")}`
       : isTempleStudio ? "" : studioDemo.specialDate,
     photos: photos.length || isTempleStudio ? photos : studioDemo.photos,
     music: "none",
     password: null,
     extraData: {
       ...(voiceNoteUrl.trim() ? { voiceNoteUrl: voiceNoteUrl.trim() } : {}),
-      ...weddingDetails,
-      ...(weddingPortrait.trim() ? { weddingPortrait: weddingPortrait.trim() } : {}),
-      weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
+      ...(isBirthdayStudio
+        ? {
+            birthdayAge: birthdayAge.trim(),
+            birthdayWishes: birthdayWishes.filter((w) => w.label.trim()),
+          }
+        : {
+            ...weddingDetails,
+            ...(weddingPortrait.trim()
+              ? { weddingPortrait: weddingPortrait.trim() }
+              : {}),
+            weddingEvents: weddingEvents.filter((ev) => ev.title.trim()),
+          }),
       ...(photoNotes.some((n) => n.trim())
         ? { photoNotes: photoNotes.map((n) => n.trim()) }
         : {}),
@@ -2466,7 +2493,7 @@ export function CreateWizard({
                         className="min-h-[48px] w-full rounded-xl border border-purple-200 bg-white px-4 text-rose-950 outline-none focus:border-purple-500"
                       />
                     </div>
-                    <div>
+                    <div id="birthday-wishes-section">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-purple-700">
