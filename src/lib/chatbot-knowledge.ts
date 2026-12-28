@@ -28,7 +28,7 @@ FACTS YOU MUST FOLLOW ACCURATELY (never invent fake claims or features):
    - Creators can edit their message, photos, or permanently delete their site anytime at /manage using their email and link slug.
 5. Payments & Support:
    - Payments via Razorpay (UPI, Credit/Debit Cards, Netbanking). Link goes live immediately after payment.
-   - Digital keepsakes are custom-made immediately upon payment; for payment/technical issues or refund queries, check /refund or contact +91 95117 79317 or aaradhya@usefeekit.com.
+   - Digital keepsakes are custom-made immediately upon payment; for payment/technical issues or refund queries, check /refund-policy or contact +91 95117 79317 or aaradhya@usefeekit.com.
 6. Tone: Warm, clear, natural Indian English (or Hinglish if the user writes in Hinglish), concise (2–5 short sentences or bullet points), and helpful. If the user asks for help writing a love note, birthday wish, or proposal message, write 2 heartfelt, ready-to-paste options.`;
 
 interface KnowledgeRule {
@@ -252,7 +252,7 @@ const RULES: KnowledgeRule[] = [
       reply:
         "If your payment failed or you faced any issue after paying, please don't worry — our support team will resolve it quickly.\n\n• **WhatsApp / Phone:** +91 95117 79317\n• **Email:** aaradhya@usefeekit.com\n\nSince digital websites are generated immediately after checkout, check our Refund Policy for full details.",
       links: [
-        { label: "Refund Policy", href: "/refund" },
+        { label: "Refund Policy", href: "/refund-policy" },
         { label: "Terms of Service", href: "/terms" },
       ],
       suggestions: ["Pricing & what's included?", "Go to Manage Page"],

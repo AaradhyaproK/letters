@@ -100,7 +100,7 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
       {
         heading: "Simple One-Time Pricing With Full Privacy Control",
         paragraphs: [
-          "Every LoveLink starts at ₹49 one-time — no monthly subscriptions or hidden renewal charges. The base plan includes 5 photos, your 60-second voice recording, and 3 downloadable QR cards. Need more space for wedding and family photos? Expand up to 20 photos in +₹10 packs of 5.",
+          "Personal keepsakes start at ₹49 one-time — no monthly subscriptions or hidden renewal charges. The base plan includes 5 photos, your 60-second voice recording, and 3 downloadable QR cards. Need more space for wedding and family photos? Expand up to 20 photos in +₹10 packs of 5.",
           "You can also personalise the web address (for example /s/for-my-wife) for +₹10, or protect the entire page with a secret passcode for +₹10. Every customer page is marked noindex, nofollow, and you can edit photos or delete the site anytime from /manage.",
         ],
       },
@@ -281,7 +281,7 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
     breadcrumbLabel: "Digital Wedding Invitation India",
     title: "Royal Indian Wedding Invitation Website with RSVP & QR | LoveLink",
     description:
-      "Create a royal digital wedding invitation in India with Haldi, Sangeet, Shubh Vivah/Nikah schedule, Google Maps venue, WhatsApp RSVP, and QR card from ₹49.",
+      "Create a royal digital wedding invitation in India with Haldi, Sangeet, Shubh Vivah/Nikah schedule, Google Maps venue, WhatsApp RSVP, and QR card from ₹199.",
     eyebrow: "Shubh Vivah • Nikah • Engagement • Reception",
     h1: "Royal Digital Wedding Invitation in India With Schedule, Map & RSVP",
     intro:
@@ -342,7 +342,7 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
         heading: "Why ₹49 Feels Worth Far More Than Store-Bought Gifts",
         paragraphs: [
           "Most gifts under ₹100 look generic because anyone could buy the same item. LoveLink is different because the emotional value comes from you — your inside jokes, your chosen photographs, and a 60-second recording of your voice.",
-          "Every ₹49 base order includes your choice of 6 interactive templates (Proposal, Birthday, Flip-Page Album, Reasons Love Jar, Story Timeline, or Wedding Invite), up to 5 photos, your voice note, and 3 downloadable PNG QR keepsake cards.",
+          "Every ₹49 personal keepsake order includes your choice of 5 interactive templates (Proposal, Birthday, Flip-Page Album, Reasons Love Jar, or Story Timeline), up to 5 photos, your voice note, and 3 downloadable PNG QR keepsake cards.",
         ],
       },
       {
@@ -365,8 +365,8 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
         a: "No. ₹49 covers one complete keepsake website with 5 photos, 60s voice note, and 3 PNG QR cards. Add-ons (+₹10 custom link, +₹10 password lock, +₹10 per 5 extra photos) are completely optional.",
       },
       {
-        q: "Are all 6 templates available at ₹49?",
-        a: "Yes! Every one of our 6 templates starts at ₹49.",
+        q: "Which templates are available at ₹49?",
+        a: "The five personal keepsake templates start at ₹49. Wedding invitation templates start at ₹199.",
       },
       {
         q: "Can I preview my gift before paying ₹49?",

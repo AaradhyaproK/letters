@@ -3,6 +3,11 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["firebase-admin", "razorpay"],
   },
+  async redirects() {
+    return [
+      { source: "/refund", destination: "/refund-policy", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {
