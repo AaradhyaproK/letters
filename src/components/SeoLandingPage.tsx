@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BASE_PRICE, isWeddingTemplate, WEDDING_BASE_PRICE } from "@/lib/pricing";
 import { ArrowRight, Check, Eye, Mic, QrCode, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -17,8 +18,7 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
   const secondaryTpl =
     TEMPLATES.find((t) => t.id === config.secondaryTemplate) || TEMPLATES[1];
   const canonicalUrl = `https://www.lovelink.in/${config.slug}`;
-  const isWedding = config.primaryTemplate === "wedding";
-  const basePrice = isWedding ? 199 : 49;
+  const basePrice = isWeddingTemplate(primaryTpl.id) ? WEDDING_BASE_PRICE : BASE_PRICE;
 
   const jsonLd = {
     "@context": "https://schema.org",

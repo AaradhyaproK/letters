@@ -38,12 +38,28 @@ test("refund links resolve to the canonical page and legacy URL redirects", asyn
   });
 });
 
-test("the unrelated keepsake image is not preloaded site-wide", () => {
+test("the homepage prioritises only the selected preview and skips the demo iframe", () => {
   const root = source("src/app/layout.tsx");
   const home = source("src/app/page.tsx");
-  assert.doesNotMatch(root, /keepsake-spread\.webp/);
-  assert.match(home, /src="\/images\/editorial\/keepsake-spread\.webp"/);
-  assert.match(home, /fetchPriority="high"/);
+  const hero = source("src/components/landing/HeroPhonePreview.tsx");
+  assert.doesNotMatch(root + home, /keepsake-spread\.webp/);
+  assert.match(home, /<HeroPhonePreview/);
+  assert.match(hero, /priority=\{active === 0\}/);
+  assert.doesNotMatch(hero, /<iframe/);
+  for (const image of hero.matchAll(/(?:cover|photo): "([^"]+)"/g)) {
+    assert.ok(existsSync(new URL("../public" + image[1], import.meta.url)), image[1]);
+  }
+});
+
+test("home and catalogue use the checkout prices and per-template URLs", () => {
+  for (const path of ["src/app/page.tsx", "src/app/templates/page.tsx"]) {
+    const page = source(path);
+    assert.match(page, /mainEntity: templateList\(/);
+    assert.doesNotMatch(page, /price: "(49|59|69)"/);
+  }
+  const list = source("src/lib/template-list.ts");
+  assert.match(list, /isWeddingTemplate\(template.id\) \? WEDDING_BASE_PRICE : BASE_PRICE/);
+  assert.match(list, /"\/templates\/" \+ template.id/);
 });
 
 test("private user surprise pages retain noindex and nofollow", () => {

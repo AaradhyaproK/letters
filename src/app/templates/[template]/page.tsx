@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, Eye, Mic, QrCode, ShieldCheck } from "lucide-react";
 import { TEMPLATES } from "@/lib/constants";
 import { BASE_PRICE, isWeddingTemplate, WEDDING_BASE_PRICE } from "@/lib/pricing";
+import { templateShareImage } from "@/lib/template-list";
 import { TEMPLATE_SEO_CONTENT } from "@/lib/template-seo";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -43,9 +44,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
       locale: "en_IN",
       images: [
         {
-          url: tpl.previewImage,
-          width: 1200,
-          height: 750,
+          url: templateShareImage(tpl),
           alt: `${tpl.name} — ${seo.h1}`,
         },
       ],
@@ -54,7 +53,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
       card: "summary_large_image",
       title: seo.title,
       description: seo.description,
-      images: [tpl.previewImage],
+      images: [templateShareImage(tpl)],
     },
   };
 }

@@ -1,4 +1,5 @@
 import { PricingPlan, TemplateMeta, WebsiteData } from "@/types/website";
+import { BASE_PRICE, WEDDING_BASE_PRICE, PASSWORD_LOCK_FEE } from "./pricing";
 
 export const TEMPLATES: TemplateMeta[] = [
   {
@@ -7,7 +8,7 @@ export const TEMPLATES: TemplateMeta[] = [
     tagline: "3D peacock palace doors, sunset hero & gold scratch date",
     description:
       "An extraordinary 3D Rajasthani palace invitation: tap the brass seal to swing open carved peacock doors onto a golden palace sky, rotating indigo mandalas, 4-arch countdown, gold Save-the-Date scratch card, and hanging scroll festivities.",
-    badge: "Viral 3D Edition",
+    badge: "3D Palace",
     gradient: "from-indigo-900 via-amber-700 to-rose-900",
     accentColor: "#1e3a5f",
     demoSlug: "demo-gateway",
@@ -58,7 +59,7 @@ export const TEMPLATES: TemplateMeta[] = [
     tagline: "Playful & unforgettable proposal",
     description:
       "Opens as a wax-sealed letter, reveals your open-book photo spread and personal note, and ends with a \"Yes, I Do\" button alongside a playful \"Maybe...?\" button that dodges their tap.",
-    badge: "Most Viral",
+    badge: "Proposal",
     gradient: "from-rose-500 via-pink-500 to-red-500",
     accentColor: "#e11d48",
     demoSlug: "demo-proposal",
@@ -217,6 +218,17 @@ export const DEMO_PHOTOS = [
   "/images/editorial/envelope-note.webp",
 ];
 
+// Roll the sample ceremonies together, well before the first celebration.
+// Customer invitations use their saved dates, never these sample years.
+function nextDemoYear(month: number) {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  return Date.UTC(year, month - 1, 18) > now.getTime() + 14 * 86400000 ? year : year + 1;
+}
+
+const palaceYear = nextDemoYear(2);
+const templeYear = nextDemoYear(6);
+
 export const DEMO_WEBSITES: Record<string, WebsiteData> = {
   "demo-proposal": {
     slug: "demo-proposal",
@@ -348,7 +360,7 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     names: { sender: "Arjun", partner: "Kavya" },
     message:
       "Two families, one sacred promise, and a lifetime of togetherness. With joy in our hearts and the blessings of our elders, we warmly invite you to grace our wedding celebrations with your presence.",
-    specialDate: "2027-02-18",
+    specialDate: `${palaceYear}-02-18`,
     photos: [
       "/images/wedding/couple-portrait-garden.webp",
       "/images/wedding/wedding-couple.webp",
@@ -381,28 +393,28 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
       weddingEvents: [
         {
           title: "Haldi & Chooda",
-          date: "17 Feb 2027 • Morning",
+          date: `17 Feb ${palaceYear} • Morning`,
           time: "10:30 AM – 1:30 PM",
           venue: "Lily Pond Courtyard",
           dressCode: "Shades of Marigold & Ivory",
         },
         {
           title: "Mehendi & Sangeet Night",
-          date: "17 Feb 2027 • Evening",
+          date: `17 Feb ${palaceYear} • Evening`,
           time: "7:00 PM Onwards",
           venue: "Durbar Royal Ballroom",
           dressCode: "Indo-Western & Emerald Green",
         },
         {
           title: "Baraat & Shubh Pheras",
-          date: "18 Feb 2027 • Auspicious Muhurat",
+          date: `18 Feb ${palaceYear} • Auspicious Muhurat`,
           time: "4:30 PM Baraat • 6:15 PM Pheras",
           venue: "Lotus Mandap, Lakefront",
           dressCode: "Traditional Crimson, Gold & Pastels",
         },
         {
           title: "Grand Royal Reception",
-          date: "18 Feb 2027 • Night",
+          date: `18 Feb ${palaceYear} • Night`,
           time: "8:30 PM Onwards",
           venue: "Mewar Imperial Hall",
           dressCode: "Evening Silk & Sherwani",
@@ -682,7 +694,7 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
     names: { sender: "Aarav", partner: "Meera" },
     message:
       "With the blessings of Mahadev and our families, we invite you to join us in the mountains. Come for the songs, the seven steps around the sacred fire and the first meal we share as husband and wife.",
-    specialDate: "2027-06-18|Shubh Vivah",
+    specialDate: `${templeYear}-06-18|Shubh Vivah`,
     photos: [
       "/images/kedarnath/mehendi.webp",
       "/images/wedding/royal-rings-invitation.webp",
@@ -709,21 +721,21 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
       photoNotes: ["Mehendi & marigolds", "Our rings", "Our mountain mandap"],
       weddingPortrait: "/images/kedarnath/kedarnath-couple-portrait.webp",
       weddingEvents: [
-        { title: "Haldi", date: "2027-06-17", time: "10:00", venue: "Garden Terrace", dressCode: "Marigold & ivory" },
-        { title: "Mehendi", date: "2027-06-17", time: "14:30", venue: "Courtyard Pavilion", dressCode: "Sage green & florals" },
-        { title: "Sangeet", date: "2027-06-17", time: "18:30", venue: "Pine Hall", dressCode: "Midnight blue & gold" },
-        { title: "Shubh Vivah", date: "2027-06-18", time: "09:30", venue: "Mandakini Courtyard", dressCode: "Traditional Indian attire" },
-        { title: "Reception", date: "2027-06-18", time: "18:00", venue: "Pine Hall", dressCode: "Festive evening wear" },
+        { title: "Haldi", date: `${templeYear}-06-17`, time: "10:00", venue: "Garden Terrace", dressCode: "Marigold & ivory" },
+        { title: "Mehendi", date: `${templeYear}-06-17`, time: "14:30", venue: "Courtyard Pavilion", dressCode: "Sage green & florals" },
+        { title: "Sangeet", date: `${templeYear}-06-17`, time: "18:30", venue: "Pine Hall", dressCode: "Midnight blue & gold" },
+        { title: "Shubh Vivah", date: `${templeYear}-06-18`, time: "09:30", venue: "Mandakini Courtyard", dressCode: "Traditional Indian attire" },
+        { title: "Reception", date: `${templeYear}-06-18`, time: "18:00", venue: "Pine Hall", dressCode: "Festive evening wear" },
       ],
     },
   },
   "demo-gateway": {
     slug: "demo-gateway",
     template: "royal-gateway",
-    names: { sender: "Rahul", partner: "Priya" },
+    names: { sender: "Arjun", partner: "Kavya" },
     message:
       "Together with our families, we joyfully invite you to witness the beginning of our forever beneath the golden skies of Udaipur — celebrating love, traditions, music, and blessings.",
-    specialDate: "2026-12-18|Shubh Vivah",
+    specialDate: `${palaceYear}-02-18|Shubh Vivah`,
     photos: [
       "/images/wedding/couple-portrait-garden.webp",
       "/images/wedding/royal-rings-invitation.webp",
@@ -761,35 +773,35 @@ export const DEMO_WEBSITES: Record<string, WebsiteData> = {
       weddingEvents: [
         {
           title: "Haldi",
-          date: "2026-12-16",
+          date: `${palaceYear}-02-16`,
           time: "11:00",
           venue: "Zenana Mahal Courtyard",
           dressCode: "Sunlit Yellow & Florals",
         },
         {
           title: "Mehendi",
-          date: "2026-12-16",
+          date: `${palaceYear}-02-16`,
           time: "16:30",
           venue: "Champa Bagh Terrace",
           dressCode: "Emerald Green & Festive",
         },
         {
           title: "Sangeet",
-          date: "2026-12-17",
+          date: `${palaceYear}-02-17`,
           time: "19:30",
           venue: "Darbar Hall Lawns",
           dressCode: "Midnight Indigo & Gold",
         },
         {
           title: "Shubh Vivah",
-          date: "2026-12-18",
+          date: `${palaceYear}-02-18`,
           time: "18:30",
           venue: "Jagmandir Island Palace",
           dressCode: "Royal Indian Heritage",
         },
         {
           title: "Reception",
-          date: "2026-12-19",
+          date: `${palaceYear}-02-19`,
           time: "20:00",
           venue: "Crystal Gallery Banquet",
           dressCode: "Black Tie / Royal Ethnic",
@@ -829,23 +841,31 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    q: "What exactly do I get for ₹49?",
-    a: "You get one private, interactive keepsake website using your choice of template, up to 5 photos (with optional +₹10 packs for up to 20 photos), a 60-second recorded voice note, an instant shareable link, and 3 downloadable PNG QR keepsake cards.",
+    q: `What does a ₹${BASE_PRICE} gift include?`,
+    a: "Choose a birthday wish, proposal, timeline, love notes or photo album. Add up to 5 photos and a 60-second voice note. You get a shareable link and 3 downloadable QR cards.",
+  },
+  {
+    q: "How much does a digital wedding invitation cost?",
+    a: `Wedding invitations start at ₹${WEDDING_BASE_PRICE} per link. Pick Royal Gateway Palace, Kedarnath, Ram Mandir or the classic Royal Wedding Invite. Add ceremony times, directions and WhatsApp RSVP, then share the same link with your guests.`,
+  },
+  {
+    q: "How do I send birthday wishes or a proposal on WhatsApp?",
+    a: "Try a demo first. Choose your design, add names, photos and a message, then check your preview. After payment, copy the link and paste it into a WhatsApp chat. The recipient opens it in a browser.",
   },
   {
     q: "Do you print or deliver the QR card to my address?",
-    a: "No — LoveLink is 100% digital with instant delivery. Right after payment, you can download high-resolution PNG QR cards and photo spreads to share on WhatsApp or print locally and tuck into flowers or a gift box.",
+    a: "LoveLink delivers digital files only. Right after payment, you can download high-resolution PNG QR cards and photo spreads to share on WhatsApp or print locally and tuck into flowers or a gift box.",
   },
   {
-    q: "Is sharing the link private, or should I add the ₹10 Password Lock?",
-    a: "Your page is unlisted and excluded from Google search, so only people with the link can open it. However, anyone who receives or forwards the link can view it — add the ₹10 Secret Password Lock if you want a passkey required before your partner can open the site.",
+    q: `Who can open my link? What does the ₹${PASSWORD_LOCK_FEE} password do?`,
+    a: "Your page is unlisted. Anyone with the link can open it, including people who receive a forwarded message. Add a password if you want guests to enter a code first.",
   },
   {
     q: "Can I edit my website or switch templates after paying?",
-    a: "Each ₹49–₹69 purchase creates one website with one chosen template. You can edit your text, photos, and voice note (or permanently delete your page and media) anytime via your private edit link or /manage.",
+    a: "Each purchase creates one website with one chosen template. You can edit your text, photos, and voice note (or permanently delete your page and media) anytime via your private edit link or /manage.",
   },
   {
     q: "Can I add a personal voice note and downloadable QR card?",
-    a: "Yes! Every order includes a real-time recorded personal voice note that plays right inside your page, plus 3 high-resolution PNG QR keepsake cards you can download immediately after checkout.",
+    a: "Yes. Add a voice recording of up to 60 seconds to your invitation or gift. Download your QR cards after checkout to print or share.",
   },
 ];

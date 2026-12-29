@@ -20,8 +20,7 @@ export function Footer() {
               <span>LoveLink</span>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[#2A1118]/65">
-              Personalised digital love-letter websites, 60-second voice notes,
-              royal wedding invites, and printable QR keepsake cards.
+              Personalised wedding invitations, birthday wishes and proposals you can share on WhatsApp.
             </p>
           </div>
 
@@ -73,7 +72,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/#pricing" className="hover:text-rose-700">
-                  Pricing (From ₹49)
+                  View pricing
                 </Link>
               </li>
               <li>

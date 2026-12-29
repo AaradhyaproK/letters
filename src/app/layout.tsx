@@ -27,9 +27,9 @@ const dancingScript = Dancing_Script({
 
 const SITE_URL = "https://www.lovelink.in";
 const DEFAULT_TITLE =
-  "Personalised Gift Website for Girlfriend & Wife | LoveLink";
+  "Wedding Invitations, Birthday Wishes & Proposals | LoveLink";
 const DEFAULT_DESCRIPTION =
-  "Make a private love-letter website with your photos and 60-second voice note, plus a printable QR card. Starts at ₹49, no subscription.";
+  "Create a wedding invitation, birthday surprise or proposal with photos and a voice note. Share it on WhatsApp.";
 
 export const metadata: Metadata = {
   title: {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
         url: "/images/og-cover.webp",
         width: 1200,
         height: 630,
-        alt: "LoveLink Personalised Love Gift Website with Voice Note and QR Card",
+        alt: "LoveLink digital invitations and personalised gifts",
       },
     ],
   },

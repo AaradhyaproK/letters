@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BASE_PRICE, WEDDING_BASE_PRICE } from "@/lib/pricing";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -610,7 +611,7 @@ export function SurpriseRenderer({
               href="/create/royal-gateway"
               className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#1A2E5A] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-[#E5BE67]/50 transition-transform hover:scale-[1.03]"
             >
-              Use This Template →
+              Create invite · ₹{WEDDING_BASE_PRICE} →
             </Link>
           </div>
         )}
@@ -1069,19 +1070,7 @@ export function SurpriseRenderer({
             href={`/create/${website.template}`}
             className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-white/20 transition-transform hover:scale-[1.03]"
           >
-            Use This Template →
-          </Link>
-        </div>
-      )}
-
-      {/* Single Floating CTA on Standalone Demo Pages */}
-      {!previewMode && slug.startsWith("demo-") && (
-        <div className="pointer-events-none fixed bottom-5 right-5 z-50">
-          <Link
-            href={`/create/${website.template}`}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#4E1818] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] shadow-xl ring-1 ring-white/20 transition-transform hover:scale-[1.03]"
-          >
-            Use This Template →
+            Use this design · ₹{isWedding ? WEDDING_BASE_PRICE : BASE_PRICE} →
           </Link>
         </div>
       )}

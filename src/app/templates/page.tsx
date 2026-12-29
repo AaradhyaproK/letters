@@ -6,15 +6,13 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TemplatesCatalog } from "@/components/templates/TemplatesCatalog";
 import { TEMPLATES } from "@/lib/constants";
-import {
-  DIGITAL_RETURN_POLICY,
-  DIGITAL_SHIPPING_DETAILS,
-} from "@/lib/schema-offers";
+import { templateList } from "@/lib/template-list";
+import { BASE_PRICE, WEDDING_BASE_PRICE } from "@/lib/pricing";
 
 const TITLE =
   `${TEMPLATES.length} Personalised Gift & Wedding Website Templates | LoveLink`;
 const DESCRIPTION =
-  "Preview the Kedarnath and Royal Gateway wedding invitations, birthday surprises, proposals, photo albums and other personalised LoveLink templates. From ₹49.";
+  `Compare wedding invitation templates from ₹${WEDDING_BASE_PRICE} and birthday, proposal and anniversary gifts from ₹${BASE_PRICE}. Try every demo before you choose.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -47,43 +45,11 @@ export const metadata: Metadata = {
 export default function TemplatesPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: "LoveLink Personalised Gift & Wedding Templates",
+    "@type": "CollectionPage",
+    name: TITLE,
     description: DESCRIPTION,
-    image: "https://www.lovelink.in/images/og-cover.webp",
-    brand: { "@type": "Brand", name: "LoveLink" },
-    offers: [
-      {
-        "@type": "Offer",
-        name: "Base LoveLink Template",
-        price: "49",
-        priceCurrency: "INR",
-        availability: "https://schema.org/InStock",
-        url: "https://www.lovelink.in/create",
-        shippingDetails: DIGITAL_SHIPPING_DETAILS,
-        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
-      },
-      {
-        "@type": "Offer",
-        name: "Template + Custom Link or Password Lock",
-        price: "59",
-        priceCurrency: "INR",
-        availability: "https://schema.org/InStock",
-        url: "https://www.lovelink.in/create",
-        shippingDetails: DIGITAL_SHIPPING_DETAILS,
-        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
-      },
-      {
-        "@type": "Offer",
-        name: "Template Complete (Custom Link + Password Lock)",
-        price: "69",
-        priceCurrency: "INR",
-        availability: "https://schema.org/InStock",
-        url: "https://www.lovelink.in/create",
-        shippingDetails: DIGITAL_SHIPPING_DETAILS,
-        hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
-      },
-    ],
+    url: "https://www.lovelink.in/templates",
+    mainEntity: templateList(TEMPLATES),
   };
 
   return (
@@ -108,15 +74,11 @@ export default function TemplatesPage() {
             {TEMPLATES.length} Interactive Gift &amp; Wedding Experiences
           </div>
           <h1 className="font-serif text-3xl font-bold text-[#2A1118] sm:text-5xl">
-            Every{" "}
-            <span className="inline-block px-1.5 -mx-1.5 pb-1 italic text-gradient-romantic">
-              Heartfelt Story
-            </span>{" "}
-            Deserves Its Own Stage
+            Wedding invitations &amp; digital gifts
           </h1>
           <p className="mt-3 text-sm text-[#2A1118]/75 sm:text-base">
-            Give your raw thoughts, favourite photos, and 60-second voice note a
-            quiet, unforgettable home. Preview any live demo before you create.
+            Preview any design for free. Wedding invitations start at ₹{WEDDING_BASE_PRICE}.
+            Birthday wishes, proposals and photo gifts start at ₹{BASE_PRICE}.
           </p>
         </div>
 
