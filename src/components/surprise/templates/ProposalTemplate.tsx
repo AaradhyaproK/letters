@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { VoiceNoteCard } from "@/components/surprise/VoiceNoteCard";
+import { formatSpecialDate } from "@/lib/date";
 import { downloadKeepsakeBookCard } from "@/lib/download-book-card";
 import { BASE_PRICE } from "@/lib/pricing";
 import type { GatewayEditSection } from "@/components/surprise/templates/RoyalGatewayTemplate";
@@ -90,6 +91,8 @@ export function ProposalTemplate({
     website.photos[0] || "/images/demo/couple-roses.webp";
   const partnerName = website.names.partner || "My Love";
   const senderName = website.names.sender || "Yours";
+  const formattedDate =
+    formatSpecialDate(website.specialDate)?.formattedDate || website.specialDate;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -226,10 +229,19 @@ export function ProposalTemplate({
                 className="relative h-full w-1/2 overflow-hidden border-r border-[#F5D68A]/35 shadow-2xl"
               >
                 <div
-                  className="absolute inset-0 bg-cover bg-no-repeat"
+                  className="absolute inset-0 hidden bg-cover bg-no-repeat md:block"
                   style={{
                     backgroundImage:
                       "url('/images/valentine/valentine-gate-desktop.webp')",
+                    backgroundPosition: "left center",
+                    backgroundSize: "200% 100%",
+                  }}
+                />
+                <div
+                  className="absolute inset-0 bg-cover bg-no-repeat md:hidden"
+                  style={{
+                    backgroundImage:
+                      "url('/images/valentine/valentine-gate-mobile.webp')",
                     backgroundPosition: "left center",
                     backgroundSize: "200% 100%",
                   }}
@@ -245,10 +257,19 @@ export function ProposalTemplate({
                 className="relative h-full w-1/2 overflow-hidden border-l border-[#F5D68A]/35 shadow-2xl"
               >
                 <div
-                  className="absolute inset-0 bg-cover bg-no-repeat"
+                  className="absolute inset-0 hidden bg-cover bg-no-repeat md:block"
                   style={{
                     backgroundImage:
                       "url('/images/valentine/valentine-gate-desktop.webp')",
+                    backgroundPosition: "right center",
+                    backgroundSize: "200% 100%",
+                  }}
+                />
+                <div
+                  className="absolute inset-0 bg-cover bg-no-repeat md:hidden"
+                  style={{
+                    backgroundImage:
+                      "url('/images/valentine/valentine-gate-mobile.webp')",
                     backgroundPosition: "right center",
                     backgroundSize: "200% 100%",
                   }}
@@ -257,17 +278,21 @@ export function ProposalTemplate({
               </motion.div>
             </div>
 
-            {/* Center Velvet Seal & Names Overlay */}
+            {/* Frameless Center Velvet Seal & Names Floating Directly Over Doors */}
             <motion.div
               animate={{
                 opacity: doorSwing ? 0 : 1,
                 scale: doorSwing ? 0.94 : 1,
               }}
               transition={{ duration: 0.4 }}
-              className="relative z-10 mx-4 flex max-w-lg flex-col items-center rounded-[2rem] border border-[#F5D68A]/35 bg-[#1B050C]/75 px-8 py-10 text-center shadow-[0_28px_80px_rgba(0,0,0,0.75)] backdrop-blur-md sm:px-12 sm:py-12"
+              className="relative z-10 mx-4 flex max-w-lg flex-col items-center px-6 py-8 text-center"
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[radial-gradient(circle,rgba(22,4,10,0.62)_0%,rgba(22,4,10,0)_72%)] blur-xl"
+              />
               <p
-                className={`text-[10px] font-bold uppercase tracking-[0.34em] text-[#F5D68A] sm:text-xs ${cinzel.className}`}
+                className={`text-[10px] font-bold uppercase tracking-[0.34em] text-[#F5D68A] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] sm:text-xs ${cinzel.className}`}
               >
                 A Private Keepsake For
               </p>
@@ -275,22 +300,22 @@ export function ProposalTemplate({
               <button
                 type="button"
                 onClick={() => previewMode && onEditSection?.("couple")}
-                className={`mt-3 text-5xl font-normal leading-tight text-[#FFF5EE] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-6xl ${greatVibes.className} ${
+                className={`mt-3 text-6xl font-normal leading-tight text-[#FFF5EE] drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)] sm:text-7xl ${greatVibes.className} ${
                   previewMode ? "cursor-pointer hover:text-[#F5D68A]" : "cursor-default"
                 }`}
               >
                 {partnerName}
               </button>
 
-              <div className="mt-2 flex items-center gap-3 text-xs tracking-[0.22em] text-[#F5D68A]/85">
-                <span className="h-px w-8 bg-[#F5D68A]/45" />
+              <div className="mt-2 flex items-center gap-3 text-xs tracking-[0.22em] text-[#F5D68A] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                <span className="h-px w-8 bg-[#F5D68A]/55" />
                 <span className={cinzel.className}>FROM {senderName.toUpperCase()}</span>
-                <span className="h-px w-8 bg-[#F5D68A]/45" />
+                <span className="h-px w-8 bg-[#F5D68A]/55" />
               </div>
 
-              {website.specialDate && (
-                <p className="mt-3 rounded-full border border-[#F5D68A]/30 bg-[#3D0B1B]/65 px-4 py-1 text-[11px] font-medium tracking-wider text-[#FDE6D8]">
-                  {website.specialDate}
+              {formattedDate && (
+                <p className="mt-3 rounded-full border border-[#F5D68A]/35 bg-[#1B050C]/65 px-4 py-1 text-[11px] font-medium tracking-wider text-[#FDE6D8] backdrop-blur-sm">
+                  {formattedDate}
                 </p>
               )}
 
@@ -373,10 +398,10 @@ export function ProposalTemplate({
                   WITH ALL MY LOVE, {senderName.toUpperCase()}
                 </p>
 
-                {website.specialDate && (
+                {formattedDate && (
                   <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#F5D68A]/40 bg-[#220610]/75 px-5 py-1.5 text-xs font-medium tracking-wider text-[#FDE6D8] backdrop-blur-md">
                     <Sparkles className="h-3.5 w-3.5 text-[#F5D68A]" />
-                    {website.specialDate}
+                    {formattedDate}
                   </div>
                 )}
               </motion.div>
