@@ -187,32 +187,56 @@ export function CreateWizard({
   const isTempleStudio = template === "kedarnath" || isRamMandir;
   const isBirthdayStudio = template === "birthday";
   const isTimelineStudio = template === "timeline";
+  const isProposalStudio = template === "proposal";
+  const isReasonsStudio = template === "reasons";
+  const isGalleryStudio = template === "gallery";
+  const isClassicWeddingStudio = template === "wedding";
   const hasStudio =
     template === "royal-gateway" ||
     isTempleStudio ||
     isBirthdayStudio ||
-    isTimelineStudio;
+    isTimelineStudio ||
+    isProposalStudio ||
+    isReasonsStudio ||
+    isGalleryStudio ||
+    isClassicWeddingStudio;
   const isSideBySide = hasStudio && step >= 2;
   const weddingTitle = isTimelineStudio
     ? "Love Story Timeline"
     : isBirthdayStudio
       ? "Northern Lights Birthday"
-      : isRamMandir
-        ? "Ram Mandir Wedding"
-        : isTempleStudio
-          ? "Kedarnath Wedding"
-          : "Royal Wedding";
+      : isProposalStudio
+        ? "Velvet Rose Valentine"
+        : isReasonsStudio
+          ? "Reasons I Love You"
+          : isGalleryStudio
+            ? "3D Photo Album"
+            : isClassicWeddingStudio
+              ? "Classic Royal Wedding"
+              : isRamMandir
+                ? "Ram Mandir Wedding"
+                : isTempleStudio
+                  ? "Kedarnath Wedding"
+                  : "Royal Wedding";
   const studioDemo =
     DEMO_WEBSITES[
       isTimelineStudio
         ? "demo-timeline"
         : isBirthdayStudio
           ? "demo-birthday"
-          : isRamMandir
-            ? "demo-ram-mandir"
-            : isTempleStudio
-              ? "demo-kedarnath"
-              : "demo-gateway"
+          : isProposalStudio
+            ? "demo-proposal"
+            : isReasonsStudio
+              ? "demo-reasons"
+              : isGalleryStudio
+                ? "demo-gallery"
+                : isClassicWeddingStudio
+                  ? "demo-wedding"
+                  : isRamMandir
+                    ? "demo-ram-mandir"
+                    : isTempleStudio
+                      ? "demo-kedarnath"
+                      : "demo-gateway"
     ];
 
   useEffect(() => {
@@ -1657,7 +1681,16 @@ export function CreateWizard({
           ? {
               milestones: milestones.filter((m) => (m?.title || "").trim()),
             }
-          : {
+          : isProposalStudio
+            ? {
+                proposalQuestion: (proposalQuestion || "").trim(),
+                proposalNote: (proposalNote || "").trim(),
+              }
+            : isReasonsStudio
+              ? {
+                  reasons: reasons.filter((r) => (r || "").trim()),
+                }
+              : {
             ...weddingDetails,
             ...((weddingPortrait || "").trim()
               ? { weddingPortrait: (weddingPortrait || "").trim() }
