@@ -332,6 +332,19 @@ export function SurpriseRenderer({
     );
   }
 
+  if (website.template === "proposal") {
+    return (
+      <ProposalTemplate
+        website={website}
+        isDemo={slug.startsWith("demo-") && !previewMode}
+        previewMode={previewMode}
+        initialOpened={initialOpened}
+        slug={slug}
+        onEditSection={onEditSection}
+      />
+    );
+  }
+
   if (website.template === "kedarnath" || website.template === "ram-mandir") {
     return (
       <KedarnathTemplate
@@ -626,11 +639,9 @@ export function SurpriseRenderer({
   const noteBadgeLabel =
     website.template === "wedding"
       ? `${weddingOccasion.toUpperCase()} INVITATION`
-      : website.template === "proposal"
-        ? "A PROPOSAL NOTE FOR YOU"
-        : website.template === "reasons"
-          ? "REASONS I LOVE YOU"
-          : "A NOTE FOR YOU";
+      : website.template === "reasons"
+        ? "REASONS I LOVE YOU"
+        : "A NOTE FOR YOU";
 
   return (
     <div
@@ -1033,9 +1044,6 @@ export function SurpriseRenderer({
                     isDemo={!website.extraData?.voiceNoteUrl}
                   />
                 )}
-              {website.template === "proposal" && (
-                <ProposalTemplate website={website} nightMode={nightMode} />
-              )}
               {website.template === "reasons" && (
                 <ReasonsTemplate website={website} nightMode={nightMode} />
               )}

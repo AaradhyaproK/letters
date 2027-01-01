@@ -23,19 +23,42 @@ import {
   DIGITAL_RETURN_POLICY,
   DIGITAL_SHIPPING_DETAILS,
 } from "@/lib/schema-offers";
+import { WEDDING_BASE_PRICE, isWeddingTemplate } from "@/lib/pricing";
 
 const HOME_TITLE =
-  "Royal 3D Wedding Invitations & Personalised Gift Websites | LoveLink";
+  "LoveLink — 3D Royal Wedding Invitations & Personalised Gift Websites";
 const HOME_DESCRIPTION =
-  "Create a 3D Royal Gateway Palace wedding invitation with peacock doors, Haldi-Mehendi-Sangeet itinerary & WhatsApp RSVP, or a personalised love-letter website with voice note & QR card. Starts at ₹49.";
+  "Create a viral 3D Royal Gateway, Kedarnath or Ram Mandir wedding invitation (₹199), Northern Lights birthday surprise, or love-story timeline website with voice note & printable QR card (from ₹49).";
 
 export const metadata: Metadata = {
   title: {
     absolute: HOME_TITLE,
   },
   description: HOME_DESCRIPTION,
+  keywords: [
+    "digital wedding invitation India",
+    "3D wedding invitation website",
+    "Royal Gateway wedding invite",
+    "Kedarnath wedding invitation",
+    "Ram Mandir wedding card",
+    "personalised gift website India",
+    "birthday surprise website",
+    "love story timeline website",
+    "couple QR keepsake card",
+  ],
   alternates: {
     canonical: "https://www.lovelink.in",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     title: HOME_TITLE,
@@ -102,6 +125,49 @@ export default function HomePage() {
             url: "https://www.lovelink.in/create",
             shippingDetails: DIGITAL_SHIPPING_DETAILS,
             hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
+          },
+          {
+            "@type": "Offer",
+            name: "Royal & Sacred 3D Wedding Invitation Website",
+            price: String(WEDDING_BASE_PRICE),
+            priceCurrency: "INR",
+            availability: "https://schema.org/InStock",
+            url: "https://www.lovelink.in/create/royal-gateway",
+            shippingDetails: DIGITAL_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: DIGITAL_RETURN_POLICY,
+          },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        name: "LoveLink Interactive Wedding & Gift Templates",
+        itemListElement: TEMPLATES.map((tpl, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: tpl.name,
+          url: `https://www.lovelink.in/templates/${tpl.id}`,
+        })),
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://www.lovelink.in/#webpage",
+        url: "https://www.lovelink.in",
+        name: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        inLanguage: "en-IN",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: "https://www.lovelink.in/images/og-cover.webp",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://www.lovelink.in",
           },
         ],
       },
@@ -244,16 +310,27 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-center bg-[#F5EFE6] p-5 sm:p-8 lg:col-span-6">
-                <div className="w-full max-w-md overflow-hidden rounded-2xl shadow-xl">
+              <div className="flex flex-col gap-4 bg-[#F5EFE6] p-5 sm:p-8 lg:col-span-6">
+                <div className="w-full overflow-hidden rounded-2xl border border-[#E6D7CC] shadow-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/editorial/hero-designer-flatlay.webp"
+                    alt="Luxury Indian wedding stationery, smartphone doorway and brass diya keepsake"
+                    width={900}
+                    height={506}
+                    fetchPriority="high"
+                    className="aspect-video w-full object-cover"
+                  />
+                </div>
+                <div className="w-full overflow-hidden rounded-2xl border border-[#E6D7CC] shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/editorial/keepsake-spread.webp"
                     alt="Personalised digital keepsake with photos and handwritten note"
                     width={600}
-                    height={600}
-                    fetchPriority="high"
-                    className="aspect-square w-full object-cover"
+                    height={360}
+                    loading="lazy"
+                    className="aspect-[16/9] w-full object-cover"
                   />
                 </div>
               </div>
@@ -262,53 +339,85 @@ export default function HomePage() {
 
           {/* Template Previews */}
           <div className="mx-auto mt-16 max-w-6xl">
-            {/* Featured Royal Gateway Palace Wedding Spotlight (SEO & Conversion) */}
-            <div className="mb-10 overflow-hidden rounded-3xl border border-[#C9963B]/45 bg-gradient-to-br from-[#FFFDF7] via-[#FAF2E4] to-[#F3E1C0]/70 p-6 shadow-xl shadow-[#4E1818]/10 sm:p-8">
-              <div className="grid items-center gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9963B]/60 bg-[#7E281B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F7DDA1]">
+            {/* Designer Royal & Sacred Wedding Collection Showcase */}
+            <div className="mb-12 overflow-hidden rounded-[2rem] border border-[#C9963B]/45 bg-gradient-to-br from-[#FFFDF7] via-[#FAF2E4] to-[#F3E1C0]/75 p-6 shadow-2xl shadow-[#4E1818]/10 sm:p-10">
+              <div className="grid items-center gap-8 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9963B]/60 bg-[#7E281B] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F7DDA1]">
                     <Sparkles className="h-3.5 w-3.5" />
-                    New • Viral 3D Indian Wedding Invitation
+                    4 Bespoke Indian Wedding Worlds • ₹{WEDDING_BASE_PRICE}
                   </span>
-                  <h2 className="mt-3 font-serif text-2xl font-bold text-[#2A1118] sm:text-3xl">
-                    Royal Gateway Palace — 3D Peacock Doors Digital Wedding Invite
+                  <h2 className="mt-3 font-serif text-3xl font-bold leading-tight text-[#2A1118] sm:text-4xl">
+                    3D Royal &amp; Sacred Digital{" "}
+                    <span className="italic text-[#7E281B]">
+                      Wedding Invitations
+                    </span>
                   </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#2A1118]/80">
-                    Share a cinematic WhatsApp wedding invitation link featuring 3D
-                    swinging peacock palace doors, golden Udaipur sunset sky,
-                    interactive gold Save-the-Date scratch card, scrolling vintage
-                    car ceremony itinerary (Haldi, Mehendi, Sangeet, Shubh Vivah),
-                    Google Maps directions, and 1-tap WhatsApp RSVP — just ₹199
-                    one-time.
+                  <p className="mt-3 text-sm leading-relaxed text-[#2A1118]/80 sm:text-base">
+                    Share a cinematic WhatsApp wedding website with 3D swinging
+                    palace or temple doors, interactive Save-the-Date gold
+                    scratch cards, Haldi-Mehendi-Sangeet ceremony scrolls,
+                    Google Maps directions, and 1-tap WhatsApp RSVP.
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <Link
-                      href="/s/demo-gateway"
-                      className="inline-flex items-center gap-2 rounded-full border border-[#C9963B] bg-white px-5 py-2.5 text-sm font-semibold text-[#7E281B] shadow-sm transition hover:bg-[#FAF0DE]"
-                    >
-                      <Eye className="h-4 w-4" />
-                      Open Live 3D Wedding Demo
-                    </Link>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2.5">
+                    {[
+                      {
+                        label: "Royal Gateway Palace",
+                        href: "/s/demo-gateway",
+                      },
+                      {
+                        label: "Kedarnath Temple",
+                        href: "/s/demo-kedarnath",
+                      },
+                      {
+                        label: "Ayodhya Ram Mandir",
+                        href: "/s/demo-ram-mandir",
+                      },
+                      {
+                        label: "Classic Royal Invite",
+                        href: "/s/demo-wedding",
+                      },
+                    ].map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="flex items-center justify-between rounded-xl border border-[#DFCFC3] bg-white/90 px-3.5 py-2.5 text-xs font-bold text-[#4E1818] shadow-xs transition hover:border-[#C9963B] hover:bg-[#FFF9EE]"
+                      >
+                        <span className="truncate">{item.label}</span>
+                        <Eye className="h-3.5 w-3.5 shrink-0 text-[#7E281B]" />
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       href="/create/royal-gateway"
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-romantic px-5 py-2.5 text-sm font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02]"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-romantic px-6 py-3 text-sm font-semibold text-[#FAF6F0] shadow-md transition-transform hover:scale-[1.02]"
                     >
-                      Create Royal Wedding Invite
+                      Create Wedding Invite
                       <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/templates#category-wedding"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#C9963B] bg-white px-5 py-3 text-sm font-semibold text-[#7E281B] shadow-sm transition hover:bg-[#FAF0DE]"
+                    >
+                      View All 4 Designs
                     </Link>
                   </div>
                 </div>
-                <div className="lg:col-span-5">
+
+                <div className="lg:col-span-6">
                   <Link
                     href="/s/demo-gateway"
-                    className="group relative block overflow-hidden rounded-2xl border-2 border-[#C9963B]/70 shadow-lg"
+                    className="group relative block overflow-hidden rounded-3xl border-2 border-[#C9963B]/70 shadow-2xl"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/gateway/gateway-peacock-arch-desktop.webp"
-                      alt="Royal Gateway Palace 3D peacock doors Indian digital wedding invitation"
-                      width={800}
-                      height={450}
+                      src="/images/editorial/wedding-collection-banner.webp"
+                      alt="Royal Gateway Palace, Kedarnath, and Ayodhya Ram Mandir 3D Indian digital wedding invitations"
+                      width={960}
+                      height={540}
                       className="aspect-video w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </Link>
@@ -353,6 +462,9 @@ export default function HomePage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <span className="absolute left-4 top-4 rounded-full bg-[#FAF6F0]/95 px-3 py-1 text-xs font-bold text-[#5E1423] shadow-sm">
                       {tpl.badge}
+                    </span>
+                    <span className="absolute right-4 top-4 rounded-full bg-[#2A1118]/85 px-2.5 py-1 text-xs font-bold text-[#F7DDA1] shadow-sm backdrop-blur-sm">
+                      ₹{isWeddingTemplate(tpl.id) ? WEDDING_BASE_PRICE : 49}
                     </span>
                     <div className="absolute bottom-3 left-4 right-4 text-white">
                       <h3 className="font-serif text-xl font-bold">

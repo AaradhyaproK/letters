@@ -131,35 +131,35 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
     breadcrumbLabel: "Valentine's Day Gift",
     title: "Valentine's Day Gift Website & Proposal Link | LoveLink",
     description:
-      "Create a romantic Valentine's Day gift website with your love letter, couple photos, 60-second voice note, and downloadable QR card. Starts at ₹49.",
-    eyebrow: "Romantic Digital Surprise • Instant Delivery",
+      "Create a luxury Velvet Rose & Candlelight Valentine's Day gift website with 3D swinging doors, your love letter, couple photos, 60s voice note & QR card. Starts at ₹49.",
+    eyebrow: "Velvet Rose & Candlelight • Instant Delivery",
     h1: "A Personalised Valentine's Day Gift Website She Will Actually Keep",
     intro:
-      "Skip last-minute chocolates and generic greeting cards this Valentine's Day. Build a private, interactive Valentine website with your own photos, a heartfelt letter, and your 60-second voice note — ready in minutes starting at ₹49.",
+      "Skip last-minute chocolates and generic greeting cards this Valentine's Day. Build a private, interactive Velvet Rose & Candlelight Valentine website with 3D swinging palace doors, your own photos, a heartfelt letter, and your 60-second voice note — ready in minutes starting at ₹49.",
     primaryTemplate: "proposal",
     secondaryTemplate: "reasons",
     sections: [
       {
-        heading: "Say 'Be My Valentine' or 'Will You Marry Me?' in Style",
+        heading: "Say 'Be My Valentine' or 'Will You Marry Me?' in Luxury Style",
         paragraphs: [
-          "Our Proposal & Valentine template opens on deep burgundy velvet with a wax-sealed letter addressed to your partner. Once they break the seal, they see an open-book couple spread alongside your letter and an interactive audio player carrying your recorded voice.",
-          "At the end of the page, an interactive 'Will You Say Yes?' prompt turns the ask into a playful memory — the 'No' button gently dodges away while tapping 'Yes' fills the screen with floating hearts.",
-          "Prefer something tender and reflective? Choose the Reasons I Love You Love Jar so your partner can tap through personal notes all week long, or build a Flip-Page Photo Album of your favourite dates.",
+          "Our Velvet Rose & Candlelight Valentine template opens on 3D crimson-velvet embossed doors sealed with gold. Once she taps to open, the doors swing wide to reveal a candlelit rose-garden terrace, drifting rose petals, your open-book couple spread, and an interactive audio player carrying your recorded voice.",
+          "At the heart of the page, an interactive 'Will You Be My Valentine Forever?' prompt turns the ask into an unforgettable memory — the 'Maybe...?' button playfully dodges away while tapping 'Yes, Always!' fills the screen with celebratory confetti.",
+          "Prefer something tender and reflective? Choose the Reasons I Love You Love Jar so your partner can tap through personal notes all week long, or build a Hanging Fairy-Light Love Story Timeline of your favourite dates.",
         ],
       },
       {
-        heading: "Share Online or Print Your Valentine QR Card",
+        heading: "Share Online or Print Your Velvet Valentine QR Card",
         paragraphs: [
-          "Even if you are miles apart on February 14, you can send your private LoveLink URL on WhatsApp at midnight. Meeting in person? Download any of the 3 included PNG QR keepsake cards (Burgundy Velvet, Cream Wax Seal, or Blush Linen), print it locally, and tuck it into a rose bouquet.",
-          "Every order starts at ₹49 one-time with 5 photos, your 60-second voice note, and 3 QR card designs. Optional upgrades include a custom /s/ link (+₹10), a Secret Password Lock (+₹10), and extra 5-photo packs (+₹10 each, up to 20 photos).",
+          "Even if you are miles apart on February 14, you can send your private LoveLink URL on WhatsApp at midnight. Meeting in person? Download your printable Burgundy Velvet QR keepsake card (plus Cream Wax Seal & Blush Linen PNGs), print it locally, and tuck it into a rose bouquet.",
+          "Every order starts at ₹49 one-time with 5 photos, your 60-second voice note, downloadable keepsake book spread, and 3 QR card designs. Optional upgrades include a custom /s/ link (+₹10), a Secret Password Lock (+₹10), and extra 5-photo packs (+₹10 each, up to 20 photos).",
         ],
       },
     ],
     highlights: [
-      "Playful runaway 'No' button on Proposal template",
-      "Wax-sealed velvet envelope + 60s voice note",
-      "Instant link + 3 downloadable PNG QR cards",
-      "Noindex privacy by default & optional passcode",
+      "3D swinging crimson-velvet doors + candlelit hero",
+      "Playful runaway 'No' button + confetti on 'Yes'",
+      "60s voice note + downloadable PNG keepsake book & QR cards",
+      "Noindex privacy by default & optional ₹10 passcode",
     ],
     faqs: [
       {

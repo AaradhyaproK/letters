@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronDown,
   HelpCircle,
   Heart,
   LayoutGrid,
@@ -46,6 +47,33 @@ const NAV_ITEMS = [
     label: "Manage Link",
     subtitle: "Edit photos, message or settings",
     icon: Settings2,
+  },
+];
+
+const WEDDING_WEBSITES = [
+  {
+    name: "Royal Gateway Palace",
+    tagline: "3D Peacock Doors & Sunset Palace",
+    href: "/s/demo-gateway",
+    image: "/images/gateway/gateway-peacock-arch-desktop.webp",
+  },
+  {
+    name: "Kedarnath Wedding",
+    tagline: "Temple Doors & Himalayan Sunrise",
+    href: "/s/demo-kedarnath",
+    image: "/images/kedarnath/sunrise.webp",
+  },
+  {
+    name: "Ram Mandir Wedding",
+    tagline: "Ayodhya Sandstone & Golden Diyas",
+    href: "/s/demo-ram-mandir",
+    image: "/images/ram-mandir/ram-mandir-thumbnail.webp",
+  },
+  {
+    name: "Classic Royal Wedding",
+    tagline: "Sacred Kalash Crest & RSVP",
+    href: "/s/demo-wedding",
+    image: "/images/wedding/wedding-invite.webp",
   },
 ];
 
@@ -138,12 +166,63 @@ export function Navbar() {
             >
               Templates
             </Link>
-            <Link
-              href="/s/demo-gateway"
-              className="transition-colors hover:text-[#6E162B]"
-            >
-              Wedding Invites
-            </Link>
+            <div className="group relative">
+              <Link
+                href="/templates#category-wedding"
+                className="inline-flex items-center gap-1 py-2 transition-colors hover:text-[#6E162B]"
+              >
+                Wedding Invites
+                <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180" />
+              </Link>
+
+              {/* Hover Showcase of All 4 Wedding Websites */}
+              <div className="pointer-events-none invisible absolute left-1/2 top-full z-[100] w-[420px] -translate-x-1/2 pt-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100">
+                <div className="overflow-hidden rounded-3xl border border-[#DFCFC3] bg-[#FFFDF9] p-3 shadow-[0_24px_60px_rgba(42,17,24,0.22)]">
+                  <div className="mb-2 flex items-center justify-between px-2 pt-1">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A1830]">
+                      Royal &amp; Sacred Wedding Invites
+                    </span>
+                    <span className="rounded-full bg-[#FAF0DE] px-2 py-0.5 text-[10px] font-bold text-[#7E281B]">
+                      ₹199 One-Time
+                    </span>
+                  </div>
+                  <div className="grid gap-1.5">
+                    {WEDDING_WEBSITES.map((w) => (
+                      <Link
+                        key={w.href}
+                        href={w.href}
+                        className="flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-[#FAF6F0]"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={w.image}
+                          alt={w.name}
+                          className="h-12 w-20 shrink-0 rounded-xl border border-[#E8DAD0] object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-serif text-sm font-bold text-[#2A1118]">
+                            {w.name}
+                          </p>
+                          <p className="truncate text-xs text-[#2A1118]/65">
+                            {w.tagline}
+                          </p>
+                        </div>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#7A1830]" />
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="mt-2 border-t border-[#EDE0D6] pt-2 text-center">
+                    <Link
+                      href="/templates#category-wedding"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#7A1830] hover:underline"
+                    >
+                      Compare all wedding invites
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
             <Link
               href="/games"
               className="transition-colors hover:text-[#6E162B]"

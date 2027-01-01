@@ -62,7 +62,7 @@ export const TEMPLATES: TemplateMeta[] = [
     gradient: "from-rose-500 via-pink-500 to-red-500",
     accentColor: "#e11d48",
     demoSlug: "demo-proposal",
-    previewImage: "/images/editorial/envelope-note.webp",
+    previewImage: "/images/valentine/valentine-hero-desktop.webp",
     features: [
       "Runaway NO button on hover & touch",
       "Confetti explosion on YES",
