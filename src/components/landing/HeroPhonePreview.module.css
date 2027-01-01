@@ -1,0 +1,193 @@
+.hero {
+  background: radial-gradient(ellipse at 76% 53%,#f4d5c7 0, transparent 46%), linear-gradient(105deg,#fffaf3,#f9efe6);
+  overflow: clip;
+}
+.inner {
+  max-width: 1152px;
+  margin: auto;
+  padding: clamp(44px,5vw,76px) 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2%;
+}
+.switch {
+  display: inline-flex;
+  border: 1px solid #e7d7cc;
+  background: #fffcf8;
+  border-radius: 99px;
+  padding: 4px;
+}
+.switch button, .actions a, .open {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.switch button {
+  min-height: 44px;
+  padding: 0 17px;
+  font-size: 13px;
+  color: #653f43;
+}
+.switch button:hover { background: #faeee6; }
+.switch button[aria-pressed=true] { background: #761930; color: #fff; }
+.copy h1 {
+  color: #33171e;
+  margin: 26px 0 20px;
+  font: 600 clamp(46px,5.75vw,74px)/1.1 var(--font-serif),Georgia,serif;
+  letter-spacing: -.047em;
+}
+.copy em { display: block; color: #9b2340; }
+.copy:has(button:last-child[aria-pressed=true]) em { font-size: .88em; }
+.description { max-width: 460px; font-size: clamp(15px,1.4vw,17px); line-height: 1.75; color: #60454a; }
+.actions { display: flex; gap: 12px; margin: 28px 0 17px; }
+.actions a {
+  font-size: clamp(13px,1.25vw,15px);
+  min-height: 54px;
+  padding: 0 clamp(15px,2vw,26px);
+  transition: transform .2s;
+}
+.actions a:first-child { background: #871932; color: white; box-shadow: 0 8px 19px #78143324; }
+.actions a:last-child { border: 1px solid #cca7a3; color: #761930; background: #fffaf5; }
+.actions a:hover { transform: translateY(-2px); }
+.hint { font-size: 12px; font-weight: 600; color: #76555a; }
+.hint span { margin: 0 6px; color: #ab7647; }
+.art {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.08;
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.print {
+  position: absolute;
+  left: 4%;
+  top: 9%;
+  width: 62%;
+  height: 80%;
+  padding: 2.5% 2.5% 0;
+  background: #fffefb;
+  transform: rotate(-9deg);
+  box-shadow: 0 25px 40px #541c1230,0 2px 4px #47110d22;
+  border-radius: 3px;
+}
+.print::after {
+  content: "";
+  position: absolute;
+  width: 39%;
+  height: 8%;
+  left: 21%;
+  top: -4%;
+  background: repeating-linear-gradient(90deg,#e7c390aa,#ebcea099 2px,#e5b27888 3px);
+  transform: rotate(3deg);
+  clip-path: polygon(1% 0,99% 0,98% 18%,100% 40%,99% 65%,100% 100%,0 100%,1% 71%,0 42%);
+}
+.photo { height: 85%; position: relative; overflow: hidden; }
+.print span { display: block; width: 67%; padding-top: 3%; font: 700 4.7cqw/1.3 var(--font-script),cursive; text-align: center; color: #62172d; }
+.art:not([data-theme=royal-gateway]) .print span { font-size: 4.3cqw; }
+.phone {
+  position: absolute;
+  inset: 2% 4% 2% auto;
+  width: 44.5%;
+  background: #31201a;
+  border-radius: 7cqw;
+  border: 1.14cqw solid #231a18;
+  box-shadow: 0 0 0 .32cqw #d1ad89,0 0 0 .6cqw #735248,0 5cqw 9cqw -2cqw #41151266;
+  overflow: hidden;
+  transform: rotate(6deg);
+  transition: transform .45s;
+}
+.art:hover .phone { transform: rotate(3deg) translateY(-1%); }
+.phone::after {
+  content: "";
+  position: absolute;
+  left: 34%;
+  width: 32%;
+  height: 4.2%;
+  top: 1.7%;
+  border-radius: 100px;
+  background: #17100e;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#32110289,transparent 30%,transparent 68%,#2107019c);
+  color: #fff8e5;
+  text-align: center;
+}
+.screen div {
+  position: absolute;
+  top: 11%;
+  inset-inline: 12%;
+  font: 600 4.5cqw/1.1 var(--font-serif),Georgia,serif;
+  text-shadow: 0 1px 5px #150703,0 1px 12px #200907;
+}
+.seal {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  height: 11cqw;
+  aspect-ratio: 1;
+  color: #512318;
+  background: linear-gradient(135deg,#bc7627,#ffe4a1 45%,#bb762c);
+  border-radius: 50%;
+  border: .5cqw solid #814a21;
+  box-shadow: 0 0 0 .4cqw #f5cf85,0 5px 14px #31110977;
+  font: 700 2.9cqw var(--font-serif),Georgia,serif;
+}
+.open {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #641c18;
+  font-size: 2.45cqw;
+  padding: 1.8cqw 3cqw;
+  background: #fff4d9;
+  border: 1px solid #e7bd76;
+  box-shadow: 0 3px 7px #26050444;
+}
+.art[data-theme=birthday] .seal { display: none; }
+.art[data-theme=proposal] .seal { background: #8c1021; color: #fff5cb; top: 50%; }
+.art[data-theme=proposal] .screen div { color: #71112e; text-shadow: none; top: 23%; }
+.art[data-theme=proposal] .screen { background: linear-gradient(#fff8ebcf,transparent 60%); }
+.heart { position: absolute; bottom: -3%; left: 6%; width: 17%; fill: none; stroke: #97223c; stroke-linecap: round; stroke-width: 4; transform: rotate(-13deg); }
+.spark, .star { position: absolute; color: #be8333; fill: #dfac64; stroke-width: 1; height: auto; }
+.spark { width: 7%; top: 0; left: 47%; }
+.star { width: 4%; top: 7%; left: 54%; }
+@media (max-width: 960px) {
+  .switch button { font-size: 12px; padding: 0 10px; gap: 5px; }
+  .actions { gap: 8px; }
+  .actions a { padding: 0 13px; }
+}
+@media (max-width: 760px) {
+  .hero { background: radial-gradient(ellipse at 54% 75%,#f5d3c5,transparent 50%),#fff8f0; }
+  .inner { display: flex; flex-direction: column; padding: 23px 16px 32px; gap: 25px; }
+  .copy { text-align: center; width: 100%; }
+  .copy h1 { font-size: clamp(39px,11.8vw,54px); margin: 18px auto 13px; }
+  .description { margin: auto; max-width: 405px; font-size: 14px; line-height: 1.62; }
+  .actions { justify-content: center; margin: 19px 0 12px; }
+  .actions a { min-height: 48px; padding: 0 18px; }
+  .hint { font-size: 11px; }
+  .art { max-width: 390px; width: 95%; }
+}
+@media (max-width: 380px) {
+  .switch button { padding: 0 8px; font-size: 11px; }
+  .actions a { font-size: 12px; padding: 0 9px; gap: 5px; }
+  .hint { font-size: 10px; }
+  .hint span { margin: 0 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone, .actions a { transition: none; }
+  .art:hover .phone, .actions a:hover { transform: none; }
+}

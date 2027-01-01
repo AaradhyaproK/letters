@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DEMO_WEBSITES, TEMPLATES } from "@/lib/constants";
 import { getWebsiteBySlug } from "@/lib/website-service";
-import { isWeddingTemplate } from "@/lib/pricing";
+import { templateShareImage } from "@/lib/template-list";
+import { isWeddingTemplate, WEDDING_BASE_PRICE } from "@/lib/pricing";
 import { SurpriseRenderer } from "@/components/surprise/SurpriseRenderer";
 
 interface PageProps {
@@ -94,7 +95,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       meta?.description ||
       tpl?.description ||
       "Interactive live demo of a personalised LoveLink gift website.";
-    const coverPhoto = tpl?.previewImage || "/images/og-cover.webp";
+    const coverPhoto = templateShareImage(tpl);
 
     return {
       title: { absolute: title },
@@ -108,7 +109,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         type: "website",
         siteName: "LoveLink",
         locale: "en_IN",
-        images: [{ url: coverPhoto, width: 1200, height: params.slug === "demo-ram-mandir" ? 630 : 750, alt: title }],
+        images: [{ url: coverPhoto, alt: title }],
       },
       twitter: {
         card: "summary_large_image",
@@ -216,7 +217,7 @@ export default async function SurprisePage({ params }: PageProps) {
         brand: { "@type": "Brand", name: "LoveLink" },
         offers: {
           "@type": "Offer",
-          price: "199",
+          price: String(WEDDING_BASE_PRICE),
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: "https://www.lovelink.in/create/royal-gateway",
@@ -238,7 +239,7 @@ export default async function SurprisePage({ params }: PageProps) {
         <section className="sr-only" aria-label="Royal Gateway Wedding Invitation Overview">
           <h1>Royal Gateway 3D Palace Digital Wedding Invitation Live Demo</h1>
           <p>
-            Experience LoveLink&apos;s viral 3D Rajasthani palace digital wedding invitation. Tap to swing open the carved peacock palace doors onto a golden sunset palace, rotating indigo mandalas, 4-arch live wedding countdown, gold Save-the-Date scratch card, couple portrait, ceremony schedule for Haldi, Mehendi, Sangeet, Shubh Vivah, and Reception, Google Maps venue pin, couple gallery, voice note, and 1-tap WhatsApp RSVP.
+            Experience LoveLink&apos;s 3D Rajasthani palace digital wedding invitation. Tap to swing open the carved peacock palace doors onto a golden sunset palace, rotating indigo mandalas, 4-arch live wedding countdown, gold Save-the-Date scratch card, couple portrait, ceremony schedule for Haldi, Mehendi, Sangeet, Shubh Vivah, and Reception, Google Maps venue pin, couple gallery, voice note, and 1-tap WhatsApp RSVP.
           </p>
         </section>
       )}

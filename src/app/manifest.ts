@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LoveLink — Say It Better Than Words Alone",
+    name: "LoveLink Invitations & Gifts",
     short_name: "LoveLink",
     description:
-      "Turn your heartfelt letter, favourite couple photos, and personal voice note into a private interactive keepsake for someone you love.",
+      "Create wedding invitations, birthday wishes and proposals to share on WhatsApp.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAF6F0",

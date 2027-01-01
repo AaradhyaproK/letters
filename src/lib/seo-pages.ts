@@ -285,9 +285,9 @@ export const SEO_LANDING_PAGES: Record<SeoLandingSlug, SeoLandingConfig> = {
     eyebrow: "Shubh Vivah • Nikah • Engagement • Reception",
     h1: "Royal Digital Wedding Invitation in India With Schedule, Map & RSVP",
     intro:
-      "Traditional PDF wedding cards get buried in WhatsApp chats and never update when timings or directions change. LoveLink gives Indian couples and families a regal, mobile-friendly wedding invitation website with ceremony schedules, Google Maps navigation, WhatsApp RSVP, and a downloadable QR card.",
+      "Share one wedding invitation link in your family WhatsApp group. Guests can check the Haldi and Sangeet timings, open directions in Google Maps and RSVP. Choose a classic wedding card or try the Royal Gateway Palace invitation with a scratch-to-reveal date.",
     primaryTemplate: "wedding",
-    secondaryTemplate: "gallery",
+    secondaryTemplate: "royal-gateway",
     sections: [
       {
         heading: "Built for Haldi, Mehendi, Sangeet, Shubh Vivah & Nikah",

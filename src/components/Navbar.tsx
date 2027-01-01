@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BASE_PRICE, WEDDING_BASE_PRICE } from "@/lib/pricing";
 import {
   ArrowRight,
   ChevronDown,
@@ -33,7 +34,7 @@ const NAV_ITEMS = [
   {
     href: "/#pricing",
     label: "Pricing",
-    subtitle: "Transparent ₹49 – ₹69 one-time",
+    subtitle: `Gifts from ₹${BASE_PRICE} · Weddings from ₹${WEDDING_BASE_PRICE}`,
     icon: Tag,
   },
   {
@@ -159,7 +160,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-[#2A1118]/80 md:flex">
+          <nav className="hidden items-center gap-4 text-sm font-medium lg:gap-7 text-[#2A1118]/80 md:flex">
             <Link
               href="/templates"
               className="transition-colors hover:text-[#6E162B]"
@@ -314,7 +315,7 @@ export function Navbar() {
                         Love<span className="text-gradient-romantic">Link</span>
                       </p>
                       <p className="mt-0.5 text-[11px] font-medium text-[#7D4E57]">
-                        A Note Only You Could Write
+                        Invitations &amp; personal gifts
                       </p>
                     </div>
                   </Link>
@@ -343,15 +344,15 @@ export function Navbar() {
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">
                         <Heart className="h-3 w-3 fill-amber-200" />
-                        Starts at ₹49
+                        Gifts from ₹{BASE_PRICE} · Invites from ₹{WEDDING_BASE_PRICE}
                       </span>
                       <ArrowRight className="h-4 w-4 text-amber-200 transition-transform group-hover:translate-x-1" />
                     </div>
                     <p className="mt-2.5 font-serif text-lg font-bold leading-snug">
-                      Craft Your Gift Website
+                      Create an invitation or gift
                     </p>
                     <p className="mt-1 text-xs text-rose-100/85">
-                      Heartfelt words, photos, voice note &amp; 3 luxury QR cards.
+                      Add your photos and message, then share a link.
                     </p>
                   </Link>
                 </motion.div>
